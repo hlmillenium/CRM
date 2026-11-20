@@ -1,0 +1,19 @@
+authentication_service_test (Tests\Unit\authentication_service_test)
+ [x] Authenticates an enabled user with a valid password
+ [x] Rejects a disabled user
+ [x] Locks after five failed attempts
+
+authorization_service_test (Tests\Unit\authorization_service_test)
+ [x] Explicit deny prevails over allow
+ [x] Undeclared permission is denied
+ [x] Global context returns only active service branches
+
+database_readiness_test (Tests\Integration\database_readiness_test)
+ [ ] Development database is explicitly enabled for integration tests
+
+route_access_test (Tests\Feature\route_access_test)
+ [x] Dashboard redirects an anonymous request to login
+
+session_version_test (Tests\Security\session_version_test)
+ [x] Stale session version is rejected
+

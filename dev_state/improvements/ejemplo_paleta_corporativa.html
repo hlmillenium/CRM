@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ejemplo de paleta corporativa CRM</title>
+    <style>
+        :root {
+            --color-primario: #1F4E79;
+            --color-secundario: #2F75B5;
+            --color-acento: #5B9BD5;
+            --color-fondo-general: #F4F6F8;
+            --color-fondo-contenido: #FFFFFF;
+            --color-texto-principal: #000000;
+            --color-texto-secundario: #52606D;
+            --color-bordes: #D9E2EC;
+            --color-exito: #2E7D32;
+            --color-advertencia: #F9A825;
+            --color-error: #C62828;
+            --color-informacion: #1565C0;
+            --color-deshabilitado: #9AA5B1;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--color-texto-principal);
+            background: var(--color-fondo-general);
+            font-family: "Helvetica LT W01 Roman", Helvetica, "Open Sans", Arial, sans-serif;
+        }
+
+        .encabezado {
+            padding: 1.5rem;
+            color: #FFFFFF;
+            background: var(--color-primario);
+        }
+
+        .encabezado h1 { margin: 0 0 .35rem; font-size: 1.7em; }
+        .encabezado p { margin: 0; opacity: .9; }
+
+        main {
+            width: min(1100px, calc(100% - 2rem));
+            margin: 2rem auto;
+        }
+
+        .panel {
+            padding: 1.25rem;
+            background: var(--color-fondo-contenido);
+            border: 1px solid var(--color-bordes);
+            border-radius: .5rem;
+        }
+
+        .panel h2 { margin-top: 0; }
+
+        .paleta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .muestra {
+            overflow: hidden;
+            background: #FFFFFF;
+            border: 1px solid var(--color-bordes);
+            border-radius: .5rem;
+        }
+
+        .color {
+            min-height: 90px;
+            padding: 1rem;
+            display: flex;
+            align-items: end;
+            font-weight: 700;
+        }
+
+        .datos { padding: .85rem 1rem; }
+        .datos strong, .datos code { display: block; }
+        .datos code { margin-top: .25rem; color: var(--color-texto-secundario); }
+
+        .ejemplos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .75rem;
+            margin-top: 1.5rem;
+        }
+
+        .boton {
+            padding: .7rem 1rem;
+            color: #FFFFFF;
+            border: 0;
+            border-radius: .35rem;
+            font: inherit;
+            font-weight: 600;
+        }
+
+        .boton-primario { background: var(--color-primario); }
+        .boton-secundario { background: var(--color-secundario); }
+        .boton-acento { color: #000000; background: var(--color-acento); }
+        .boton-deshabilitado { background: var(--color-deshabilitado); }
+
+        .mensaje {
+            margin-top: 1rem;
+            padding: .85rem 1rem;
+            border-left: 4px solid;
+            background: #FFFFFF;
+        }
+
+        .mensaje-exito { border-color: var(--color-exito); }
+        .mensaje-advertencia { border-color: var(--color-advertencia); }
+        .mensaje-error { border-color: var(--color-error); }
+        .mensaje-informacion { border-color: var(--color-informacion); }
+    </style>
+</head>
+<body>
+    <header class="encabezado">
+        <h1>Paleta corporativa CRM Servicio</h1>
+        <p>Ejemplo visual editable de colores y usos principales.</p>
+    </header>
+
+    <main>
+        <section class="panel" aria-labelledby="titulo-paleta">
+            <h2 id="titulo-paleta">Colores definidos</h2>
+            <div class="paleta">
+                <article class="muestra"><div class="color" style="background:#1F4E79;color:#FFFFFF">Color primario</div><div class="datos"><strong>Azul corporativo</strong><code>#1F4E79</code></div></article>
+                <article class="muestra"><div class="color" style="background:#2F75B5;color:#FFFFFF">Color secundario</div><div class="datos"><strong>Azul medio</strong><code>#2F75B5</code></div></article>
+                <article class="muestra"><div class="color" style="background:#5B9BD5;color:#000000">Color de acento</div><div class="datos"><strong>Celeste</strong><code>#5B9BD5</code></div></article>
+                <article class="muestra"><div class="color" style="background:#F4F6F8;color:#000000">Fondo general</div><div class="datos"><strong>Gris muy claro</strong><code>#F4F6F8</code></div></article>
+                <article class="muestra"><div class="color" style="background:#FFFFFF;color:#000000">Fondo contenido</div><div class="datos"><strong>Blanco</strong><code>#FFFFFF</code></div></article>
+                <article class="muestra"><div class="color" style="background:#000000;color:#FFFFFF">Texto principal</div><div class="datos"><strong>Negro</strong><code>#000000</code></div></article>
+                <article class="muestra"><div class="color" style="background:#52606D;color:#FFFFFF">Texto secundario</div><div class="datos"><strong>Gris medio</strong><code>#52606D</code></div></article>
+                <article class="muestra"><div class="color" style="background:#D9E2EC;color:#000000">Bordes</div><div class="datos"><strong>Gris claro</strong><code>#D9E2EC</code></div></article>
+                <article class="muestra"><div class="color" style="background:#2E7D32;color:#FFFFFF">Éxito</div><div class="datos"><strong>Verde</strong><code>#2E7D32</code></div></article>
+                <article class="muestra"><div class="color" style="background:#F9A825;color:#000000">Advertencia</div><div class="datos"><strong>Amarillo</strong><code>#F9A825</code></div></article>
+                <article class="muestra"><div class="color" style="background:#C62828;color:#FFFFFF">Error</div><div class="datos"><strong>Rojo</strong><code>#C62828</code></div></article>
+                <article class="muestra"><div class="color" style="background:#1565C0;color:#FFFFFF">Información</div><div class="datos"><strong>Azul informativo</strong><code>#1565C0</code></div></article>
+                <article class="muestra"><div class="color" style="background:#9AA5B1;color:#000000">Deshabilitado</div><div class="datos"><strong>Gris</strong><code>#9AA5B1</code></div></article>
+            </div>
+
+            <div class="ejemplos" aria-label="Ejemplos de botones">
+                <button class="boton boton-primario" type="button">Acción principal</button>
+                <button class="boton boton-secundario" type="button">Acción secundaria</button>
+                <button class="boton boton-acento" type="button">Acción destacada</button>
+                <button class="boton boton-deshabilitado" type="button" disabled>Deshabilitado</button>
+            </div>
+
+            <div class="mensaje mensaje-exito">Operación realizada correctamente.</div>
+            <div class="mensaje mensaje-advertencia">Revisar la información antes de continuar.</div>
+            <div class="mensaje mensaje-error">No fue posible completar la operación.</div>
+            <div class="mensaje mensaje-informacion">Información adicional del sistema.</div>
+        </section>
+    </main>
+</body>
+</html>

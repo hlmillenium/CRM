@@ -1,0 +1,63 @@
+# Índice de manuales de CRM
+
+## Directiva vigente — 2026-11-17
+
+Las descripciones anteriores con fechas se conservan como historial. La arquitectura objetivo incluye CRM Ventas, CRM Servicio y Administración Central. Ventas no está excluido permanentemente; cada etapa de implementación requiere alcance y autorización expresos. El login común de Ventas y Service decide el acceso por roles: entra directamente si hay permiso para un solo módulo, ofrece selector si hay varios, y deniega si no hay ninguno. Cambiar de módulo requiere autenticarse otra vez; las sesiones de módulos son independientes. Administración Central conserva autenticación y sesión propias.
+
+## Organización documental
+
+CRM mantiene manuales separados para cada producto:
+
+- [Manual de proyecto de CRM Servicio](crm_service_manual_proyecto.md).
+- [Manual de proyecto de CRM Ventas](crm_ventas_manual_proyecto.md).
+- [Manual de configuración común](manual_configuracion_comun.md).
+
+Los manuales específicos describen reglas, procesos, menús y responsabilidades propias de cada CRM. El manual común describe únicamente capacidades compartidas y no reemplaza las reglas particulares de cada producto.
+
+## Alcance vigente
+
+La arquitectura objetivo comprende CRM Ventas, CRM Servicio y Administración Central, con identidad compartida entre Ventas y Service y sesiones independientes por módulo. El alcance de implementación se aprueba por etapa; esta directiva no autoriza por sí sola cambios de código, SQL o despliegue.
+
+Las áreas técnicas compartidas se documentan en:
+
+- [Manual de instalación](manual_instalacion.md).
+- [Manual de mantenimiento](manual_mantenimiento.md).
+- [Manual del operador de backup](manual_operador_backup.md).
+- [Requisitos para proxy inverso](requisitos_proxy.md).
+
+## Regla de mantenimiento
+
+Cuando una función sea común a ambos CRM, debe documentarse una sola vez en el manual común. Cuando una función tenga diferencias de negocio, permisos, tablas o menús, cada manual de producto debe describir su propia variante y enlazar la parte común correspondiente.
+
+Las decisiones SQL pendientes se conservan en `dev_state/questions/`. No se modifica `database/computacioncom_crm.sql` sin la autorización exacta `ACTUALIZAR SQL`.
+
+## Estado técnico 2026-10-27
+
+Estado histórico del 2026-10-27: la base Laravel existía en src/laravel/ y los módulos de negocio aún no estaban terminados. Para el estado vigente, consultar el snapshot del 2026-11-17; las secciones históricas no definen el alcance actual.
+
+## Estado histórico de acceso y sesión 2026-11-12
+
+La etapa de Acceso y sesión tiene implementación parcial. Las pruebas registradas aprobaron 20 pruebas/167 aserciones en la suite focalizada y, por separado, 1 prueba/12 aserciones para logout autenticado. La prueba Livewire de redirección tras el cambio obligatorio de contraseña sigue pendiente de resolución; por ello, el login y la sesión no se consideran terminados. Ver el estado detallado en `specs/spec_pruebas_crm_servicio.md` y `docs/crm_service_manual_proyecto.md`.
+## Estado documental 2026-10-28
+
+## Estado consolidado 2026-10-30
+
+Se aprobaron las reglas referenciales `ON DELETE RESTRICT` y `ON UPDATE RESTRICT`, el cuestionario de proxy del instalador, la configuración posterior del proxy exclusiva de `GLOBAL_ADMIN`, la propuesta `SYS_USERS.PASSWORD_CHANGED_AT` y el uso de Vite/npm para generar assets preempaquetados. Las decisiones SQL siguen sin ejecutarse; `database/cambios7.sql` contiene las verificaciones preparatorias.
+
+La imagen corporativa y la configuración de paletas quedan definidas para CRM Servicio. Esta actualización no autoriza ejecución SQL, cambios de base ni modificación de código; las propuestas SQL permanecen separadas para revisión.
+
+## Estado de sesión 2026-11-04
+
+Este registro describe el estado de aquel día. El alcance y el estado más recientes se consolidan en el snapshot del 2026-11-17.
+
+## Actualización de contexto general — 2026-11-12
+
+- Registro histórico del 2026-11-12: el alcance activo entonces se limitaba a Servicio; la arquitectura objetivo vigente incluye Ventas y Administración Central.
+- Las decisiones de esta sesión se encuentran en el snapshot `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_12a.md`.
+- Las preguntas vigentes por pantalla se encuentran en `dev_state/questions/2026-11-12-preguntas-pendientes-por-pantalla.md`.
+
+## Estado actual de Acceso y sesión — 2026-11-13
+
+El cambio obligatorio de contraseña quedó cubierto por una prueba Livewire de ruta real. La suite de siete archivos aprobó 35 tests y 417 assertions; readiness de integración se omitió al requerir `CRM_INTEGRATION_DATABASE=1`. La cobertura nueva incluye login, RBAC, sucursales, vista consolidada, cambio de IP, pausa privilegiada y tareas/emails pendientes. Las pruebas no acreditan entrega SMTP ni aceptación para producción.
+
+La recuperación interactiva cuando no hay sucursales activas sigue pendiente de decisiones sobre datos, acciones y confirmaciones. Las preguntas vigentes por pantalla están en `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`; el snapshot actual está en `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`.

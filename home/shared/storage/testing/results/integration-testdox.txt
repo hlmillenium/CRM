@@ -1,0 +1,3 @@
+database_readiness_test (Tests\Integration\database_readiness_test)
+ [x] Development database is explicitly enabled for integration tests
+

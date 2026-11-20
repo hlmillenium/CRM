@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="C:\Users\phhector\Documents\0_PGM\PHP\CRM_WRK\CRM_GITHUB\src\laravel\phpunit.xml" tests="1" assertions="7" errors="0" failures="0" skipped="0" time="0.937017">
+    <testsuite name="Integration" tests="1" assertions="7" errors="0" failures="0" skipped="0" time="0.937017">
+      <testsuite name="Tests\Integration\database_readiness_test" file="C:\Users\phhector\Documents\0_PGM\PHP\CRM_WRK\CRM_GITHUB\src\laravel\tests\integration\database_readiness_test.php" tests="1" assertions="7" errors="0" failures="0" skipped="0" time="0.937017">
+        <testcase name="test_development_database_is_explicitly_enabled_for_integration_tests" file="C:\Users\phhector\Documents\0_PGM\PHP\CRM_WRK\CRM_GITHUB\src\laravel\tests\integration\database_readiness_test.php" line="10" class="Tests\Integration\database_readiness_test" classname="Tests.Integration.database_readiness_test" assertions="7" time="0.937017"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,128 @@
+# Notas de desarrollo
+
+## Directiva vigente — 2026-11-17
+
+La arquitectura objetivo comprende CRM Ventas, CRM Servicio y Administración Central. Ventas y Service comparten identidad y login inicial, con acceso dirigido por roles: entrada directa a un único módulo permitido, selector si hay varios, denegación sin permisos. Cambiar de módulo requiere autenticación nueva; las sesiones son independientes. Administración Central conserva login/sesión separados. La línea base de código es Service en Laravel y PHP heredado en src; esto no autoriza migrar, borrar o modificar esos archivos.
+
+La estructura objetivo mantiene aplicación, dependencias, configuración y datos privados bajo home/app, home/releases y home/shared, y expone en home/public_html solo el front controller y recursos aprobados. La ubicación física todavía está pendiente de aprobación del plan. La topología de producción/proxy no está verificada.
+
+
+## Actualización consolidada 2026-10-30
+
+Se aprobaron las reglas `ON DELETE RESTRICT` / `ON UPDATE RESTRICT`, la propuesta `SYS_USERS.PASSWORD_CHANGED_AT` en UTC, el cuestionario de proxy durante el instalador y la edición posterior exclusiva de `GLOBAL_ADMIN`. Vite/npm queda autorizado para generar assets preempaquetados y PHPMailer debe quedar fijado en `composer.lock`. `database/cambios7.sql` contiene las verificaciones SQL pendientes.
+
+## Estado de plataforma 2026-11-10
+
+- Laravel `13.39.0`, Livewire `4.4.8` y Composer fueron preparados en `src/laravel/`.
+- El autoload, `artisan`, el descubrimiento de paquetes, las rutas base y la sintaxis PHP fueron validados.
+- No se modificó la aplicación PHP heredada ni se ejecutó SQL sobre la base real.
+- La pantalla de acceso quedó planificada para la próxima sesión. La implementación Laravel existente es una base de desarrollo y no debe usarse en producción hasta completar pruebas contra una copia de desarrollo.
+
+## Decisiones vigentes de sucursales y configuración
+
+- La HQ de `CRM Servicio` se determina por `GLO_BRANCHS.BCH_CRM = 2` y `BCH_HQ = 1`, con un máximo de una HQ por CRM. `BRANCH_ID = 1` no define la HQ.
+- Las sucursales no se eliminan físicamente. Se deshabilitan mediante `BCH_DISABLED = 1`; una sucursal deshabilitada solo permite `READ` y `LIST`.
+- `BCH_ID` es obligatorio y único en `GLO_BRANCHS`.
+- `SYS_CONFIG` contiene valores globales. `GLO_BRANCH_CONFIG` contiene valores dependientes de sucursal y se identifica por `(CONFIG_ID, BRANCH_ID)`, con índice secundario `(BRANCH_ID, CONFIG_ID)`.
+- La clave AES-256 y el IV son globales y compartidos. La configuración SMTP es global, salvo `MAIL_FROM_EMAIL` y `MAIL_FROM_NAME`, que dependen de la sucursal.
+- `GLO_TABLES` almacena valores globales y `GLO_BRANCH_TABLES` valores por sucursal. En ambas tablas `CONTENT_TYPE` es obligatorio y su validación de contenido corresponde al backend.
+- Todo rollback debe quedar registrado en `SYS_ERRORLOG` y notificarse al usuario mediante HTML seguro.
+
+## Decisiones confirmadas de inventario y usuarios
+
+- `GLO_STK_ITEMS_MAIN.STK_QUANTITY` admite `NULL` como cantidad inicial pendiente; el primer ingreso debe tratarlo como cero.
+- `GLO_STK_ITEMS_MOV` es el historial inmutable de compras, ventas, devoluciones, ajustes, reparaciones y transferencias. Las transferencias generan dos movimientos relacionados por `TRANSFER_ID`.
+- Cada movimiento confirmado utiliza `MOV_REQUEST_ID` UUID v4 único y `USERS_ID` obligatorio, correlacionado con `SYS_AUDIT_LOGS.AUDIT_REQUEST_ID`.
+- `USER_DISABLED`, `SESSION_VERSION` y `REQUIERES_PSW_CHANGE` forman parte del ciclo de vida seguro de `SYS_USERS`. No se eliminan usuarios y deben permanecer dos `GLOBAL_ADMIN` globales habilitados.
+- La recuperación de emergencia usa 10 códigos de un solo uso almacenados únicamente como hashes; la regeneración normal requiere confirmación de ambos `GLOBAL_ADMIN`.
+- El rechazo funcional de un egreso por stock insuficiente es una excepción: se registra exclusivamente en `SYS_AUDIT_LOGS` con `VALIDATION-STOCK-001`.
+
+## Uso de `SYS_USERS.BRANCH_ID`
+
+### Conclusión
+
+`SYS_USERS.BRANCH_ID` tiene uso real en CRM y debe conservarse. No debe eliminarse de la tabla `SYS_USERS`.
+
+### Usos actuales
+
+El campo cumple las siguientes funciones:
+
+- Define la sucursal predeterminada del usuario.
+- Se utiliza durante el login para preseleccionar la sucursal.
+- Permite seleccionar otra sucursal activa si la predeterminada está deshabilitada o no está autorizada.
+ - La clave AES y el IV globales se reservan para configuraciones cifradas; no se utilizan para autorización.
+- Se administra al crear y editar usuarios.
+- Mantiene una relación referencial con `GLO_BRANCHS.BRANCH_ID`.
+
+### Distinción de responsabilidades
+
+Los campos y valores relacionados con sucursales tienen responsabilidades diferentes:
+
+- `SYS_USERS.BRANCH_ID`: sucursal predeterminada del usuario.
+ - `SYS_USER_BRANCHES`: sucursales autorizadas de los usuarios con alcance por sucursal.
+- `$_SESSION['BRANCH_ID']`: sucursal elegida para la sesión actual.
+- `BRANCH_ID = 0`: vista consolidada, válida únicamente dentro de la sesión y no persistible como sucursal real.
+
+ `SYS_USERS.BRANCH_ID` es la sucursal predeterminada. La autorización se determina mediante `SYS_USERS.ROLE`, `SYS_USER_GROUPS`, `SYS_GROUP_PERMISSIONS` y `SYS_USER_BRANCHES`.
+
+### Campo legado relacionado
+
+El campo que está previsto tratar como legado es `USER_BRANCHS`, no `BRANCH_ID`.
+
+ Antes de eliminar `USER_BRANCHS`, sus datos deben migrarse mediante PHP a `SYS_USER_BRANCHES`, validando los identificadores contra `GLO_BRANCHS` y verificando que cada usuario conserve sus accesos.
+
+### Referencias de implementación
+
+- `src/libs/auth.php`: autentica al usuario, lee `BRANCH_ID`, resuelve la criptografía y obtiene las sucursales autorizadas.
+- `src/index.php`: utiliza `BRANCH_ID` para preseleccionar la sucursal durante el login.
+- `src/modules/sys/users/users.php`: crea, actualiza y consulta `SYS_USERS.BRANCH_ID`.
+ - `specs/spec_roles_rbac.md`: define `BRANCH_ID` como sucursal predeterminada y `SYS_USER_BRANCHES` como alcance autorizado.
+
+### Restricción SQL
+
+`database/computacioncom_crm.sql` permanece protegido. No se debe modificar para eliminar `SYS_USERS.BRANCH_ID` sin una autorización posterior y explícita conforme a las directivas del proyecto.
+
+## Actualización de paletas 2026-10-28
+
+Se aprobaron `PALETTE_BLUE`, `PALETTE_WARM_MODERN`, `PALETTE_EMERALD`, `PALETTE_TEAL_MODERN`, `PALETTE_VIOLET_MODERN`, `PALETTE_GRAPHITE`, `PALETTE_ORANGE_MODERN` y `PALETTE_HIGH_CONTRAST`. `PALETTE_BLUE` es la predeterminada. `PALETTE_HIGH_CONTRAST` utiliza la variante seleccionada de `temp/alto6.html`. `PALETTE_USER_CHANGE = 0` deja el cambio de política exclusivamente en `GLOBAL_ADMIN`.
+
+## Estado de trabajo 2026-10-30
+
+La paleta se aplica inmediatamente después de guardar una configuración válida. Los recursos visuales se gestionan con `company_logo.png` y `service_image.jpg`; sus fallbacks son `company_logo_seguro.jpg` y `service_image_seguro.jpg`. El reemplazo requiere instalador autenticado durante la instalación o `GLOBAL_ADMIN` posteriormente, con reautenticación y auditoría. La implementación en `src/` y sus pruebas siguen pendientes y no se modifican en esta actualización.
+
+## Actualización 2026-11-04
+
+La base Laravel de identidad ya contiene autenticación, cambio obligatorio de contraseña, autorización por grupos/permisos, administración inicial de usuarios y grupos, asignaciones de grupos/sucursales, selección de sucursal y auditoría básica. La documentación debe distinguir estos componentes de las funcionalidades aún no probadas contra la base.
+
+El código heredado se conserva para transición; solo se retiraron `src/template.php` y `src/temp_clear_session.php` con autorización.
+
+## Actualización 2026-11-11
+
+La prueba inicial de CRM Servicio se ejecuta contra MySQL/MariaDB de desarrollo, no contra SQLite. `TestCase` comprueba el driver y las tablas mínimas y revierte la transacción al terminar cada caso que accede a CRM. Los fixtures no deben asumir una base vacía.
+
+La ejecución validada produjo 8 pruebas aprobadas en la suite general y 1 prueba aprobada en la suite de integración. JUnit se utiliza como formato técnico y TestDox HTML/TXT como formato humano. La pantalla de login y el flujo interactivo de sucursal siguen siendo el próximo objetivo de código.
+
+## Actualización 2026-11-12
+
+- Se cerraron decisiones de login, contraseña, sucursales, vista consolidada, auditoría, errores, menú y plantilla corporativa.
+- Se aprobó `SYS_DISABLED_BEHAVIOR` con estados `0`, `1` y `2`; todavía requiere implementación y pruebas.
+- Las pantallas no autenticadas son independientes de la plantilla corporativa y deben mostrar nombre e imagen de CRM Servicio.
+- Login inválido usa el código `00001`; ausencia de sucursales mantiene `0002`. El resto del catálogo de errores continúa pendiente.
+- CRM Servicio Laravel usa Argon2id para contraseñas nuevas y `password_verify()` para hashes nuevos y preexistentes. `PASSWORD_DEFAULT` permanece únicamente en código PHP legado.
+- Si falla la reautenticación tras un cambio de IP, se pausa `GLOBAL_ADMIN` o `BRANCH_ADMIN` hasta revisión manual; se encola una tarea de seguridad y emails PENDING a cada `GLOBAL_ADMIN` habilitado con correo válido. PENDING no acredita envío.
+- Sin sucursales activas, el flujo de recuperación se limita a `GLOBAL_ADMIN` con alcance global. `BACKUP_OPERATOR` conserva el flujo separado de backup global.
+- Estado de pruebas registrado: suite focalizada previa, 20 pruebas/167 aserciones aprobadas; logout autenticado, 1 prueba/12 aserciones aprobadas por separado. La prueba Livewire de redirección por cambio obligatorio de contraseña sigue sin demostrar la redirección esperada. Ver `specs/spec_pruebas_crm_servicio.md`.
+- Próximo paso técnico: resolver la redirección del cambio obligatorio, ejecutar la suite focalizada completa y probar los casos nuevos de login, hash, IP, roles, sucursales y tareas de notificación.
+
+## Estado técnico verificado — 2026-11-13
+
+- El middleware limita las actualizaciones Livewire durante el cambio obligatorio de contraseña al componente, ruta y llamadas autorizadas.
+- `password_change_test.php` valida el cambio y sus denegaciones en la ruta real. `access_session_flows_test.php` agrega siete casos de login, RBAC, sucursales, consolidado, cambio de IP, pausas y notificaciones pendientes.
+- La suite pertinente pasó con 35 tests y 417 assertions; el archivo E2E nuevo pasó con 7 tests/127 assertions. Las pruebas pasaron en orden normal y reverso. `php -l` pasó.
+- Readiness de integración se omitió porque requiere `CRM_INTEGRATION_DATABASE=1`. No se ejecutó SMTP; PENDING solo refleja cola.
+- El modo interactivo para recuperar una instalación sin sucursales no se implementó. Las preguntas sobre campos, controles y confirmaciones siguen abiertas. No se realizaron cambios SQL ni de dependencias.
+- El snapshot de cierre es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`.
+
+## Ubicaciones físicas vigentes — 2026-11-18
+
+El PHP legado quedó en `home/legacy/src/`; Laravel se ubica en `home/releases/0.0.1/`; entorno y almacenamiento persistente están en `home/shared/`; la raíz HTTP es `home/public_html/`. Las rutas antiguas `src/` citadas en el contenido previo son históricas.

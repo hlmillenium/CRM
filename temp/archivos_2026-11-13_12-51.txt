@@ -1,0 +1,6 @@
+[MODIFICADO] src/laravel/app/Http/Middleware/EnsureCrmContext.php
+[MODIFICADO] src/laravel/tests/livewire/password_change_test.php
+[MODIFICADO] src/laravel/storage/testing/phpunit-cache/test-results (artefacto de PHPUnit)
+[CREADO] temp/test/10000.txt (informe QA preajuste)
+[CREADO] temp/test/10001.txt (informe QA final)
+[CREADO] temp/archivos_2026-11-13_12-51.txt (este inventario)
