@@ -40,6 +40,7 @@ Esta directiva tiene máxima prioridad dentro de las directivas del CRM, pero pe
 ### 1.2 Exclusión de archivos de respaldo obsoletos
 
 Los archivos cuyo nombre termine exactamente en `*.md.bak` son respaldos históricos generados por herramientas externas, como Notepad++, y no forman parte del estado vigente de CRM.
+lo mismo las tablas que comiencen con `Z_*`  Y `W_*` son respaldos o tablas en proceso y no forman parte del estado vigente de CRM.
 
 El agente deberá:
 
@@ -725,3 +726,14 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - `.env`, `.env_prod` y `storage/` están en `home/shared/`. Laravel resuelve allí el entorno y el almacenamiento. El proceso PHP necesita escritura limitada en `home/shared/storage/` para sesiones, caché, vistas y logs; código, `vendor/`, configuración y assets no requieren escritura normal.
 - `home/public_html/crm/` contiene el front controller Laravel y recursos HTTP de CRM. La raíz `home/public_html/` permanece disponible para otros usos y no redirige a CRM. El front controller apunta a `home/current/`, que no existe en el checkout Windows: el symlink se creará durante el despliegue después de verificar el hosting. DocumentRoot y permisos de producción siguen pendientes.
 - No se hicieron cambios SQL, pruebas de aplicación, commits ni operaciones en GitHub remoto, hosting o producción. La reorganización quedó preparada en el índice local de Git, sin commit.
+
+
+## 21. Reingeniería de stock — 2026-11-20
+
+- La propuesta de inventario multidepósito se implementará en una etapa futura de Stock. Las decisiones, el mapeo propuesto y sus dependencias se conservan en `agents/stock_multideposito.md`; la implementación y ejecución SQL requieren su autorización específica.
+- Cada división tiene un catálogo propio y los artículos se definen primero en su sucursal principal. Las demás sucursales pueden administrar existencias, ubicaciones, precios, disponibilidad, impuestos y parámetros locales autorizados.
+- El nombre objetivo de la tabla de sucursales es `GLO_BRANCHES`; el dump revisado conserva `GLO_BRANCHS`. Antes de usar el nombre objetivo, verificar el estado instalado y revisar el renombrado y sus referencias. `DIVISION_ID` identifica la división y `BCH_HQ` la sucursal principal dentro de ella.
+- Una sucursal puede tener varios depósitos con ubicaciones internas. Lotes y series, cuando correspondan, se conservan por ubicación en movimientos, reservas y entregas. El disponible excluye las reservas; el total incluye el asignado. Vencidos y `SCRAP` permanecen separados del disponible y del total.
+- Las listas de precios pueden ser comunes por división o locales por sucursal. El precio base se define por sucursal; cada artículo de una lista puede tener precio fijo o descuento sobre esa base. Los costos se administran centralmente en el HQ de la división.
+- El stock negativo requiere habilitar tanto la configuración global por sucursal `STK___NEGATIVE_STOCK` de `GLO_BRANCH_CONFIG` como `STK_NEGATIVE_ENABLED` del artículo. Los agrupamientos de caja, palé y similares son descriptivos, en JSON, sin convertir unidades.
+- Las decisiones pendientes para ajustes de pedidos, permisos, devoluciones y la relación entre vencidos y `SCRAP` se conservan en `dev_state/questions/2026-10-26-pendientes-inventario-usuarios.md`.

@@ -63,3 +63,51 @@ Debe confirmarse la expresión SQL definitiva para el umbral del 90% de `BIGINT 
 
 Debe compararse el esquema instalado de `computacioncom_crm` con `database/computacioncom_crm.sql` y `database/cambios.sql` antes de ejecutar cualquier migración. La comparación debe incluir columnas, índices, claves foráneas, checks, triggers y datos huérfanos.
 
+
+
+## Actualización 2026-11-20 — Compras e ingreso de stock
+
+### Pendiente de negocio — Destinatarios de discrepancias remito/factura
+
+Regla acordada: el stock refleja la cantidad recibida por remito; ante una diferencia con la factura se genera una tarea y un email para resolverla, y el costo promedio se actualiza usando cantidad y precio facturados.
+
+**Pregunta pendiente (no requiere agregar campos al stock):** ¿a quién se asigna la tarea y quién recibe el email?
+
+A. A los destinatarios de Compras configurados para la división.
+B. Al responsable de la sucursal donde se recibió la mercadería.
+C. A Compras y al responsable de esa sucursal.
+D. Otra: especificar.
+
+Esta decisión se resolverá al diseñar el flujo de Compras e ingreso de stock.
+
+
+### Pendiente de negocio — Permisos para ajustes de inventario físico
+
+Regla acordada: según los permisos del usuario, una diferencia de conteo puede confirmarse con un ajuste directo o requerir aprobación de otra persona. El ajuste aprobado genera su movimiento de stock con motivo y auditoría.
+
+**Pregunta pendiente (no requiere agregar campos al stock):** ¿qué permisos y asignaciones determinan cuándo se permite el ajuste directo y cuándo se exige una segunda aprobación?
+
+A. Definir permisos RBAC distintos para registrar y aprobar ajustes.
+B. Resolverlo mediante una matriz de roles/permisos por sucursal.
+C. Exigir segunda aprobación según el tamaño de la diferencia, además de los permisos del usuario.
+D. Otra: especificar.
+
+
+## Actualización 2026-11-20 — Ajustes de pedidos y devoluciones
+
+### Pendiente de negocio — Ajuste de pedidos con entrega parcial
+
+Debe existir un mecanismo para que un supervisor ajuste las cantidades pendientes del pedido/reserva después de una entrega parcial. Quedan por definir el permiso requerido, el alcance del ajuste, la justificación y la auditoría. La cantidad ya entregada no debe suponerse modificable.
+
+### Pendiente de diseño — Devoluciones y productos defectuosos
+
+La política de devolución y tratamiento de devoluciones se definirá antes de su implementación. El relevamiento deberá determinar:
+
+- un campo/estado que refleje la situación de revisión de la devolución;
+- un campo/estado para identificar productos defectuosos, definir su comportamiento y permitir listarlos;
+- las transiciones permitidas desde recepción y revisión hacia stock disponible, producto defectuoso, vencido o descarte;
+- las operaciones permitidas sobre cada estado.
+
+Regla indicada: `SCRAP` es definitivo y solo permite una salida para descarte. Queda pendiente reconciliarla con la indicación anterior de que un producto en `SCRAP` que vence sigue el tratamiento de vencidos y sale de `SCRAP`. No asumir ninguna transición hasta resolverlo.
+
+No se asignan nombres ni tipos de campos en esta etapa. No se implementa la política hasta completar estas definiciones y su revisión de esquema.
