@@ -106,7 +106,7 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 - El espacio aislado `src/laravel/` ya contiene una aplicación Laravel mínima y reversible, sin mover ni sobrescribir la aplicación PHP heredada.
 - Se instalaron Laravel `13.39.0` y Livewire `4.4.8` mediante Composer y se generó `src/laravel/composer.lock`.
 - `php artisan about`, `php artisan route:list`, `php artisan package:discover` y la validación de sintaxis PHP fueron correctos.
-- La nueva aplicación contiene el flujo inicial de proveedor `SYS_USERS`, login, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica. La pantalla de acceso y el flujo completo se implementarán y validarán en la próxima etapa; no se consideran aprobados para producción hasta probarlos contra una copia de desarrollo.
+- La aplicación Laravel contiene el proveedor `SYS_USERS`, login, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica. La primera versión del login está disponible en el release activo; su estado y cobertura de pruebas se actualizan en la sección 25. La aceptación manual, cobertura integral y validación de producción siguen pendientes.
 - Vite/npm están autorizados para configurarse en desarrollo y generar assets finales preempaquetados. Al 2026-10-30 su configuración y validación final siguen pendientes; el usuario final no ejecutará npm ni Vite.
 - `SYS_SESSIONS` y `SYS_DRAFTS` forman parte del estado técnico confirmado y cualquier cambio posterior requiere revisión y autorización separada conforme a las reglas SQL.
 - La regla de nombres minúsculos se mantiene para rutas, módulos y archivos de la aplicación CRM. Las clases Laravel deberán resolver explícitamente la tensión entre PSR-4, sensibilidad de mayúsculas del sistema de archivos y la nomenclatura histórica antes del empaquetado final.
@@ -118,7 +118,7 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 - **Directorio base de trabajo en el equipo local:** `c:/Users/phhector/Documents/0_PGM_PHP/CRM_WRK/CRM_GITHUB/`
 -- a partir de ahora te paso los subdirectorios en lugar de la ruta completa, tomar "Directorio base de trabajo en el equipo local:" como referencia y agrear al final los subdirectorios 
 - **Subdirectorio de Directivas o Agents:** `agents/`
-- Código legado existente en el repositorio: `home/crm/legacy/src/`. Los releases Laravel están bajo `home/crm/releases/`; `home/crm/current/` selecciona el release activo.
+- Código legado existente en el repositorio: `home/crm/legacy/src/`. El release Laravel activo se resuelve mediante `home/crm/current/`, junction local a `home/crm/releases/0.0.2/`.
 - **Subdirectorio de Especificaciones o Specs:** `specs/`
 - **Subdirectorio de Estado de Desarrollo:** `dev_state/`
 - **Ideas, sugerencias y mejoras:** deben guardarse en `dev_state\improvements\`.
@@ -759,4 +759,12 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - La estructura local vigente agrupa módulos fuente, legado, releases y datos compartidos bajo `home/crm/`; la entrada web permanece en `home/public_html/crm/`.
 - En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`. El front controller carga Laravel mediante esa ruta.
 - El symlink de producción, DocumentRoot y permisos siguen pendientes de verificar con el hosting. La junction local no cambia el hosting ni la base de datos.
-- No se ejecutaron pruebas de aplicación.
+- En la reorganización de directorios no se ejecutaron pruebas; la verificación posterior del login queda registrada en la sección 25.
+
+## 25. Estado de login y pruebas — 2026-11-24
+
+- El release activo es `home/crm/releases/0.0.2/`, alcanzado localmente mediante la junction `home/crm/current`.
+- La vista del login ofrece mostrar/ocultar contraseña y deshabilita el envío durante la autenticación. `bootstrap/app.php` apunta los assets públicos a `home/public_html/crm/`; el front controller carga Laravel por `home/crm/current/`.
+- Las pruebas focalizadas de autenticación y acceso Livewire pasaron con 14 tests y 214 assertions en `crm_service_test`. `php -l` pasó para `bootstrap/app.php` y `app/Livewire/Auth/Login.php`.
+- La prueba manual del navegador, la suite integral y la validación de hosting/producción siguen pendientes. No se modificó SQL ni se hizo despliegue.
+- El snapshot vigente es `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.

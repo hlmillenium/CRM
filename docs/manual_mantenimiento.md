@@ -178,7 +178,7 @@ La política vigente requiere `ON DELETE RESTRICT` y `ON UPDATE RESTRICT` —o `
 - El procedimiento exacto de revisión y desbloqueo aún está pendiente. No reactivar la cuenta mediante un procedimiento supuesto; consultar la decisión pendiente en la matriz de preguntas.
 - CRM Servicio Laravel genera hashes nuevos con Argon2id y autentica hashes existentes con `password_verify()`.
 
-## Estado de identidad y sesión — 2026-11-13
+## Estado histórico de identidad y sesión — 2026-11-13
 
 - La suite pertinente de acceso y sesión pasó 35 tests y 417 assertions en la copia MySQL/MariaDB de desarrollo. Readiness de integración requiere `CRM_INTEGRATION_DATABASE=1` explícito y no se ejecutó en esta validación.
 - Las pruebas cubren autenticación, permisos, sucursales, vista consolidada, cambio de IP, reautenticación privilegiada, auditoría y tareas/emails pendientes. `PENDING` no representa entrega SMTP.
@@ -189,3 +189,8 @@ La política vigente requiere `ON DELETE RESTRICT` y `ON UPDATE RESTRICT` —o `
 ## Ubicación de reportes después de la reorganización — 2026-11-18
 
 Los reportes JUnit/TestDox y la caché de PHPUnit se conservan en `home/crm/shared/storage/testing/`, fuera de la raíz web y compartidos entre releases.
+
+
+## Estado técnico de acceso verificado — 2026-11-24
+
+La suite focalizada de autenticación y flujos Livewire pasó con 14 tests y 214 assertions contra `crm_service_test`. La prueba manual del navegador, la suite integral y la readiness de integración siguen pendientes. No se ejecutaron SMTP, migraciones ni operaciones de producción.

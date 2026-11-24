@@ -20,7 +20,7 @@ Ejecutar pruebas autorizadas, generar informes y analizar fallos sin corregir c�
 ## Antes de ejecutar
 
 1. Leer `AGENTS.md`.
-2. Leer el snapshot vigente indicado en `AGENTS.md`; el snapshot del 2026-11-13 describe el estado de pruebas histórico.
+2. Leer el snapshot vigente indicado en `AGENTS.md`; `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md` recoge la validación actual y el snapshot del 2026-11-13 es histórico.
 3. Informar suites, base objetivo, comandos, riesgos y archivos de salida.
 4. Confirmar que no se apunta a una base real.
 
@@ -54,6 +54,11 @@ Ejecutar pruebas autorizadas, generar informes y analizar fallos sin corregir c�
 - Algunas ejecuciones intermedias mostraron fallos de redirección; la ejecución final aprobó en el orden normal y la suite del Creador también pasó en orden inverso. No se atribuye una causa definitiva a los fallos intermedios.
 - La cola `PENDING` no prueba entrega SMTP. La recuperación sin sucursales activas y el comportamiento funcional de `SYS_DISABLED_BEHAVIOR` siguen fuera de cobertura completa.
 
-## Ubicación física vigente — 2026-11-18
+## Ubicación física histórica — 2026-11-18
 
-La aplicación Laravel y sus pruebas están en `home/crm/releases/0.0.1/`; los reportes se conservan en `home/crm/shared/storage/testing/`. En este checkout Windows, `home/crm/current` es una junction hacia `home/crm/releases/0.0.2/`; el symlink de producción se prepara tras verificar el hosting.
+Al 2026-11-18, la aplicación y sus pruebas se ubicaban en `home/crm/releases/0.0.1/`; los reportes estaban en `home/crm/shared/storage/testing/`. La ruta `home/crm/current` aún no se había creado y el despliegue requería verificar el hosting.
+
+
+## Estado de pruebas verificado — 2026-11-24
+
+La ejecución focalizada de autenticación y flujos Livewire pasó con 14 tests y 214 assertions contra `crm_service_test`. La suite integral y la aceptación manual en navegador siguen pendientes.

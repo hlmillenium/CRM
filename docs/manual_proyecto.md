@@ -59,8 +59,13 @@ Este registro describe el estado de aquel día. El alcance y el estado más reci
 - Las decisiones de esta sesión se encuentran en el snapshot `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_12a.md`.
 - Las preguntas vigentes por pantalla se encuentran en `dev_state/questions/2026-11-12-preguntas-pendientes-por-pantalla.md`.
 
-## Estado actual de Acceso y sesión — 2026-11-13
+## Estado histórico de Acceso y sesión — 2026-11-13
 
 El cambio obligatorio de contraseña quedó cubierto por una prueba Livewire de ruta real. La suite de siete archivos aprobó 35 tests y 417 assertions; readiness de integración se omitió al requerir `CRM_INTEGRATION_DATABASE=1`. La cobertura nueva incluye login, RBAC, sucursales, vista consolidada, cambio de IP, pausa privilegiada y tareas/emails pendientes. Las pruebas no acreditan entrega SMTP ni aceptación para producción.
 
 La recuperación interactiva cuando no hay sucursales activas sigue pendiente de decisiones sobre datos, acciones y confirmaciones. Las preguntas vigentes por pantalla están en `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`; el snapshot actual está en `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`.
+
+
+## Estado actual de Acceso y sesión — 2026-11-24
+
+El login inicial de CRM Servicio está en el release activo `0.0.2`, accesible mediante `home/crm/current`. La pantalla permite mostrar/ocultar contraseña y desactiva el botón durante la autenticación. La suite focalizada de autenticación y flujos Livewire pasó con 14 tests y 214 assertions. Falta la aceptación manual del navegador y la validación integral antes de considerar cerrada esta etapa. Ver `specs/spec_pruebas_crm_servicio.md` y `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.

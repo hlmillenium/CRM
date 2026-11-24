@@ -93,6 +93,11 @@ Durante la instalación puede autorizar el reemplazo el instalador autenticado. 
 - Las pantallas públicas y de error requieren nombre e imagen de CRM Servicio, sin datos de sesión.
 - `SYS_DISABLED_BEHAVIOR` se documenta como metadato de comportamiento; no sustituye permisos ni autoriza cambios SQL automáticos.
 
-## Ubicaciones físicas vigentes — 2026-11-18
+## Ubicaciones físicas históricas — 2026-11-18
 
-El release Laravel actual está en `home/crm/releases/0.0.1/`; la configuración privada y almacenamiento común se encuentran en `home/crm/shared/`. El código heredado quedó bajo `home/crm/legacy/src/`. Ninguna de estas rutas privadas debe quedar bajo la raíz HTTP `home/public_html/`.
+Al 2026-11-18, Laravel estaba en `home/crm/releases/0.0.1/`; la configuración privada y almacenamiento común en `home/crm/shared/`, y el código heredado en `home/crm/legacy/src/`. Estas rutas privadas debían permanecer fuera de `home/public_html/`; `home/crm/current` aún no se había creado.
+
+
+## Estado local verificado — 2026-11-24
+
+El release activo de Laravel es `home/crm/releases/0.0.2/`, accesible mediante la junction Windows `home/crm/current/`. Los datos y configuración siguen en `home/crm/shared/`; el código y secretos quedan fuera de `home/public_html/`. No se modificó configuración del hosting.

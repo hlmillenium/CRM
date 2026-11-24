@@ -23,3 +23,8 @@ Los informes se guardan en storage/testing/results/:
 - Suite general: 8 pruebas aprobadas y 1 omitida sin `CRM_INTEGRATION_DATABASE=1`.
 - Suite de integración: 1 prueba aprobada y 7 assertions con `crm_service_test`.
 - Próximo alcance: login completo, cambio obligatorio de contraseña, selección de sucursal, auditoría y pruebas Livewire/HTTP.
+
+
+## Estado validado — 2026-11-24
+
+Las pruebas focalizadas `authentication_service_test.php` y `access_session_flows_test.php` pasaron con 14 tests y 214 assertions contra `crm_service_test`. La suite integral y la prueba manual de la interfaz siguen pendientes.

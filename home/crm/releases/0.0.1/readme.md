@@ -51,6 +51,11 @@ Este directorio contiene la aplicación Laravel de CRM Servicio en la línea bas
 
 La conexión contra la base real y la ejecución de cambios SQL no forman parte de esta preparación.
 
-## Ubicaciones físicas vigentes — 2026-11-18
+## Ubicaciones físicas históricas — 2026-11-18
 
-Este release es `home/crm/releases/0.0.1/`. La configuración de entorno y el almacenamiento se resuelven desde `home/crm/shared/`; la raíz HTTP del hosting es `home/public_html/` y la entrada de CRM está en `home/public_html/crm/`. `home/current` se crea durante el despliegue cuando el hosting confirma soporte de symlink.
+Este release es `home/crm/releases/0.0.1/`. Al 2026-11-18, la configuración y almacenamiento se resolvían desde `home/crm/shared/`; la entrada web estaba en `home/public_html/crm/`. La ruta `home/crm/current` aún no se había creado; el enlace de despliegue quedaba pendiente de verificar con el hosting.
+
+
+## Continuidad de releases — 2026-11-24
+
+Este release se conserva como versión anterior. En el checkout Windows, `home/crm/current` apunta por junction a `home/crm/releases/0.0.2/`; producción aún requiere configurar y verificar su symlink.

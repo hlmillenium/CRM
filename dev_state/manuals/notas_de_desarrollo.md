@@ -126,6 +126,14 @@ La ejecución validada produjo 8 pruebas aprobadas en la suite general y 1 prueb
 - El modo interactivo para recuperar una instalación sin sucursales no se implementó. Las preguntas sobre campos, controles y confirmaciones siguen abiertas. No se realizaron cambios SQL ni de dependencias.
 - El snapshot de cierre es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`.
 
-## Ubicaciones físicas vigentes — 2026-11-18
+## Ubicaciones físicas históricas — 2026-11-18
 
 El PHP legado quedó en `home/crm/legacy/src/`; Laravel se ubica en `home/crm/releases/0.0.1/`; entorno y almacenamiento persistente están en `home/crm/shared/`; la raíz HTTP es `home/public_html/`. Las rutas antiguas `src/` citadas en el contenido previo son históricas.
+
+
+## Continuidad vigente — 2026-11-24
+
+- Release Laravel activo: `home/crm/releases/0.0.2/`, mediante la junction local `home/crm/current/`.
+- La vista de login ya permite mostrar/ocultar contraseña y bloquea envíos repetidos. La ruta pública de Vite apunta a `home/public_html/crm/`.
+- Las pruebas focalizadas de autenticación y Livewire pasaron con 14 tests y 214 assertions. La prueba manual y la suite integral siguen pendientes.
+- Snapshot vigente: `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.

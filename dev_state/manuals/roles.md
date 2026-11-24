@@ -205,8 +205,13 @@ El permiso para cambiar la política de paletas no se deriva de indicadores admi
 
 El catálogo de roles se utiliza como referencia para la administración Laravel. La autorización efectiva se resuelve mediante grupos activos, permisos vigentes, efecto `ALLOW`/`DENY` y alcance de sucursal. El catálogo no sustituye las pruebas funcionales contra una copia de desarrollo ni autoriza cambios SQL.
 
-## Estado de validación de acceso — 2026-11-13
+## Estado histórico de validación de acceso — 2026-11-13
 
 La suite focalizada de acceso y sesión aprobó 35 tests y 417 assertions. Se validaron los recorridos de login válido e inválido, usuario sin permisos, autorización de sucursal, vista consolidada con `BRANCH_ID = 0` en sesión, rechazo de sucursal no autorizada, cambio de IP y pausa/notificaciones pendientes para `GLOBAL_ADMIN` y `BRANCH_ADMIN`. El encolado con estado `PENDING` no acredita envío SMTP.
 
 El resultado es cobertura focalizada y no certifica el sistema para producción. La matriz integral de visibilidad y acciones por rol, módulo y tabla en vista consolidada, junto con la recuperación cuando no hay sucursales activas, permanece pendiente de definición. No se modificó el modelo SQL ni se autoriza hacerlo por esta actualización documental.
+
+
+## Verificación reciente de roles y login — 2026-11-24
+
+La ejecución focalizada pasó con 14 tests/214 assertions: cubre permisos, login, selección de sucursal y vista global. La matriz completa de acciones por tabla/módulo y su aceptación manual siguen pendientes; PENDING no implica entrega SMTP.

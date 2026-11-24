@@ -328,9 +328,14 @@ La paleta predeterminada es `PALETTE_BLUE`. Las paletas alternativas aprobadas s
 - No se modificó SQL ni dependencias en esta actualización. El modo de recuperación sin sucursales activas sigue pendiente de decisiones de pantalla/confirmación.
 - El snapshot de cierre es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`.
 
-## Reorganización física vigente — 2026-11-18
+## Reorganización física histórica — 2026-11-18
 
-- PHP legado: `home/crm/legacy/src/`; Laravel: `home/crm/releases/0.0.1/`.
+- PHP legado: `home/crm/legacy/src/`; al 2026-11-18, Laravel estaba en `home/crm/releases/0.0.1/` y `home/crm/current` aún no se había creado.
 - Recursos de entorno y almacenamiento compartido: `home/crm/shared/`; recursos HTTP de CRM: `home/public_html/crm/`.
 - Las rutas `src/`, `src/laravel/` y `src/images/` de esta nota corresponden al estado histórico anterior al 2026-11-18.
-- En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción queda sujeto a verificar el hosting.
+- El estado actual de `home/crm/current` se registra en la actualización del 2026-11-24 al final de este archivo.
+
+
+## Estado técnico vigente — 2026-11-24
+
+El login de CRM Servicio está listo para pruebas manuales; la suite focalizada de autenticación y acceso Livewire pasó con 14 tests/214 assertions. El release activo es `0.0.2` mediante `home/crm/current`. La configuración del hosting y la aceptación manual siguen pendientes. Snapshot: `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.

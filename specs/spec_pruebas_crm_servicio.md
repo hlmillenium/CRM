@@ -77,6 +77,11 @@ Los reportes temporales se generarán en `home/crm/shared/storage/testing/`. No 
 - La recuperación interactiva cuando no hay sucursales activas sigue fuera de implementación y cobertura E2E porque faltan decisiones de pantalla y confirmaciones. El unit test existente solo cubre el permiso de rol para entrar al modo de recuperación.
 - Permanecen pendientes la matriz completa por tabla/módulo, `SYS_DISABLED_BEHAVIOR`, sesiones simultáneas, CAPTCHA, historial de contraseñas, instalador, SMTP y backups.
 
-## Ubicación física vigente — 2026-11-18
+## Ubicación física histórica — 2026-11-18
 
-El código de pruebas se encuentra dentro del release actual, en `home/crm/releases/0.0.1/tests/`. Los reportes y caché permanecen en `home/crm/shared/storage/testing/`. Las rutas históricas `src/laravel/tests/` y `src/laravel/storage/testing/` describen la ubicación previa a la reorganización.
+Al 2026-11-18, las pruebas estaban en `home/crm/releases/0.0.1/tests/`; los reportes y caché permanecían en `home/crm/shared/storage/testing/`. `home/crm/current` aún no se había creado. Las rutas históricas `src/laravel/tests/` y `src/laravel/storage/testing/` describen la ubicación anterior.
+
+
+## Ejecución focalizada de acceso — 2026-11-24
+
+`php artisan test tests/unit/authentication_service_test.php tests/livewire/access_session_flows_test.php` pasó con 14 tests y 214 assertions contra `crm_service_test`. Los casos cubren credenciales, usuario deshabilitado, bloqueo, reautenticación privilegiada, permisos, sucursal autorizada/no autorizada, vista global, auditoría y tareas de notificación. La suite integral y la prueba manual en navegador siguen pendientes.

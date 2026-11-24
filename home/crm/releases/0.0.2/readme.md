@@ -58,6 +58,11 @@ Este directorio contiene la aplicación Laravel de CRM Servicio en la línea bas
 
 La conexión contra la base real y la ejecución de cambios SQL no forman parte de esta preparación.
 
-## Ubicaciones físicas vigentes — 2026-11-18
+## Ubicaciones físicas históricas — 2026-11-18
 
-Este release es `home/crm/releases/0.0.2/`. La configuración de entorno y el almacenamiento se resuelven desde `home/crm/shared/`; la raíz HTTP del hosting es `home/public_html/` y la entrada de CRM está en `home/public_html/crm/`. `home/current` se crea durante el despliegue cuando el hosting confirma soporte de symlink.
+Este release es `home/crm/releases/0.0.2/`. Al 2026-11-18, la configuración y almacenamiento se resolvían desde `home/crm/shared/`; la entrada web estaba en `home/public_html/crm/`. La ruta `home/crm/current` aún no se había creado; el enlace de despliegue quedaba pendiente de verificar con el hosting.
+
+
+## Estado verificado del login — 2026-11-24
+
+Este es el release activo local mediante `home/crm/current/`. La pantalla permite mostrar/ocultar contraseña y muestra estado de validación durante el envío. La suite focalizada de autenticación y acceso Livewire pasó con 14 tests/214 assertions. La aceptación manual en navegador queda pendiente.

@@ -124,7 +124,7 @@ Se incorporan los términos de la plataforma Laravel aislada y de sus dependenci
 
 ### Laravel
 
-Framework PHP de la aplicación objetivo de CRM. El release existente de Service está en `home/crm/releases/0.0.1/`; el código heredado se conserva en `home/crm/legacy/src/`. Ventas, Service y Administración Central se implementan por etapas.
+Framework PHP de la aplicación objetivo de CRM. El release activo de Service es `home/crm/releases/0.0.2/`, accesible mediante la junction local `home/crm/current/`; el código heredado se conserva en `home/crm/legacy/src/`. Ventas, Service y Administración Central se implementan por etapas.
 
 ### Livewire
 
@@ -132,7 +132,7 @@ Biblioteca de componentes reactivos integrada con Laravel. En CRM se utilizará 
 
 ### `src/laravel/`
 
-Ubicación histórica de la aplicación Laravel. Tras la reorganización local, el release existente está en `home/crm/releases/0.0.1/`; ninguna de estas rutas privadas debe exponerse en la URL pública.
+Ubicación histórica de la aplicación Laravel. Tras la reorganización local, el release activo es `home/crm/releases/0.0.2/`, accesible mediante `home/crm/current/`; ninguna de estas rutas privadas debe exponerse en la URL pública.
 
 ### `composer.lock`
 
@@ -521,3 +521,8 @@ Algoritmo para crear hashes de contraseñas nuevas en la aplicación Laravel de 
 ### Plantilla corporativa persistente
 
 Interfaz visible únicamente después de autenticación, autorización y selección válida de contexto. Login, logout y errores utilizan una interfaz moderna independiente.
+
+
+### Junction `home/crm/current`
+
+En Windows, acceso al release activo mediante una junction local; actualmente apunta a `home/crm/releases/0.0.2/`. En producción se utilizará el symlink compatible con el hosting, pendiente de verificación.

@@ -64,6 +64,11 @@ Informar archivos creados o modificados, cobertura, comandos, resultados, fallos
 - Sigue pendiente definir y probar la pantalla de recuperación cuando no hay sucursales activas; no se deben inventar acciones de rehabilitación.
 - Continúan pendientes la matriz por tabla para `SYS_DISABLED_BEHAVIOR`, sesiones simultáneas y las decisiones de CAPTCHA e historial de contraseñas.
 
-## Ubicación física vigente — 2026-11-18
+## Ubicación física histórica — 2026-11-18
 
-Las pruebas residen en `home/crm/releases/0.0.1/tests/` y los reportes/caché en `home/crm/shared/storage/testing/`. Las rutas `src/laravel/` citadas en notas históricas se refieren a la ubicación anterior.
+Al 2026-11-18, las pruebas se ubicaban en `home/crm/releases/0.0.1/tests/`; los reportes/caché estaban en `home/crm/shared/storage/testing/`. La ruta `home/crm/current` aún no se había creado. Las rutas `src/laravel/` citadas en notas históricas se refieren a la ubicación anterior.
+
+
+## Estado de pruebas — 2026-11-24
+
+El comando focalizado de login, autenticación y flujos Livewire pasó con 14 tests y 214 assertions contra `crm_service_test`. El snapshot vigente se conserva en `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.

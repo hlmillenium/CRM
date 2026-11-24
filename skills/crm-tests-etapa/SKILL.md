@@ -107,6 +107,11 @@ Para la integración de CRM Servicio, usar `artisan_test.ps1` o definir explíci
 - Readiness de integración se omitió porque requiere `CRM_INTEGRATION_DATABASE=1` explícito. `PENDING` no demuestra entrega SMTP.
 - La recuperación sin sucursales activas sigue pendiente de definición funcional. `SYS_DISABLED_BEHAVIOR`, sesiones simultáneas, CAPTCHA e historial de contraseñas requieren cobertura o decisiones posteriores.
 
-## Ubicaciones vigentes — 2026-11-18
+## Ubicaciones históricas — 2026-11-18
 
-La aplicación y las pruebas están en `home/crm/releases/0.0.1/`; los reportes se guardan en `home/crm/shared/storage/testing/`. Las rutas `src/laravel/` anteriores son históricas.
+Al 2026-11-18, la aplicación y las pruebas estaban en `home/crm/releases/0.0.1/`; los reportes se guardaban en `home/crm/shared/storage/testing/`. Las rutas `src/laravel/` anteriores son históricas.
+
+
+## Validación más reciente — 2026-11-24
+
+El release activo es `home/crm/releases/0.0.2/`, accesible mediante `home/crm/current/`. Las pruebas focalizadas de autenticación y acceso Livewire pasaron con 14 tests y 214 assertions contra `crm_service_test`. Esta validación no cubre la suite integral, aceptación manual ni envío SMTP.

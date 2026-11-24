@@ -87,7 +87,7 @@ La estructura local confirmada ubica Laravel completo en releases privados, con 
 - `home/crm/app/Modules/` queda como árbol fuente futuro. `home/current` no se versiona ni se crea en este checkout Windows; el symlink se genera en despliegue tras verificar soporte. DocumentRoot y permisos del hosting siguen sin verificar.
 - La raíz Git no cambió. Los cambios de la reorganización quedaron preparados en el índice local; no se hizo commit, push ni operación remota. El dump SQL y archivos protegidos mantuvieron su contenido; no se ejecutaron pruebas de aplicación.
 
-## Aprobación y estado
+## Aprobación y estado al 2026-11-18
 
 El usuario aprobó la reorganización local el 2026-11-18 y resolvió las decisiones de estructura registradas arriba. La reorganización local está ejecutada. El contenido de CRM se ubicó bajo `home/public_html/crm/` sin redirección desde `/`. `home/current`, DocumentRoot, reglas de reescritura y permisos de hosting permanecen pendientes hasta verificar el destino de despliegue.
 
@@ -102,3 +102,7 @@ El usuario aprobó la reorganización local el 2026-11-18 y resolvió las decisi
 ## Estado local vigente — 2026-11-24
 
 La estructura física quedó agrupada en `home/crm/app/`, `home/crm/legacy/`, `home/crm/releases/` y `home/crm/shared/`. En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción y la configuración del hosting quedan pendientes de verificación.
+
+## Estado técnico de login y assets — 2026-11-24
+
+El front controller en `home/public_html/crm/index.php` carga el release activo por `home/crm/current/`. `bootstrap/app.php` apunta el public path a `home/public_html/crm/`, donde se encuentra el manifiesto Vite. La vista de login tiene control local para mostrar/ocultar contraseña y estado de envío. La suite focalizada pasó con 14 tests/214 assertions; el hosting de producción no se modificó.

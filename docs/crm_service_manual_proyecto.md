@@ -17,7 +17,7 @@ Las decisiones aprobadas para el flujo son: `00001` para credenciales inválidas
 
 No se ejecutaron cambios SQL. Quedan pendientes las pruebas de los nuevos casos, la resolución de la redirección Livewire, el procedimiento exacto de desbloqueo y el catálogo del resto de códigos.
 
-## Estado actual de acceso y sesión — 2026-11-13
+## Estado histórico de acceso y sesión — 2026-11-13
 
 El cambio obligatorio de contraseña quedó validado mediante la ruta Livewire real. El middleware restringe el update al componente `PasswordChange`, su ruta original y cero o una llamada `save`.
 
@@ -188,7 +188,7 @@ CRM Servicio utilizará la plantilla corporativa en todas sus páginas HTML, inc
 
 ## Estado operativo 2026-11-10
 
-La aplicación Laravel contiene el flujo inicial de autenticación, cambio obligatorio de contraseña, RBAC normalizado, usuarios, grupos, permisos, selección de sucursal y auditoría básica. Las validaciones realizadas son estáticas; aún no existe aprobación de uso contra una base de desarrollo.
+La aplicación Laravel contiene el flujo inicial de autenticación, cambio obligatorio de contraseña, RBAC normalizado, usuarios, grupos, permisos, selección de sucursal y auditoría básica. El 2026-11-24 se validaron los flujos focalizados de autenticación y Livewire contra `crm_service_test`; esto no representa aprobación de producción.
 
 El PHP legado se conserva como material de transición. Se eliminaron únicamente `src/template.php` y `src/temp_clear_session.php` después de revisar sus referencias y recibir autorización explícita.
 
@@ -205,6 +205,11 @@ Esta validación no habilita el uso productivo. Aún deben implementarse y proba
 - Se aceptó el modelo de estados documentado en `SYS_DISABLED_BEHAVIOR`; la tabla existe en el dump actualizado, pero el código todavía no lo aplica.
 - La vista consolidada requiere una matriz específica por tabla y módulo antes de implementar sus listados o actualizaciones.
 
-## Ubicaciones físicas vigentes — 2026-11-18
+## Ubicaciones físicas históricas — 2026-11-18
 
-Laravel se encuentra en `home/crm/releases/0.0.1/`; los datos de entorno y almacenamiento compartido en `home/crm/shared/`; el front controller y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` no redirige a CRM y puede alojar otros propósitos. El PHP heredado permanece privado en `home/crm/legacy/src/`. La topología del hosting no está verificada.
+Al 2026-11-18, Laravel estaba en `home/crm/releases/0.0.1/`; entorno y almacenamiento compartido estaban en `home/crm/shared/`; el front controller y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` no redirigía a CRM. El PHP heredado permanecía en `home/crm/legacy/src/`. La topología del hosting no estaba verificada y `home/crm/current` aún no existía.
+
+
+## Estado operativo — 2026-11-24
+
+El primer flujo de login de Service está implementado en Laravel y pasa las pruebas focalizadas de autenticación y acceso Livewire: 14 tests y 214 assertions. La ruta pública de assets fue corregida para `home/public_html/crm/`. Aún falta probar la interfaz manualmente y ejecutar las demás suites aplicables. La topología del hosting permanece sin verificar.

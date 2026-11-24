@@ -106,6 +106,11 @@ Durante la instalación, solicitar y validar los recursos globales `COMPANY_____
 - La pantalla de ausencia de sucursales activas muestra exactamente `Error 0002, indique este error al administrador del sistema`.
 - La selección de sucursal se realiza después del login y no se cambia dentro de la misma sesión.
 
-## Ubicaciones físicas vigentes — 2026-11-18
+## Ubicaciones físicas históricas — 2026-11-18
 
-Laravel reside en `home/crm/releases/0.0.1/`; los archivos `.env` y almacenamiento privado están en `home/crm/shared/`. El código PHP heredado está en `home/crm/legacy/src/`; el punto HTTP Laravel y sus recursos están en `home/public_html/crm/`.
+Al 2026-11-18, Laravel residía en `home/crm/releases/0.0.1/`; `.env` y almacenamiento privado estaban en `home/crm/shared/`. El código PHP heredado estaba en `home/crm/legacy/src/`; el punto HTTP Laravel estaba en `home/public_html/crm/`. La ruta `home/crm/current` aún no se había creado.
+
+
+## Estado del release activo — 2026-11-24
+
+El release activo es `0.0.2`, accesible desde `home/crm/current`. Los assets Vite y la ruta pública se verificaron en `home/public_html/crm/`; el hosting de producción no se modificó.

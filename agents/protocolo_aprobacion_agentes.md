@@ -27,7 +27,7 @@ El coordinador debe comprobar que cada definición indique:
 - validaciones obligatorias;
 - formato de entrega;
 
-## Estado de referencia — 2026-11-13
+## Estado de referencia histórico — 2026-11-13
 
 El snapshot vigente para nuevas tareas es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`. Las pruebas focalizadas de acceso y sesión registran 35 tests y 417 assertions aprobados, pero la validación de integración, el flujo interactivo de recuperación sin sucursales activas y varias decisiones de seguridad continúan pendientes. Este estado no autoriza cambios de código, dependencias ni SQL por sí solo; debe respetarse la autorización específica de cada tarea.
 - condiciones para detenerse y pedir autorización.
@@ -56,3 +56,8 @@ Los agentes comparten el workspace y la documentación, pero no comparten autom�
 - Las nuevas decisiones aceptadas deben incorporarse primero a preguntas, mejoras y snapshot.
 - La implementación de cada decisión requiere una tarea separada con matriz de alcance, archivos, pruebas y autorización correspondiente.
 - La existencia de una tabla adelantada en el dump no autoriza por sí sola modificar `src/` ni activar su comportamiento.
+
+
+## Estado verificado — 2026-11-24
+
+El snapshot vigente está en `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`. La verificación focalizada del login pasó con 14 tests y 214 assertions; la prueba manual en navegador, la suite integral y el despliegue siguen pendientes. Esta nota no amplía autorizaciones de código, SQL ni hosting.

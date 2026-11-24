@@ -74,11 +74,16 @@ Debe detenerse y solicitar autorización si el cambio requiere SQL, migraciones,
 - La recuperación administrativa sin sucursales activas continúa pendiente de decisiones funcionales sobre datos, acciones y confirmaciones. No modificar SQL ni implementar esa pantalla hasta resolverlas.
 - Esta actualización documental no autoriza modificar código ni dependencias; cada implementación posterior requiere una tarea explícita y validaciones.
 
-## Reorganización local — 2026-11-18
+## Estado de reorganización al 2026-11-18
 
-La aplicación Laravel vigente se encuentra en `home/crm/releases/0.0.1/`; la configuración y el almacenamiento compartidos están en `home/crm/shared/`. El PHP legado está en `home/crm/legacy/src/`. La entrada pública de CRM está en `home/public_html/crm/`, sin redirección desde `/`. `home/crm/current` es una junction local hacia el release `0.0.2`; el symlink de producción requiere verificar el hosting; la topología del hosting sigue pendiente.
+Al 2026-11-18, la aplicación Laravel se ubicaba en `home/crm/releases/0.0.1/`; configuración y almacenamiento compartidos estaban en `home/crm/shared/`, el PHP heredado en `home/crm/legacy/src/` y la entrada pública en `home/public_html/crm/`. La ruta `home/crm/current` aún no existía; la topología del hosting seguía pendiente.
 
 
 ## Diagnóstico de divisiones — 2026-11-20
 
 El release contiene consultas a GLO_BRANCHS y BCH_CRM y contexto crm.bch_crm; UserAdminService también usa GLO_BRANCHS como recurso de autorización. El inventario concreto y los límites de la revisión están en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. Antes de cualquier implementación, definir esquema instalado, permisos, sesión y plan de compatibilidad; no tratar el cambio como una sustitución mecánica.
+
+
+## Continuidad de implementación — 2026-11-24
+
+El primer login de CRM Servicio está disponible en el release activo. La vista permite mostrar/ocultar contraseña y bloquea envíos repetidos mientras autentica. La suite focalizada pasó con 14 tests/214 assertions; la prueba manual y la suite completa quedan pendientes.

@@ -287,9 +287,9 @@ El instalador solicitará el logo corporativo y la imagen del servicio, validar�
 - La plantilla corporativa se habilita únicamente después de autenticación y contexto válido.
 - La tabla `SYS_DISABLED_BEHAVIOR` debe verificarse en la base de desarrollo sin inferir que ya existe integración funcional.
 
-## Ubicaciones físicas vigentes — 2026-11-18
+## Ubicaciones físicas históricas — 2026-11-18
 
-La aplicación Laravel está en `home/crm/releases/0.0.1/`; `.env`, `.env_prod` y almacenamiento se mantienen en `home/crm/shared/`. La raíz HTTP es `home/public_html/` y la entrada pública de CRM queda en `home/public_html/crm/`; no se configura redirección desde `/`. El PHP heredado se conserva privado en `home/crm/legacy/src/`. En este checkout Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción se configura después de verificar el hosting.
+Al 2026-11-18, Laravel se encontraba en `home/crm/releases/0.0.1/`; `.env`, `.env_prod` y almacenamiento estaban en `home/crm/shared/`. La raíz HTTP era `home/public_html/` y la entrada de CRM `home/public_html/crm/`; no se configuraba redirección desde `/`. El PHP heredado se conservaba en `home/crm/legacy/src/`. `home/crm/current` aún no existía en el checkout Windows.
 
 ## Requisito del servidor web para CRM bajo `/crm/` — 2026-11-18
 
@@ -297,3 +297,8 @@ La aplicación Laravel está en `home/crm/releases/0.0.1/`; `.env`, `.env_prod` 
 - El contenido público de CRM se ubicará dentro de `home/public_html/crm/`; `home/public_html/` puede alojar otros sitios o aplicaciones y no se agregará una redirección automática desde `/` hacia `/crm/`.
 - Apache/LiteSpeed deberá ejecutar PHP y resolver las rutas de Laravel bajo la subcarpeta `/crm/`. Se verificará si el hosting permite y requiere reglas `.htaccess` para enviar las rutas no físicas al front controller de CRM.
 - Esta decisión define el requisito de despliegue, pero no confirma la configuración del hosting actual; DocumentRoot, reglas de reescritura, permisos y soporte de symlink siguen pendientes de verificación.
+
+
+## Estado local verificado — 2026-11-24
+
+El release activo es `home/crm/releases/0.0.2/`, enlazado localmente desde `home/crm/current/`. Laravel publica assets desde `home/public_html/crm/`. El symlink de producción, DocumentRoot, reglas de reescritura y permisos aún requieren verificación en el hosting.
