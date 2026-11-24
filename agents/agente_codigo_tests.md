@@ -57,13 +57,13 @@ Informar archivos creados o modificados, cobertura, comandos, resultados, fallos
 
 ## Estado de cobertura — 2026-11-13
 
-- `home/releases/<versión>/tests/livewire/access_session_flows_test.php` cubre login válido e inválido, rechazo por falta de permisos, selección automática de una sucursal autorizada, vista consolidada global, sucursal no autorizada y cambio de IP con reautenticación fallida.
+- `home/crm/releases/<versión>/tests/livewire/access_session_flows_test.php` cubre login válido e inválido, rechazo por falta de permisos, selección automática de una sucursal autorizada, vista consolidada global, sucursal no autorizada y cambio de IP con reautenticación fallida.
 - La pausa de `GLOBAL_ADMIN` y `BRANCH_ADMIN` y la creación de tareas/emails `PENDING` se verifican sin afirmar que SMTP haya enviado correo.
-- `home/releases/<versión>/tests/livewire/password_change_test.php` cubre el cambio obligatorio en la ruta real y las denegaciones del middleware.
+- `home/crm/releases/<versión>/tests/livewire/password_change_test.php` cubre el cambio obligatorio en la ruta real y las denegaciones del middleware.
 - La suite pertinente pasó con 35 tests y 417 assertions; readiness de integración se omitió porque requiere `CRM_INTEGRATION_DATABASE=1` explícito.
 - Sigue pendiente definir y probar la pantalla de recuperación cuando no hay sucursales activas; no se deben inventar acciones de rehabilitación.
 - Continúan pendientes la matriz por tabla para `SYS_DISABLED_BEHAVIOR`, sesiones simultáneas y las decisiones de CAPTCHA e historial de contraseñas.
 
 ## Ubicación física vigente — 2026-11-18
 
-Las pruebas residen en `home/releases/0.0.1/tests/` y los reportes/caché en `home/shared/storage/testing/`. Las rutas `src/laravel/` citadas en notas históricas se refieren a la ubicación anterior.
+Las pruebas residen en `home/crm/releases/0.0.1/tests/` y los reportes/caché en `home/crm/shared/storage/testing/`. Las rutas `src/laravel/` citadas en notas históricas se refieren a la ubicación anterior.

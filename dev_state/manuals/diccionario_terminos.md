@@ -124,7 +124,7 @@ Se incorporan los términos de la plataforma Laravel aislada y de sus dependenci
 
 ### Laravel
 
-Framework PHP de la aplicación objetivo de CRM. El release existente de Service está en `home/releases/0.0.1/`; el código heredado se conserva en `home/legacy/src/`. Ventas, Service y Administración Central se implementan por etapas.
+Framework PHP de la aplicación objetivo de CRM. El release existente de Service está en `home/crm/releases/0.0.1/`; el código heredado se conserva en `home/crm/legacy/src/`. Ventas, Service y Administración Central se implementan por etapas.
 
 ### Livewire
 
@@ -132,7 +132,7 @@ Biblioteca de componentes reactivos integrada con Laravel. En CRM se utilizará 
 
 ### `src/laravel/`
 
-Ubicación histórica de la aplicación Laravel. Tras la reorganización local, el release existente está en `home/releases/0.0.1/`; ninguna de estas rutas privadas debe exponerse en la URL pública.
+Ubicación histórica de la aplicación Laravel. Tras la reorganización local, el release existente está en `home/crm/releases/0.0.1/`; ninguna de estas rutas privadas debe exponerse en la URL pública.
 
 ### `composer.lock`
 
@@ -192,7 +192,7 @@ Conjunto reutilizable de instrucciones y recursos para realizar una clase espec�
 
 ### Módulo
 
-Unidad funcional del sistema. La arquitectura objetivo contempla Ventas, Service y Administración Central con servicios compartidos. El árbol de módulos del PHP legado se encuentra en `home/legacy/src/modules/`; Laravel sigue sus convenciones nativas.
+Unidad funcional del sistema. La arquitectura objetivo contempla Ventas, Service y Administración Central con servicios compartidos. El árbol de módulos del PHP legado se encuentra en `home/crm/legacy/src/modules/`; Laravel sigue sus convenciones nativas.
 
 ### `sales`
 

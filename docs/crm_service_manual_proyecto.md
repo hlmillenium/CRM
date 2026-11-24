@@ -207,4 +207,4 @@ Esta validación no habilita el uso productivo. Aún deben implementarse y proba
 
 ## Ubicaciones físicas vigentes — 2026-11-18
 
-Laravel se encuentra en `home/releases/0.0.1/`; los datos de entorno y almacenamiento compartido en `home/shared/`; el front controller y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` no redirige a CRM y puede alojar otros propósitos. El PHP heredado permanece privado en `home/legacy/src/`. La topología del hosting no está verificada.
+Laravel se encuentra en `home/crm/releases/0.0.1/`; los datos de entorno y almacenamiento compartido en `home/crm/shared/`; el front controller y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` no redirige a CRM y puede alojar otros propósitos. El PHP heredado permanece privado en `home/crm/legacy/src/`. La topología del hosting no está verificada.

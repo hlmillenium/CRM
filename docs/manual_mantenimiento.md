@@ -188,4 +188,4 @@ La política vigente requiere `ON DELETE RESTRICT` y `ON UPDATE RESTRICT` —o `
 
 ## Ubicación de reportes después de la reorganización — 2026-11-18
 
-Los reportes JUnit/TestDox y la caché de PHPUnit se conservan en `home/shared/storage/testing/`, fuera de la raíz web y compartidos entre releases.
+Los reportes JUnit/TestDox y la caché de PHPUnit se conservan en `home/crm/shared/storage/testing/`, fuera de la raíz web y compartidos entre releases.

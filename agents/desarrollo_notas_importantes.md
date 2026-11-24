@@ -330,7 +330,7 @@ La paleta predeterminada es `PALETTE_BLUE`. Las paletas alternativas aprobadas s
 
 ## Reorganización física vigente — 2026-11-18
 
-- PHP legado: `home/legacy/src/`; Laravel: `home/releases/0.0.1/`.
-- Recursos de entorno y almacenamiento compartido: `home/shared/`; recursos HTTP de CRM: `home/public_html/crm/`.
+- PHP legado: `home/crm/legacy/src/`; Laravel: `home/crm/releases/0.0.1/`.
+- Recursos de entorno y almacenamiento compartido: `home/crm/shared/`; recursos HTTP de CRM: `home/public_html/crm/`.
 - Las rutas `src/`, `src/laravel/` y `src/images/` de esta nota corresponden al estado histórico anterior al 2026-11-18.
-- `home/current` no se crea en Windows; se prepara durante el despliegue solo después de verificar el hosting.
+- En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción queda sujeto a verificar el hosting.

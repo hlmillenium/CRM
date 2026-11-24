@@ -108,4 +108,4 @@ Durante la instalación, solicitar y validar los recursos globales `COMPANY_____
 
 ## Ubicaciones físicas vigentes — 2026-11-18
 
-Laravel reside en `home/releases/0.0.1/`; los archivos `.env` y almacenamiento privado están en `home/shared/`. El código PHP heredado está en `home/legacy/src/`; el punto HTTP Laravel y sus recursos están en `home/public_html/crm/`.
+Laravel reside en `home/crm/releases/0.0.1/`; los archivos `.env` y almacenamiento privado están en `home/crm/shared/`. El código PHP heredado está en `home/crm/legacy/src/`; el punto HTTP Laravel y sus recursos están en `home/public_html/crm/`.

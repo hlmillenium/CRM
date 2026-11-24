@@ -26,6 +26,6 @@ $homePath = dirname(__DIR__, 3);
 $app->useEnvironmentPath($homePath . '/shared');
 $app->loadEnvironmentFrom('.env');
 $app->useStoragePath($homePath . '/shared/storage');
-$app->usePublicPath($homePath . '/public_html/crm');
+$app->usePublicPath(dirname($homePath) . '/public_html/crm');
 
 return $app;

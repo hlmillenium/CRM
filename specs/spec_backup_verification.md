@@ -93,7 +93,7 @@ El backup de purga comprende como mínimo:
 - `SALES_STK_STMO`.
 ```
 
-La implementación PHP heredada está en `home/legacy/src/libs/backup_verification.php`.
+La implementación PHP heredada está en `home/crm/legacy/src/libs/backup_verification.php`.
 
 ## Verificación de relaciones
 

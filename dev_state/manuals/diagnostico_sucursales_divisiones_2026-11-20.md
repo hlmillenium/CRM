@@ -13,14 +13,14 @@ Estado: revisión estática de solo lectura autorizada. No se ejecutaron pruebas
 
 ## Legado: referencias observadas
 
-- home/legacy/src/index.php:82,113 y libs/auth.php:135-143,215: contexto BCH_CRM y consulta de sucursal.
-- home/legacy/src/libs/installer_verification.php:64,83: existencia y búsqueda de GLO_BRANCHS.
-- home/legacy/src/modules/sys/branches/change_entity.php:18,82-183: permiso, lectura, actualización y formularios de BCH_CRM.
-- home/legacy/src/modules/sys/users/users.php:268-275: consulta y filtro por contexto histórico.
+- home/crm/legacy/src/index.php:82,113 y libs/auth.php:135-143,215: contexto BCH_CRM y consulta de sucursal.
+- home/crm/legacy/src/libs/installer_verification.php:64,83: existencia y búsqueda de GLO_BRANCHS.
+- home/crm/legacy/src/modules/sys/branches/change_entity.php:18,82-183: permiso, lectura, actualización y formularios de BCH_CRM.
+- home/crm/legacy/src/modules/sys/users/users.php:268-275: consulta y filtro por contexto histórico.
 
 ## Dependencias y límites de la revisión
 
-- En home/releases/0.0.1/composer.json se observaron PHP >=8.3, Laravel ^13.0, Livewire ^4.0 y PHPUnit ^12.0. No se evaluó actualización de versiones.
+- En home/crm/releases/0.0.1/composer.json se observaron PHP >=8.3, Laravel ^13.0, Livewire ^4.0 y PHPUnit ^12.0. No se evaluó actualización de versiones.
 - No se encontró package.json en la raíz del release; esto no demuestra ausencia de configuración o assets en otra ubicación.
 - Se inspeccionaron 70 archivos de texto de código/configuración/documentación seleccionados en legado y release, excluyendo vendor, node_modules, storage, temp, archivos .env, respaldos .md.bak y archivos mayores de 1 MB. No se inspeccionó el contenido de credenciales.
 - El impacto de renombrar la tabla depende del esquema instalado, valores y permisos normalizados; no se comprobó funcionalmente.

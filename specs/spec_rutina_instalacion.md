@@ -261,7 +261,7 @@ Después de cada fase, PHP ejecutará una comprobación específica y mostrará 
 
 La verificación debe ser idempotente y no modificar secretos durante una simple comprobación.
 
-La implementación PHP heredada reutilizable está en `home/legacy/src/libs/installer_verification.php`. `crm_installer_verify_all()` devuelve resultados estructurados y `crm_installer_results_html()` los renderiza escapados para la pantalla del instalador.
+La implementación PHP heredada reutilizable está en `home/crm/legacy/src/libs/installer_verification.php`. `crm_installer_verify_all()` devuelve resultados estructurados y `crm_installer_results_html()` los renderiza escapados para la pantalla del instalador.
 
 ### 10. Cierre
 

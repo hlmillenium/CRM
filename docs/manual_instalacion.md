@@ -13,7 +13,7 @@ La instalación de CRM debe ejecutarse como un asistente controlado y en el orde
 
 ### Ubicación pública del instalador
 
-La ruta `home/legacy/src/installer.php` describe el instalador PHP heredado y no el destino de la aplicación Laravel. La estructura local ubica el código y sus dependencias fuera de la raíz web, bajo `home/legacy/` y `home/releases/`, y reserva `home/public_html/crm/` para el front controller y los recursos HTTP de CRM. No copiar `home/legacy/src/` completo a la raíz pública.
+La ruta `home/crm/legacy/src/installer.php` describe el instalador PHP heredado y no el destino de la aplicación Laravel. La estructura local ubica el código y sus dependencias fuera de la raíz web, bajo `home/crm/legacy/` y `home/crm/releases/`, y reserva `home/public_html/crm/` para el front controller y los recursos HTTP de CRM. No copiar `home/crm/legacy/src/` completo a la raíz pública.
 
 La URL se obtiene siempre desde `BASE_URL`:
 
@@ -70,7 +70,7 @@ El perfil seleccionado se aplicará globalmente a los informes. Después de comp
 
 ### Acceso posterior por menú
 
-El wizard legado descrito en esta sección está en `home/legacy/src/installer.php` y solo podrá ejecutarse una vez. Al finalizar, quedará bloqueado. El menú principal mostrará `Configuración` y sus fases estarán disponibles mediante submenús protegidos según el rol.
+El wizard legado descrito en esta sección está en `home/crm/legacy/src/installer.php` y solo podrá ejecutarse una vez. Al finalizar, quedará bloqueado. El menú principal mostrará `Configuración` y sus fases estarán disponibles mediante submenús protegidos según el rol.
 
 La abreviatura `ABML` significa **Alta, Baja, Modificación y Listados**. Se utiliza en las opciones de mantenimiento de entidades, por ejemplo `ABML Users`.
 
@@ -82,7 +82,7 @@ En una instalación nueva todavía no existe un administrador global; por eso el
 
 ### Bootstrap inicial de base de datos
 
-Al ejecutar `home/legacy/src/installer.php`, el primer formulario solicitará:
+Al ejecutar `home/crm/legacy/src/installer.php`, el primer formulario solicitará:
 
 - MySQL Host. Ejemplo: `localhost`.
 - MySQL Port. Ejemplo: `3306`.
@@ -108,7 +108,7 @@ composer install --no-dev --optimize-autoloader
 
 Luego pulsar `Volver a verificar` en el instalador. PHP debe comprobar que exista `vendor/autoload.php` y que pueda cargar `PHPMailer\PHPMailer\PHPMailer`. Si la validación falla, la pantalla debe mostrar la fase, el código, el diagnóstico seguro y la acción recomendada.
 
-La verificación PHP reutiliza `home/legacy/src/libs/installer_verification.php`. Cada resultado se muestra como `OK` o `ERROR`, con código, fase y acción recomendada. El botón `Volver a verificar` permite comprobar nuevamente el resultado después de corregirlo.
+La verificación PHP reutiliza `home/crm/legacy/src/libs/installer_verification.php`. Cada resultado se muestra como `OK` o `ERROR`, con código, fase y acción recomendada. El botón `Volver a verificar` permite comprobar nuevamente el resultado después de corregirlo.
 
 El esquema y las migraciones deben aplicarse desde PHP mediante PDO y consultas preparadas. `SYS_CONFIG` contiene configuración global y `GLO_BRANCH_CONFIG` contiene configuración por sucursal mediante `CONFIG_ID + BRANCH_ID`.
 
@@ -289,7 +289,7 @@ El instalador solicitará el logo corporativo y la imagen del servicio, validar�
 
 ## Ubicaciones físicas vigentes — 2026-11-18
 
-La aplicación Laravel está en `home/releases/0.0.1/`; `.env`, `.env_prod` y almacenamiento se mantienen en `home/shared/`. La raíz HTTP es `home/public_html/` y la entrada pública de CRM queda en `home/public_html/crm/`; no se configura redirección desde `/`. El PHP heredado se conserva privado en `home/legacy/src/`. `home/current` y su symlink se crean únicamente al preparar un despliegue después de verificar el hosting.
+La aplicación Laravel está en `home/crm/releases/0.0.1/`; `.env`, `.env_prod` y almacenamiento se mantienen en `home/crm/shared/`. La raíz HTTP es `home/public_html/` y la entrada pública de CRM queda en `home/public_html/crm/`; no se configura redirección desde `/`. El PHP heredado se conserva privado en `home/crm/legacy/src/`. En este checkout Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción se configura después de verificar el hosting.
 
 ## Requisito del servidor web para CRM bajo `/crm/` — 2026-11-18
 

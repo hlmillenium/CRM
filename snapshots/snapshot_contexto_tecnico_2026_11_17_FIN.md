@@ -60,7 +60,7 @@ No se modificó dev_state/manuals/diccionario_terminos.md. Las preguntas, mejora
 ## Problemas y riesgos pendientes
 
 - El plan de reorganización todavía no tiene aprobación. No se movieron archivos.
-- La relación definitiva entre home/app/Modules, releases, current y public_html debe confirmarse en el mapeo previo al movimiento.
+- La relación definitiva entre home/crm/app/Modules, releases, current y public_html debe confirmarse en el mapeo previo al movimiento.
 - Faltan datos del hosting: home real, DocumentRoot, soporte de symlinks, permisos, runtime y proxy.
 - El proyecto define MariaDB como objetivo; el entorno local previo registró MySQL 8.0.46. La compatibilidad de integración requiere decisión y validación autorizada.
 - La existencia de archivos de entorno versionados requiere revisión de credenciales y posible rotación coordinada. No se muestran secretos.

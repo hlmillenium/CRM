@@ -17,7 +17,7 @@ La integración utilizará `SYS_USERS.USR_EMAIL`, `SYS_CONFIG`, `GLO_BRANCH_CONF
 
 Definir la base para implementar posteriormente el programa de instalación y la configuración de notificaciones de `crm_service`.
 
-No modificar `AGENTS.md`, `home/legacy/src/config/manual_config.php` ni `home/legacy/src/config/credenciales_mysql.php`.
+No modificar `AGENTS.md`, `home/crm/legacy/src/config/manual_config.php` ni `home/crm/legacy/src/config/credenciales_mysql.php`.
 
 ## Dependencia PHP
 

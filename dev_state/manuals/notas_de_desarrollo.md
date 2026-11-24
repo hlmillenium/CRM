@@ -128,4 +128,4 @@ La ejecución validada produjo 8 pruebas aprobadas en la suite general y 1 prueb
 
 ## Ubicaciones físicas vigentes — 2026-11-18
 
-El PHP legado quedó en `home/legacy/src/`; Laravel se ubica en `home/releases/0.0.1/`; entorno y almacenamiento persistente están en `home/shared/`; la raíz HTTP es `home/public_html/`. Las rutas antiguas `src/` citadas en el contenido previo son históricas.
+El PHP legado quedó en `home/crm/legacy/src/`; Laravel se ubica en `home/crm/releases/0.0.1/`; entorno y almacenamiento persistente están en `home/crm/shared/`; la raíz HTTP es `home/public_html/`. Las rutas antiguas `src/` citadas en el contenido previo son históricas.

@@ -7,7 +7,7 @@ Cerrar la sesión de relevamiento de Stock, alinear directivas y documentación,
 ## Estado actual
 
 - Arquitectura objetivo: Laravel con Ventas, Service y Administración Central; Ventas y Service comparten identidad, seleccionan módulo por permisos y mantienen sesiones independientes. Administración Central tiene autenticación propia.
-- Código legado en home/legacy/src/; release Laravel en home/releases/0.0.1/; datos compartidos en home/shared/ y entrada pública en home/public_html/crm/. Estas rutas existen; src/ en la raíz y home/current no existen en este checkout.
+- Código legado en home/crm/legacy/src/; release Laravel en home/crm/releases/0.0.1/; datos compartidos en home/crm/shared/ y entrada pública en home/public_html/crm/. Estas rutas existen; src/ en la raíz y home/current no existen en este checkout.
 - composer.json declara PHP >=8.3, Laravel ^13.0, Livewire ^4.0 y PHPUnit ^12.0. No se modificaron dependencias.
 - El dump revisado contiene GLO_BRANCHS con DIVISION_ID y BCH_HQ, y GLO_DIVISIONS. GLO_BRANCHES es el nombre objetivo; no se confirmó el estado efectivo del renombrado en el servidor.
 - El usuario informó ejecución parcial de SQL y errores 150 y 1046. El dump revisado contenía tablas de productos, depósitos y ubicaciones con aplicación parcial de índices; no se presume que el servidor siga exactamente en ese estado.
@@ -52,7 +52,7 @@ Cerrar la sesión de relevamiento de Stock, alinear directivas y documentación,
 
 - Resolver preguntas en dev_state/questions/2026-11-20-pendientes-stock.md y 2026-10-26-pendientes-inventario-usuarios.md.
 - Cuando se retome Stock, diagnosticar la base en lectura, contrastar el dump y los cambios parciales, preparar matriz completa de campos y migración, y validar en copia de desarrollo.
-- El usuario autorizó y se realizó revisión de solo lectura del código. Adaptar home/legacy/src/, home/releases/0.0.1/ y dependencias solo cuando se autorice una implementación concreta.
+- El usuario autorizó y se realizó revisión de solo lectura del código. Adaptar home/crm/legacy/src/, home/crm/releases/0.0.1/ y dependencias solo cuando se autorice una implementación concreta.
 - Revisar el tratamiento de nombres GLO_BRANCHS/GLO_BRANCHES y referencias de sucursales en código y documentación.
 
 ## Restricciones y autorizaciones

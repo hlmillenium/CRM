@@ -15,16 +15,16 @@ La cobertura futura de acceso debe verificar identidad común de Ventas y Servic
 ## Estructura propuesta
 
 ```text
-home/releases/<versión>/tests/unit/
-home/releases/<versión>/tests/feature/
-home/releases/<versión>/tests/integration/
-home/releases/<versión>/tests/livewire/
-home/releases/<versión>/tests/security/
-home/releases/<versión>/tests/fixtures/
-home/releases/<versión>/tests/support/
+home/crm/releases/<versión>/tests/unit/
+home/crm/releases/<versión>/tests/feature/
+home/crm/releases/<versión>/tests/integration/
+home/crm/releases/<versión>/tests/livewire/
+home/crm/releases/<versión>/tests/security/
+home/crm/releases/<versión>/tests/fixtures/
+home/crm/releases/<versión>/tests/support/
 ```
 
-Los reportes temporales se generarán en `home/shared/storage/testing/`. No deben contener contraseñas, claves, IV, tokens, credenciales SMTP ni trazas sensibles.
+Los reportes temporales se generarán en `home/crm/shared/storage/testing/`. No deben contener contraseñas, claves, IV, tokens, credenciales SMTP ni trazas sensibles.
 
 ## Capas
 
@@ -46,11 +46,11 @@ Los reportes temporales se generarán en `home/shared/storage/testing/`. No debe
 
 ## Estado validado 2026-11-11
 
-- PHPUnit 12 y `php artisan test` están disponibles desde `home/releases/<versión>/`.
+- PHPUnit 12 y `php artisan test` están disponibles desde `home/crm/releases/<versión>/`.
 - La conexión de pruebas es MySQL/MariaDB y apunta a una copia de desarrollo denominada `crm_service_test`.
 - Las pruebas actuales cubren autenticación básica, autorización `ALLOW`/`DENY`, alcance global de sucursales, ruta protegida y `SESSION_VERSION`.
 - La prueba de readiness de integración confirma explícitamente la base de desarrollo y no modifica su esquema.
-- Los informes se generan en `home/shared/storage/testing/results/` en formato JUnit y TestDox HTML/TXT.
+- Los informes se generan en `home/crm/shared/storage/testing/results/` en formato JUnit y TestDox HTML/TXT.
 - La cobertura de login visual, cambio obligatorio completo, selección interactiva de sucursal, Livewire, auditoría integral, sesiones simultáneas, SMTP, instalador y E2E continúa pendiente.
 
 ## Actualización de cobertura pendiente — 2026-11-12
@@ -69,8 +69,8 @@ Los reportes temporales se generarán en `home/shared/storage/testing/`. No debe
 
 ## Estado de acceso y sesión — 2026-11-13
 
-- `home/releases/<versión>/tests/livewire/password_change_test.php` verifica por la ruta Livewire real el cambio obligatorio, redirección, hash Argon2id, actualización de `REQUIERES_PSW_CHANGE` y aumento de `SESSION_VERSION`. También comprueba el bloqueo de otros componentes, métodos distintos de `save` y llamadas `save` múltiples.
-- `home/releases/<versión>/tests/livewire/access_session_flows_test.php` contiene siete pruebas de ruta real: código genérico `00001` y auditoría para login inválido; rechazo de usuario sin permisos; login `BRANCH_USER` con una sucursal autorizada; selección consolidada por usuario global; rechazo de sucursal no autorizada; cambio de IP y reautenticación fallida con pausa y tarea/email PENDING para `GLOBAL_ADMIN`; y la misma política para `BRANCH_ADMIN`.
+- `home/crm/releases/<versión>/tests/livewire/password_change_test.php` verifica por la ruta Livewire real el cambio obligatorio, redirección, hash Argon2id, actualización de `REQUIERES_PSW_CHANGE` y aumento de `SESSION_VERSION`. También comprueba el bloqueo de otros componentes, métodos distintos de `save` y llamadas `save` múltiples.
+- `home/crm/releases/<versión>/tests/livewire/access_session_flows_test.php` contiene siete pruebas de ruta real: código genérico `00001` y auditoría para login inválido; rechazo de usuario sin permisos; login `BRANCH_USER` con una sucursal autorizada; selección consolidada por usuario global; rechazo de sucursal no autorizada; cambio de IP y reautenticación fallida con pausa y tarea/email PENDING para `GLOBAL_ADMIN`; y la misma política para `BRANCH_ADMIN`.
 - La vista consolidada se valida como `BRANCH_ID = 0` en sesión, sin fila persistida con ese valor. Las pruebas verifican acciones en el servidor, no solo la interfaz.
 - La suite pertinente de siete archivos pasó con **35 tests y 417 assertions**; la prueba nueva pasó con **7 tests y 127 assertions**. `php -l` pasó. La suite pasó en orden normal y, según la ejecución del Creador, en orden inverso.
 - Readiness de integración se omitió porque requiere `CRM_INTEGRATION_DATABASE=1` explícito. Los emails se verifican como `PENDING`; no se ejecutó ni se afirma entrega SMTP.
@@ -79,4 +79,4 @@ Los reportes temporales se generarán en `home/shared/storage/testing/`. No debe
 
 ## Ubicación física vigente — 2026-11-18
 
-El código de pruebas se encuentra dentro del release actual, en `home/releases/0.0.1/tests/`. Los reportes y caché permanecen en `home/shared/storage/testing/`. Las rutas históricas `src/laravel/tests/` y `src/laravel/storage/testing/` describen la ubicación previa a la reorganización.
+El código de pruebas se encuentra dentro del release actual, en `home/crm/releases/0.0.1/tests/`. Los reportes y caché permanecen en `home/crm/shared/storage/testing/`. Las rutas históricas `src/laravel/tests/` y `src/laravel/storage/testing/` describen la ubicación previa a la reorganización.

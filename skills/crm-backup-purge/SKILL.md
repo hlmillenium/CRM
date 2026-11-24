@@ -12,7 +12,7 @@ description: Implement and review CRM global database backups and pre-deletion p
 
 ## Ubicaciones vigentes — 2026-11-18
 
-Laravel está en `home/releases/<versión>/`; los datos persistentes están en `home/shared/storage/`. Los backups deben almacenarse en la ubicación privada aprobada; nunca bajo `home/public_html/`. La reubicación no implementa ni autoriza ejecutar backups o purgas.
+Laravel está en `home/crm/releases/<versión>/`; los datos persistentes están en `home/crm/shared/storage/`. Los backups deben almacenarse en la ubicación privada aprobada; nunca bajo `home/public_html/`. La reubicación no implementa ni autoriza ejecutar backups o purgas.
 
 ## Alcance vigente del repositorio
 

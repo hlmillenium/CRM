@@ -118,7 +118,7 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 - **Directorio base de trabajo en el equipo local:** `c:/Users/phhector/Documents/0_PGM_PHP/CRM_WRK/CRM_GITHUB/`
 -- a partir de ahora te paso los subdirectorios en lugar de la ruta completa, tomar "Directorio base de trabajo en el equipo local:" como referencia y agrear al final los subdirectorios 
 - **Subdirectorio de Directivas o Agents:** `agents/`
-- Código legado existente en el repositorio: `home/legacy/src/`. La aplicación Laravel actual está en `home/releases/0.0.1/`.
+- Código legado existente en el repositorio: `home/crm/legacy/src/`. Los releases Laravel están bajo `home/crm/releases/`; `home/crm/current/` selecciona el release activo.
 - **Subdirectorio de Especificaciones o Specs:** `specs/`
 - **Subdirectorio de Estado de Desarrollo:** `dev_state/`
 - **Ideas, sugerencias y mejoras:** deben guardarse en `dev_state\improvements\`.
@@ -129,12 +129,12 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 - **Versión oficial de CRM:** se almacena en `version.json`. No tienes permitido modifcarla sin autorización con palabra clave "AUTORIZO VERSION NUEVA" y mostrar la nueva versión solicitada . Los incrementos deben realizarse mediante `scripts/increment_version.ps1`, usando `-Part major`, `-Part minor` o `-Part patch`. Las correcciones explícitas de versión deben realizarse mediante `-SetVersion MAJOR.MINOR.PATCH`. El script debe actualizar también los archivos derivados de versión, si existen.
 - **Atajo Windows para incrementar patch:** puede utilizarse `scripts\increment_version.bat`, que ejecuta el incremento `patch` mediante el script oficial de PowerShell.
 - Despliegue legado: inspeccionar su disposición real. No usar la copia de src/ a la raíz pública como diseño objetivo de Laravel.
-- Configuración PHP heredada: `home/legacy/src/config/*.php`. Laravel debe usar su estructura nativa de configuración y la configuración privada definida para el despliegue.
+- Configuración PHP heredada: `home/crm/legacy/src/config/*.php`. Laravel debe usar su estructura nativa de configuración y la configuración privada definida para el despliegue.
 - **Ruta Absoluta Interna:** Definida con constantes basadas en `__DIR__` para inclusiones locales vía sistema de archivos.
 - La regla histórica de nombres minúsculos aplica al PHP legado. En Laravel respetar PSR-4 y la estructura nativa aprobada; resolver explícitamente compatibilidad con mayúsculas antes del empaquetado.
 
 #### Mapeo de despliegue y URL pública
-- En el diseño objetivo, Laravel permanece privado bajo `home/current/` y solo `home/public_html/crm/` expone la entrada web y recursos de CRM. `home/public_html/` puede servir otros propósitos. No publicar `home/legacy/src/`, `vendor/`, `.env` ni `storage/`.
+- En el diseño objetivo, Laravel permanece privado bajo `home/crm/current/` y solo `home/public_html/crm/` expone la entrada web y recursos de CRM. `home/public_html/` puede servir otros propósitos. No publicar `home/crm/legacy/src/`, `vendor/`, `.env` ni `storage/`.
 - La ruta pública del instalador Laravel se construye desde `BASE_URL` y queda protegida por estado de instalación y autorización.
 - Nunca se debe publicar ni generar una URL que contenga `/src/`.
 - Si el contenido se instala en `/crm/`, la URL pública será `https://dominio/crm/installer.php`.
@@ -149,11 +149,11 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 El diseño aprobado es conceptual y separa el espacio privado de asistencia, la aplicación y la entrada pública:
 
 - En la raíz privada de trabajo se conservan agents/, database/, dev_state/, docs/, scripts/, skills/, specs/ y temp/.
-- La aplicación privada se organiza bajo home/app/, con Modules/Ventas/, Modules/Service/ y Shared/.
-- Las versiones se publican bajo home/releases/<version>/; los datos persistentes y .env quedan en home/shared/; home/current apunta al release activo.
+- La aplicación privada se organiza bajo home/crm/app/, con Modules/Ventas/, Modules/Service/ y Shared/.
+- Las versiones se publican bajo home/crm/releases/<version>/; los datos persistentes y .env quedan en home/crm/shared/; home/crm/current apunta al release activo.
 - La entrada web de CRM queda bajo `home/public_html/crm/`; el código, vendor, .env y storage no deben exponerse bajo WWW.
-- La estructura física local vigente se encuentra bajo `home/`: legado en `home/legacy/src/`, releases Laravel en `home/releases/`, datos persistentes y configuración en `home/shared/`, y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros usos. La configuración real del hosting sigue pendiente; no se desplegará ni se creará `home/current` hasta verificar DocumentRoot, permisos y soporte de symlinks.
-- La estructura Laravel usa sus convenciones nativas; el árbol `home/legacy/src/modules/` descrito en la sección 2.2 corresponde únicamente al PHP heredado.
+- La estructura física local vigente se encuentra bajo `home/`: legado en `home/crm/legacy/src/`, releases Laravel en `home/crm/releases/`, datos persistentes y configuración en `home/crm/shared/`, y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros usos. La configuración del hosting sigue pendiente. En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción, DocumentRoot y permisos se verificarán antes del despliegue.
+- La estructura Laravel usa sus convenciones nativas; el árbol `home/crm/legacy/src/modules/` descrito en la sección 2.2 corresponde únicamente al PHP heredado.
 ### 2.2. Arquitectura, estructura y nomenclatura de módulos
 
 Las tablas se organizan mediante un prefijo de sistema y el nombre de la entidad:
@@ -163,12 +163,12 @@ Las tablas se organizan mediante un prefijo de sistema y el nombre de la entidad
 - `GLO_`: componentes de datos del usuario comunes de todos los CRM.   (global)
 - `SYS_`: componentes de configuración y del sistema comunes del CRM.  (system)
 
-En el PHP legado bajo `home/legacy/src/modules/`, al mapear una tabla se remueve el prefijo para nombrar el subdirectorio de la entidad. Esta regla no sustituye la estructura nativa de módulos Laravel aprobada.
+En el PHP legado bajo `home/crm/legacy/src/modules/`, al mapear una tabla se remueve el prefijo para nombrar el subdirectorio de la entidad. Esta regla no sustituye la estructura nativa de módulos Laravel aprobada.
 
-La estructura siguiente corresponde únicamente al PHP legado existente en `home/legacy/src/`; no es el destino de Laravel:
+La estructura siguiente corresponde únicamente al PHP legado existente en `home/crm/legacy/src/`; no es el destino de Laravel:
 
 ```text
-home/legacy/src/
+home/crm/legacy/src/
 ├── config/
 ├── controllers/
 ├── libs/
@@ -188,20 +188,20 @@ home/legacy/src/
 Ejemplos de mapeo:
 
 ```text
-SALES_clients      -> home/legacy/src/modules/sales/clients/
-SERVICE_tickets    -> home/legacy/src/modules/service/tickets/
-GLO_CURRENCY       -> home/legacy/src/modules/global/currency/
-SYS_users          -> home/legacy/src/modules/sys/users/
-SYS_USERS          -> home/legacy/src/modules/sys/users/
+SALES_clients      -> home/crm/legacy/src/modules/sales/clients/
+SERVICE_tickets    -> home/crm/legacy/src/modules/service/tickets/
+GLO_CURRENCY       -> home/crm/legacy/src/modules/global/currency/
+SYS_users          -> home/crm/legacy/src/modules/sys/users/
+SYS_USERS          -> home/crm/legacy/src/modules/sys/users/
 ```
 
-En el PHP legado bajo `home/legacy/src/modules/`, los nombres de archivo y carpeta son minúsculos y las extensiones son PHP. Laravel sigue PSR-4 y la estructura nativa aprobada.
+En el PHP legado bajo `home/crm/legacy/src/modules/`, los nombres de archivo y carpeta son minúsculos y las extensiones son PHP. Laravel sigue PSR-4 y la estructura nativa aprobada.
 
 ```text
-home/legacy/src/modules/sales/clients/clients_controller.php
-home/legacy/src/modules/service/tickets/tickets_service.php
-home/legacy/src/modules/global/currency/currency.php
-home/legacy/src/modules/sys/users/users_repository.php
+home/crm/legacy/src/modules/sales/clients/clients_controller.php
+home/crm/legacy/src/modules/service/tickets/tickets_service.php
+home/crm/legacy/src/modules/global/currency/currency.php
+home/crm/legacy/src/modules/sys/users/users_repository.php
 ```
 
 Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede incluir sus assets y convenciones nativas; sus módulos objetivo son Ventas, Service y Shared, con límites y contratos explícitos.
@@ -216,8 +216,8 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 - `BRANCH_ID = 0` representa únicamente la vista consolidada en sesión. No se debe persistir en columnas que referencien `GLO_BRANCHS.BRANCH_ID`.
 
 ### 2.3. Archivos Protegidos (Prohibido Modificar o Sobrescribir)
-1. `home/legacy/src/config/manual_config.php`
-2. `home/legacy/src/config/credenciales_mysql.php`
+1. `home/crm/legacy/src/config/manual_config.php`
+2. `home/crm/legacy/src/config/credenciales_mysql.php`
 3. `database/computacioncom_crm.sql`
 4.  c:\Users\phhector\Documents\0_PGM\PHP\local-mysql-fullaccess.ini
 5.  c:\Users\phhector\Documents\0_PGM\PHP\computacion-mysql-fullaccess.ini
@@ -230,7 +230,7 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 	• Al ejecutarse el archivo principal index.php, la aplicación debe detectar dinámicamente la URL base desde la solicitud HTTPS, incluyendo el subdirectorio donde se encuentre instalado CRM.
 	• Inmediatamente después de detectarla, debe guardarla una sola vez en la sesión de PHP inicializando session_start() y asignando el valor a $_SESSION['BASE_URL'].
 	• No se debe fijar una URL de dominio o subdirectorio en duro. La detección no debe confiar en encabezados X-Forwarded-* salvo que provengan de un proxy declarado como confiable.
-• Esta regla de BASE_URL describe el despliegue PHP legado. En la estructura objetivo, mapear `home/public_html/crm/` a la entrada pública del release `home/current/`, manteniendo el código y los secretos fuera de WWW. La raíz `home/public_html/` puede alojar otros usos.
+• Esta regla de BASE_URL describe el despliegue PHP legado. En la estructura objetivo, mapear `home/public_html/crm/` a la entrada pública del release `home/crm/current/`, manteniendo el código y los secretos fuera de WWW. La raíz `home/public_html/` puede alojar otros usos.
 2. Propagación en Módulos y Programas PHP:
 	• Para cualquier otro módulo, script o programa PHP que forme parte del conjunto, la IA no debe volver a escribir la URL en duro (hardcodeada).
 	• En su lugar, cada archivo debe iniciar sesión con session_start(); en su cabecera y consumir dinámicamente el valor almacenado mediante $_SESSION['BASE_URL'].
@@ -295,7 +295,7 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
     - Durante la instalación, el usuario ingresará temporalmente los datos MySQL mediante una pantalla HTML.
     - El instalador generará el contenido de `.htaccess` y explicará que debe guardarse conservando el punto inicial en el mismo directorio que `index.php`.
     - Durante el uso normal, el acceso se hará mediante variables de entorno definidas por `.htaccess`.
-    - Estas se leen en home/legacy/src/config/credenciales_mysql.php; este archivo no debe ser modificado.
+    - Estas se leen en home/crm/legacy/src/config/credenciales_mysql.php; este archivo no debe ser modificado.
     - Durante la instalación se preguntará si puede crearse una base temporal para pruebas de restauración, su nombre y si utilizará las mismas credenciales o credenciales diferentes. Las credenciales de prueba se almacenarán cifradas en `SYS_CONFIG`.
 
 #### Directorio privado de archivos
@@ -340,7 +340,7 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 
 ### 3.1. Validación del Entorno
 - La función global `sys_debug()` está definida en `manual_config.php` (no recibe parámetros y retorna un `int`).
-- La función de persistencia es `sys_save_debug()`, ubicada en `home/legacy/src/libs/sys_debug.php`.
+- La función de persistencia es `sys_save_debug()`, ubicada en `home/crm/legacy/src/libs/sys_debug.php`.
 
 ### 3.2. Estructura de Llamada Limpia
 - **PROHIBIDO:** No encapsular llamadas de log en bloques condicionales `if (sys_debug())`.
@@ -670,7 +670,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - Las pruebas con acceso a CRM usan transacciones y rollback; no crean tablas ni ejecutan `DROP`, `TRUNCATE` o `migrate:fresh`.
 - La suite general validada el 2026-11-11 obtuvo 8 pruebas aprobadas y 1 omitida porque la integración requiere `CRM_INTEGRATION_DATABASE=1` explícito.
 - La suite de integración ejecutada con `CRM_INTEGRATION_DATABASE=1` obtuvo 1 prueba aprobada y 7 assertions.
-- Los informes se generan en `home/shared/storage/testing/results/`: JUnit para herramientas y TestDox HTML/TXT para lectura humana.
+- Los informes se generan en `home/crm/shared/storage/testing/results/`: JUnit para herramientas y TestDox HTML/TXT para lectura humana.
 - Los fixtures deben tolerar datos preexistentes en la copia de desarrollo y no exigir una cantidad fija de sucursales globales.
 - La decisión de modificar código funcional de `src/` y actualizar dependencias queda pendiente de autorización específica.
 - El snapshot vigente de esta sesión es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_11_FIN.md`.
@@ -701,7 +701,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 
 - Registro histórico: esa tarea se limitó a CRM Servicio. La arquitectura objetivo vigente abarca CRM Ventas, CRM Servicio y Administración Central; cada etapa conserva autorización propia.
 - El cambio obligatorio de contraseña quedó validado mediante la ruta Livewire real. `EnsureCrmContext` permite el update firmado del componente `PasswordChange` en la ruta prevista, con cero o una llamada `save`; rechaza otros componentes, métodos y llamadas múltiples.
-- Se agregó cobertura E2E en `home/releases/0.0.1/tests/livewire/access_session_flows_test.php` para login, permisos, selección de sucursal, vista consolidada, cambio de IP, reautenticación privilegiada y tareas/emails `PENDING`.
+- Se agregó cobertura E2E en `home/crm/releases/0.0.1/tests/livewire/access_session_flows_test.php` para login, permisos, selección de sucursal, vista consolidada, cambio de IP, reautenticación privilegiada y tareas/emails `PENDING`.
 - La suite pertinente de siete archivos pasó con 35 pruebas y 417 assertions; `php -l` pasó en los archivos modificados. La suite pasó en orden normal y reverso. Readiness de integración se omitió porque requiere `CRM_INTEGRATION_DATABASE=1` explícito.
 - Los estados de email `PENDING` comprueban la cola, no la entrega SMTP.
 - El modo de recuperación cuando no hay sucursales activas sigue incompleto: faltan decisiones funcionales sobre información, controles y confirmaciones para crear o rehabilitar sucursales. No se deben inventar ni cambiar SQL para completar ese flujo.
@@ -721,10 +721,10 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 ## 20. Reorganización física local ejecutada — 2026-11-18
 
 - La raíz Git continúa siendo `CRM_GITHUB/`; las áreas de asistencia, aplicación privada y entrada HTTP permanecen dentro del mismo repositorio. Se conservan versionados `.env` y `.env_prod` conforme a la instrucción explícita del usuario; nunca se publican bajo la raíz HTTP.
-- El PHP legado está en `home/legacy/src/`. Sus entradas, configuración y dependencias permanecen privadas. No se publica el flujo legado.
-- Laravel completo está en `home/releases/0.0.1/`. `version.json` permanece como fuente oficial en la raíz y se copia al release. Los módulos futuros usarán `home/app/Modules/` como árbol fuente y se integrarán en cada release preparado.
-- `.env`, `.env_prod` y `storage/` están en `home/shared/`. Laravel resuelve allí el entorno y el almacenamiento. El proceso PHP necesita escritura limitada en `home/shared/storage/` para sesiones, caché, vistas y logs; código, `vendor/`, configuración y assets no requieren escritura normal.
-- `home/public_html/crm/` contiene el front controller Laravel y recursos HTTP de CRM. La raíz `home/public_html/` permanece disponible para otros usos y no redirige a CRM. El front controller apunta a `home/current/`, que no existe en el checkout Windows: el symlink se creará durante el despliegue después de verificar el hosting. DocumentRoot y permisos de producción siguen pendientes.
+- El PHP legado está en `home/crm/legacy/src/`. Sus entradas, configuración y dependencias permanecen privadas. No se publica el flujo legado.
+- Laravel completo está en `home/crm/releases/0.0.1/`. `version.json` permanece como fuente oficial en la raíz y se copia al release. Los módulos futuros usarán `home/crm/app/Modules/` como árbol fuente y se integrarán en cada release preparado.
+- `.env`, `.env_prod` y `storage/` están en `home/crm/shared/`. Laravel resuelve allí el entorno y el almacenamiento. El proceso PHP necesita escritura limitada en `home/crm/shared/storage/` para sesiones, caché, vistas y logs; código, `vendor/`, configuración y assets no requieren escritura normal.
+- `home/public_html/crm/` contiene el front controller Laravel y recursos HTTP de CRM. La raíz `home/public_html/` permanece disponible para otros usos y no redirige a CRM. El front controller apunta a `home/crm/current/`, que no existe en el checkout Windows: el symlink se creará durante el despliegue después de verificar el hosting. DocumentRoot y permisos de producción siguen pendientes.
 - No se hicieron cambios SQL, pruebas de aplicación, commits ni operaciones en GitHub remoto, hosting o producción. La reorganización quedó preparada en el índice local de Git, sin commit.
 
 
@@ -744,7 +744,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - El dump revisado contiene GLO_BRANCHS.DIVISION_ID y BCH_HQ. Las referencias históricas a BCH_CRM no describen ese dump; GLO_BRANCHES es el nombre objetivo y el estado efectivo del renombrado requiere verificación.
 - La reingeniería de Stock se implementará en una etapa futura. El detalle se conserva en agents/stock_multideposito.md; las preguntas pendientes están en dev_state/questions/2026-11-20-pendientes-stock.md.
 - La ejecución parcial de SQL informada por el usuario y las claves instaladas requieren diagnóstico directo. El intento de conexión remota devolvió SQLSTATE 2002; no se confirma el estado del servidor.
-- La revisión documental de cierre no autoriza modificar código, dependencias, SQL instalado ni archivos protegidos. La ubicación actual del legado y Laravel es home/legacy/src/ y home/releases/0.0.1/.
+- La revisión documental de cierre no autoriza modificar código, dependencias, SQL instalado ni archivos protegidos. La ubicación actual del legado y Laravel es home/crm/legacy/src/ y home/crm/releases/0.0.1/.
 - El snapshot de esta sesión es snapshots/snapshot_contexto_tecnico_2026_11_20_FIN.md.
 
 
@@ -753,3 +753,10 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - La revisión de solo lectura identificó referencias activas de Laravel a GLO_BRANCHS y BCH_CRM en autorización, sesión, selección de sucursal y administración; el dump revisado utiliza DIVISION_ID. El cambio de nombre de tabla también afecta recursos RBAC y pruebas.
 - El inventario de archivos, riesgos y plan propuesto se conserva en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. No se ejecutaron pruebas ni se confirmó el estado remoto.
 - Antes de implementar, verificar el esquema instalado y definir compatibilidad de sesión, permisos y auditoría. La revisión de lectura no autoriza cambios de código, SQL o dependencias.
+
+## 24. Reorganización bajo home/crm — 2026-11-24
+
+- La estructura local vigente agrupa módulos fuente, legado, releases y datos compartidos bajo `home/crm/`; la entrada web permanece en `home/public_html/crm/`.
+- En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`. El front controller carga Laravel mediante esa ruta.
+- El symlink de producción, DocumentRoot y permisos siguen pendientes de verificar con el hosting. La junction local no cambia el hosting ni la base de datos.
+- No se ejecutaron pruebas de aplicación.

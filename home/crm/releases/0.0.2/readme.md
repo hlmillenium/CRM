@@ -43,7 +43,7 @@ Este directorio contiene la aplicación Laravel de CRM Servicio en la línea bas
 - Se preservarán los datos existentes, incluidos códigos postales, notas, datos de prueba, usuarios, sucursales e identificadores.
 - Las dependencias y assets de producción se generarán durante el desarrollo y se entregarán preempaquetados.
 - El despliegue final deberá incluir `vendor/`, el autoload y los assets compilados; el usuario final no ejecutará Composer ni npm.
-- No se expondrán `home/releases/`, el código, `vendor/`, `.env` ni `storage/`; solo se publica la entrada web prevista y los assets compilados de `home/public_html/crm/`.
+- No se expondrán `home/crm/releases/`, el código, `vendor/`, `.env` ni `storage/`; solo se publica la entrada web prevista y los assets compilados de `home/public_html/crm/`.
 
 ## Validaciones realizadas
 
@@ -60,4 +60,4 @@ La conexión contra la base real y la ejecución de cambios SQL no forman parte 
 
 ## Ubicaciones físicas vigentes — 2026-11-18
 
-Este release es `home/releases/0.0.2/`. La configuración de entorno y el almacenamiento se resuelven desde `home/shared/`; la raíz HTTP del hosting es `home/public_html/` y la entrada de CRM está en `home/public_html/crm/`. `home/current` se crea durante el despliegue cuando el hosting confirma soporte de symlink.
+Este release es `home/crm/releases/0.0.2/`. La configuración de entorno y el almacenamiento se resuelven desde `home/crm/shared/`; la raíz HTTP del hosting es `home/public_html/` y la entrada de CRM está en `home/public_html/crm/`. `home/current` se crea durante el despliegue cuando el hosting confirma soporte de symlink.

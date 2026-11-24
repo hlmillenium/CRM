@@ -95,4 +95,4 @@ Durante la instalación puede autorizar el reemplazo el instalador autenticado. 
 
 ## Ubicaciones físicas vigentes — 2026-11-18
 
-El release Laravel actual está en `home/releases/0.0.1/`; la configuración privada y almacenamiento común se encuentran en `home/shared/`. El código heredado quedó bajo `home/legacy/src/`. Ninguna de estas rutas privadas debe quedar bajo la raíz HTTP `home/public_html/`.
+El release Laravel actual está en `home/crm/releases/0.0.1/`; la configuración privada y almacenamiento común se encuentran en `home/crm/shared/`. El código heredado quedó bajo `home/crm/legacy/src/`. Ninguna de estas rutas privadas debe quedar bajo la raíz HTTP `home/public_html/`.

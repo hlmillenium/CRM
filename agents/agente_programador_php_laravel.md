@@ -4,7 +4,7 @@
 
 
 ## Estructura de directorios objetivo
-La estructura local vigente ubica los módulos futuros en `home/app/Modules/`, Laravel completo en releases bajo `home/releases/<version>/`, los datos persistentes y `.env` en `home/shared/`, y la entrada pública de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros sitios o aplicaciones. El PHP heredado está en `home/legacy/src/`. `home/current` se crea durante un despliegue cuando el hosting confirme soporte de symlinks. La reorg local quedó ejecutada el 2026-11-18; no asumir que DocumentRoot, permisos o symlinks están configurados en producción.
+La estructura local vigente ubica los módulos futuros en `home/crm/app/Modules/`, Laravel completo en releases bajo `home/crm/releases/<version>/`, los datos persistentes y `.env` en `home/crm/shared/`, y la entrada pública de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros sitios o aplicaciones. El PHP heredado está en `home/crm/legacy/src/`. En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción se configura al verificar el hosting. La reorg local quedó ejecutada el 2026-11-18; no asumir que DocumentRoot, permisos o symlinks están configurados en producción.
 
 
 ## Aclaración de arquitectura y autorización — 2026-11-17
@@ -76,7 +76,7 @@ Debe detenerse y solicitar autorización si el cambio requiere SQL, migraciones,
 
 ## Reorganización local — 2026-11-18
 
-La aplicación Laravel vigente se encuentra en `home/releases/0.0.1/`; la configuración y el almacenamiento compartidos están en `home/shared/`. El PHP legado está en `home/legacy/src/`. La entrada pública de CRM está en `home/public_html/crm/`, sin redirección desde `/`. `home/current` se crea únicamente durante un despliegue con soporte de symlink verificado; la topología del hosting sigue pendiente.
+La aplicación Laravel vigente se encuentra en `home/crm/releases/0.0.1/`; la configuración y el almacenamiento compartidos están en `home/crm/shared/`. El PHP legado está en `home/crm/legacy/src/`. La entrada pública de CRM está en `home/public_html/crm/`, sin redirección desde `/`. `home/crm/current` es una junction local hacia el release `0.0.2`; el symlink de producción requiere verificar el hosting; la topología del hosting sigue pendiente.
 
 
 ## Diagnóstico de divisiones — 2026-11-20

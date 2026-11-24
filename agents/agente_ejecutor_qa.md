@@ -12,7 +12,7 @@ Ejecutar pruebas autorizadas, generar informes y analizar fallos sin corregir c�
 
 ## Alcance
 
-- `php artisan test` y suites focalizadas desde `home/releases/<versión>/`.
+- `php artisan test` y suites focalizadas desde `home/crm/releases/<versión>/`.
 - Integración únicamente contra la copia MySQL/MariaDB de desarrollo.
 - Generación de `junit.xml`, `testdox.html`, `testdox.txt` y sus equivalentes de integración.
 - Verificación de sintaxis y validaciones no destructivas.
@@ -56,4 +56,4 @@ Ejecutar pruebas autorizadas, generar informes y analizar fallos sin corregir c�
 
 ## Ubicación física vigente — 2026-11-18
 
-La aplicación Laravel y sus pruebas están en `home/releases/0.0.1/`; los reportes se conservan en `home/shared/storage/testing/`. `home/current` no está disponible en el checkout Windows y se generará para el despliegue tras verificar soporte de symlinks.
+La aplicación Laravel y sus pruebas están en `home/crm/releases/0.0.1/`; los reportes se conservan en `home/crm/shared/storage/testing/`. En este checkout Windows, `home/crm/current` es una junction hacia `home/crm/releases/0.0.2/`; el symlink de producción se prepara tras verificar el hosting.

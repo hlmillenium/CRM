@@ -44,7 +44,7 @@ No incluir pruebas de rendimiento, tiempos de respuesta, carga, consultas excesi
 - Resolver permisos exclusivamente mediante `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`. Lo no declarado queda denegado y `DENY` prevalece sobre `ALLOW`.
 - Validar sucursales contra `GLO_BRANCHS`; `BRANCH_ID = 0` solo puede existir en sesión para la vista consolidada y nunca persistirse en una FK de sucursal.
 - Usar una copia de desarrollo de MySQL/MariaDB para integración. No ejecutar pruebas destructivas sobre la base real.
-- No modificar `database/computacioncom_crm.sql`, `home/legacy/src/config/manual_config.php` ni `home/legacy/src/config/credenciales_mysql.php`.
+- No modificar `database/computacioncom_crm.sql`, `home/crm/legacy/src/config/manual_config.php` ni `home/crm/legacy/src/config/credenciales_mysql.php`.
 - No ejecutar migraciones, `DROP`, `TRUNCATE`, `migrate:fresh` ni reemplazos masivos sobre una base real.
 - Excluir `temp/` y cualquier archivo `*.md.bak` del contexto ordinario.
 - No incluir contraseñas, claves AES, IV, tokens, credenciales SMTP, trazas SQL ni secretos en assertions, fixtures, logs o salida de pruebas.
@@ -55,7 +55,7 @@ No incluir pruebas de rendimiento, tiempos de respuesta, carga, consultas excesi
 1. Identificar la etapa, módulos, rutas, servicios, tablas y criterios de aceptación involucrados.
 2. Inspeccionar las pruebas existentes para evitar duplicados y conservar convenciones del proyecto.
 3. Diseñar una matriz breve que relacione cada requisito con su prueba y categoría.
-4. Crear los tests en la estructura vigente, normalmente bajo `home/releases/<versión>/tests/unit/`, `feature/`, `integration/`, `livewire/` o `security/`; la ubicación E2E se documentará cuando se seleccione la herramienta.
+4. Crear los tests en la estructura vigente, normalmente bajo `home/crm/releases/<versión>/tests/unit/`, `feature/`, `integration/`, `livewire/` o `security/`; la ubicación E2E se documentará cuando se seleccione la herramienta.
 5. Preparar factories, datos mínimos o mocks sin usar secretos ni tocar la base protegida.
 6. Ejecutar primero validaciones de sintaxis y pruebas focalizadas; después ejecutar la suite pertinente.
 7. Informar archivos creados, comandos ejecutados, resultados, fallos y dependencias bloqueantes.
@@ -101,12 +101,12 @@ Para la integración de CRM Servicio, usar `artisan_test.ps1` o definir explíci
 
 ## Estado validado — 2026-11-13
 
-- `home/releases/<versión>/tests/livewire/password_change_test.php` ejercita el cambio obligatorio y el middleware con snapshots Livewire firmados obtenidos desde la ruta real; comprueba el rechazo de otros componentes, métodos y llamadas `save` duplicadas.
-- `home/releases/<versión>/tests/livewire/access_session_flows_test.php` cubre siete recorridos de login, RBAC, sucursales, vista consolidada, cambio de IP, pausa de `GLOBAL_ADMIN`/`BRANCH_ADMIN` y tareas/emails pendientes.
+- `home/crm/releases/<versión>/tests/livewire/password_change_test.php` ejercita el cambio obligatorio y el middleware con snapshots Livewire firmados obtenidos desde la ruta real; comprueba el rechazo de otros componentes, métodos y llamadas `save` duplicadas.
+- `home/crm/releases/<versión>/tests/livewire/access_session_flows_test.php` cubre siete recorridos de login, RBAC, sucursales, vista consolidada, cambio de IP, pausa de `GLOBAL_ADMIN`/`BRANCH_ADMIN` y tareas/emails pendientes.
 - La suite pertinente pasó con 35 tests y 417 assertions en orden normal; la suite del Creador también pasó en orden inverso. `php -l` pasó.
 - Readiness de integración se omitió porque requiere `CRM_INTEGRATION_DATABASE=1` explícito. `PENDING` no demuestra entrega SMTP.
 - La recuperación sin sucursales activas sigue pendiente de definición funcional. `SYS_DISABLED_BEHAVIOR`, sesiones simultáneas, CAPTCHA e historial de contraseñas requieren cobertura o decisiones posteriores.
 
 ## Ubicaciones vigentes — 2026-11-18
 
-La aplicación y las pruebas están en `home/releases/0.0.1/`; los reportes se guardan en `home/shared/storage/testing/`. Las rutas `src/laravel/` anteriores son históricas.
+La aplicación y las pruebas están en `home/crm/releases/0.0.1/`; los reportes se guardan en `home/crm/shared/storage/testing/`. Las rutas `src/laravel/` anteriores son históricas.
