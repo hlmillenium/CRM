@@ -1,5 +1,8 @@
 # Especificación: backups globales y limpieza anual
 
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+
+
 > **Estado vigente:** Diseño de referencia para `CRM Servicio`. La ejecución de SQL y la modificación del dump están pausadas; esta especificación no autoriza cambios de esquema ni purgas.
 
 > Estado 2026-10-27: la infraestructura Laravel fue preparada, pero la verificación de backups aún no tiene implementación funcional ni prueba contra la base real.

@@ -1,5 +1,8 @@
 # Notas internas de desarrollo de CRM
 
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+
+
 ## Aclaración de continuidad — 2026-11-17
 El CRM Service Laravel y su login inicial ya existen y son la base técnica. La arquitectura objetivo aprobada comprende Ventas, Service y Administración Central; el trabajo futuro se organizará en etapas con aprobación individual. Ventas no queda excluido permanentemente.
 

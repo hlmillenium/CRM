@@ -1,5 +1,8 @@
 # Agente programador PHP/Laravel — arquitectura CRM
 
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+
+
 ## Estructura de directorios objetivo
 La estructura local vigente ubica los módulos futuros en `home/app/Modules/`, Laravel completo en releases bajo `home/releases/<version>/`, los datos persistentes y `.env` en `home/shared/`, y la entrada pública de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros sitios o aplicaciones. El PHP heredado está en `home/legacy/src/`. `home/current` se crea durante un despliegue cuando el hosting confirme soporte de symlinks. La reorg local quedó ejecutada el 2026-11-18; no asumir que DocumentRoot, permisos o symlinks están configurados en producción.
 
@@ -74,3 +77,8 @@ Debe detenerse y solicitar autorización si el cambio requiere SQL, migraciones,
 ## Reorganización local — 2026-11-18
 
 La aplicación Laravel vigente se encuentra en `home/releases/0.0.1/`; la configuración y el almacenamiento compartidos están en `home/shared/`. El PHP legado está en `home/legacy/src/`. La entrada pública de CRM está en `home/public_html/crm/`, sin redirección desde `/`. `home/current` se crea únicamente durante un despliegue con soporte de symlink verificado; la topología del hosting sigue pendiente.
+
+
+## Diagnóstico de divisiones — 2026-11-20
+
+El release contiene consultas a GLO_BRANCHS y BCH_CRM y contexto crm.bch_crm; UserAdminService también usa GLO_BRANCHS como recurso de autorización. El inventario concreto y los límites de la revisión están en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. Antes de cualquier implementación, definir esquema instalado, permisos, sesión y plan de compatibilidad; no tratar el cambio como una sustitución mecánica.

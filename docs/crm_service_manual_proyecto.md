@@ -1,5 +1,8 @@
 # Manual de proyecto de CRM Servicio
 
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+
+
 > **Estado vigente — 2026-11-17:** Este manual describe CRM Servicio. La arquitectura objetivo también comprende CRM Ventas y Administración Central; las etapas de implementación se autorizan individualmente. La identidad inicial de Ventas y Service es común, con acceso dirigido por roles y reautenticación al cambiar de módulo. Las sesiones son independientes. Las reglas compartidas se documentan en manual_configuracion_comun.md.
 
 ## Estado de implementación 2026-11-10

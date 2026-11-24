@@ -1,5 +1,8 @@
 # Notas de desarrollo
 
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+
+
 ## Directiva vigente — 2026-11-17
 
 La arquitectura objetivo comprende CRM Ventas, CRM Servicio y Administración Central. Ventas y Service comparten identidad y login inicial, con acceso dirigido por roles: entrada directa a un único módulo permitido, selector si hay varios, denegación sin permisos. Cambiar de módulo requiere autenticación nueva; las sesiones son independientes. Administración Central conserva login/sesión separados. La línea base de código es Service en Laravel y PHP heredado en src; esto no autoriza migrar, borrar o modificar esos archivos.

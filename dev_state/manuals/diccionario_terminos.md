@@ -26,6 +26,9 @@ Sucursales y sesión:
 - BRANCH_ID
 - BCH_ID
 - BCH_CRM
+- DIVISION_ID
+- GLO_DIVISIONS
+- GLO_BRANCHS / GLO_BRANCHES
 - BCH_HQ
 - BCH_DISABLED
 - SYS_CONFIG
@@ -35,6 +38,22 @@ Sucursales y sesión:
 - CONTENT_TYPE
 - Vista consolidada
 - BASE_URL
+
+Inventario y Stock:
+- HQ / sucursal principal
+- Depósito y ubicación
+- STKBR_AVAILABLE
+- STKBR_TOTAL
+- STKBR_ALLOCATED_STOCK
+- STKBR_ON_ORDER_STOCK
+- SCRAP y stock vencido
+- Lote y número de serie
+- FEFO / FIFO
+- Lista de precios y precio base
+- STKBR_AUTO_ORDER
+- STKBR_COST_WAVG_FREE_TAX
+- STK___NEGATIVE_STOCK / STK_NEGATIVE_ENABLED
+- Agrupamientos de producto
 
 Versionado y estado técnico:
 - Versión
@@ -71,9 +90,33 @@ Base de datos y seguridad:
 - `composer.lock`
 - `SYS_SESSIONS`
 - `SYS_DRAFTS`
+- PASSWORD_CHANGED_AT
+- ON DELETE RESTRICT / ON UPDATE RESTRICT
+- PHPMailer
+- Vite/npm
+- Proxy confiable
+- USER_DISABLED
+- SESSION_VERSION
+- REQUIERES_PSW_CHANGE
+- MOV_REQUEST_ID
+- GLO_STK_ITEMS_MOV
+- PALETTE_BLUE
+- PALETTE_HIGH_CONTRAST
+- PALETTE_ACTIVE
+- PALETTE_USER_CHANGE
+- BRANCH_ID = 0
+- SYS_GROUP_PERMISSIONS
+- CRM_INTEGRATION_DATABASE
+- JUnit
+- TestDox
+- SYS_DISABLED_BEHAVIOR
+- Código numérico seguro
+- 00001 / 0002
+- Argon2id en CRM Servicio Laravel
+- Plantilla corporativa persistente
 -->
 
-Manual contextual del proyecto CRM. Este documento reúne términos usados en la arquitectura, la documentación, el código y las instrucciones de desarrollo.
+Manual contextual del proyecto CRM. Este documento reúne términos usados en la arquitectura, la documentación, el código y las instrucciones de desarrollo. Actualizado el 2026-11-20: las ubicaciones y términos históricos se distinguen del diseño objetivo de divisiones y Stock.
 
 ## Actualización 2026-10-27
 
@@ -81,7 +124,7 @@ Se incorporan los términos de la plataforma Laravel aislada y de sus dependenci
 
 ### Laravel
 
-Framework PHP objetivo de CRM Servicio. Se utiliza en un espacio aislado bajo `src/laravel/` y no reemplaza todavía la aplicación PHP heredada.
+Framework PHP de la aplicación objetivo de CRM. El release existente de Service está en `home/releases/0.0.1/`; el código heredado se conserva en `home/legacy/src/`. Ventas, Service y Administración Central se implementan por etapas.
 
 ### Livewire
 
@@ -89,7 +132,7 @@ Biblioteca de componentes reactivos integrada con Laravel. En CRM se utilizará 
 
 ### `src/laravel/`
 
-Directorio aislado que contiene la nueva aplicación Laravel de CRM Servicio. No forma parte de la URL pública y no debe exponerse como segmento web.
+Ubicación histórica de la aplicación Laravel. Tras la reorganización local, el release existente está en `home/releases/0.0.1/`; ninguna de estas rutas privadas debe exponerse en la URL pública.
 
 ### `composer.lock`
 
@@ -149,7 +192,7 @@ Conjunto reutilizable de instrucciones y recursos para realizar una clase espec�
 
 ### Módulo
 
-Unidad funcional independiente del sistema, organizada dentro de `src/modules/`. Los módulos se separan por sistema: `sales`, `service` y `sys`.
+Unidad funcional del sistema. La arquitectura objetivo contempla Ventas, Service y Administración Central con servicios compartidos. El árbol de módulos del PHP legado se encuentra en `home/legacy/src/modules/`; Laravel sigue sus convenciones nativas.
 
 ### `sales`
 
@@ -179,11 +222,11 @@ Identificador funcional de la sucursal. Es obligatorio y único dentro de `GLO_B
 
 ### `BCH_CRM`
 
-Entidad o producto al que pertenece la sucursal. `2` corresponde a `CRM Servicio` y `1` a `CRM Ventas` en el diseño vigente.
+Campo histórico que identificaba el CRM de una sucursal. El dump revisado utiliza `DIVISION_ID`; las referencias anteriores a `BCH_CRM` requieren actualización según el esquema efectivamente instalado.
 
 ### `BCH_HQ`
 
-Indicador de CRM asociado a la sucursal. El valor `1` corresponde a `CRM Ventas` y el valor `2` a `CRM Servicio`. Para `CRM Servicio`, la HQ se identifica por `BCH_CRM = 2` y `BCH_HQ = 1`; solo puede existir una por CRM.
+Indicador de sucursal principal: `BCH_HQ = 1` identifica la HQ dentro de su división. El catálogo de artículos de esa división se define primero en su HQ.
 
 ### `BCH_DISABLED`
 
@@ -216,6 +259,61 @@ Vista global de información de todas las sucursales. Se representa únicamente 
 ### `BASE_URL`
 
 URL base pública detectada dinámicamente por CRM y almacenada en `$_SESSION['BASE_URL']`. Se utiliza para construir enlaces y recursos públicos sin fijar dominios o subdirectorios en el código.
+
+## Divisiones e inventario — continuidad 2026-11-20
+
+La reingeniería de Stock es una propuesta para una etapa futura; la existencia de nombres propuestos no demuestra que estén implementados. Los pendientes se conservan en `dev_state/questions/2026-11-20-pendientes-stock.md`.
+
+### `DIVISION_ID`
+Identificador de la división de negocio de la sucursal. Se utiliza para separar los CRM y elegir el contexto al iniciar sesión.
+
+### `GLO_DIVISIONS`
+Tabla maestra de divisiones de negocio, como Ventas y Service.
+
+### `GLO_BRANCHS` / `GLO_BRANCHES`
+El dump revisado contiene `GLO_BRANCHS`. `GLO_BRANCHES` es el nombre objetivo en inglés; el estado del renombrado y sus referencias debe verificarse antes de asumirlo aplicado.
+
+### HQ / sucursal principal
+Sucursal con `BCH_HQ = 1` dentro de una división. Allí se define primero el catálogo de artículos y se administran centralmente los costos de la división.
+
+### Depósito y ubicación
+Una sucursal puede tener varios depósitos; cada depósito puede contener zonas, sectores o estantes. Un artículo puede tener existencias en varias ubicaciones.
+
+### `STKBR_AVAILABLE`
+Cantidad disponible para operar en los depósitos de la sucursal; excluye la cantidad reservada, el stock vencido y el SCRAP.
+
+### `STKBR_TOTAL`
+Stock físico total de los depósitos de la sucursal según la regla acordada: incluye lo disponible y lo asignado; excluye vencidos y SCRAP.
+
+### `STKBR_ALLOCATED_STOCK`
+Cantidad reservada para pedidos confirmados aún no entregados. Una entrega parcial consume solo la parte entregada y conserva la reserva restante.
+
+### `STKBR_ON_ORDER_STOCK`
+Cantidad en camino por compras o transferencias abiertas, calculada desde los documentos correspondientes cuando ese flujo se implemente.
+
+### SCRAP y stock vencido
+SCRAP identifica stock roto o defectuoso y se definió como definitivo para descarte. El stock vencido se mantiene separado y no disponible. Sigue pendiente reconciliar cómo tratar un artículo en SCRAP que vence.
+
+### Lote y número de serie
+Identificadores de trazabilidad configurables por artículo. Cuando se requieran, deben conservarse en movimientos, ubicaciones, reservas y entregas.
+
+### FEFO / FIFO
+FEFO selecciona primero el lote con vencimiento más cercano. Para lotes sin vencimiento se eligió FIFO, primero el recibido más antiguo; la combinación de ambos casos queda pendiente de precisar.
+
+### Lista de precios y precio base
+El precio base se define por sucursal. Hay listas comunes por división y listas locales; cada artículo de lista puede usar precio fijo o descuento. Las promociones especiales quedan para una etapa futura.
+
+### `STKBR_AUTO_ORDER`
+Valor por artículo y sucursal: `0` indica pedido manual; un valor mayor habilita agregarlo a sugerencias de reposición. El objetivo se configura como mínimo, óptimo o máximo. Debe cotejarse con el campo histórico `STKBR_AUTO_BUY`.
+
+### `STKBR_COST_WAVG_FREE_TAX`
+Costo promedio ponderado sin impuestos administrado centralmente en el HQ de la división. El cálculo ante diferencias entre remito y factura requiere definición adicional.
+
+### `STK___NEGATIVE_STOCK` / `STK_NEGATIVE_ENABLED`
+Para permitir stock negativo deben estar activos ambos: la configuración global por sucursal y el indicador del artículo.
+
+### Agrupamientos de producto
+Información descriptiva en JSON, como caja o palé. No realiza conversiones de cantidades; el artículo utiliza una unidad fija.
 
 ## Versionado y estado técnico
 
@@ -315,7 +413,7 @@ Permisos normalizados de `SYS_GROUP_PERMISSIONS` por recurso y acción. Las acci
 
 ### `GLOBAL_ADMIN`
 
-Rol global sin restricciones funcionales dentro de CRM, destinado a administración, pruebas y resolución de problemas. Sus acciones deben seguir registrándose y no puede convertir `BRANCH_ID = 0` en una sucursal persistente.
+Rol de administración global sujeto a los permisos normalizados y restricciones aprobadas, incluida la conservación de al menos dos administradores globales habilitados. Sus acciones se auditan y `BRANCH_ID = 0` nunca representa una sucursal persistente.
 
 ### `BACKUP_OPERATOR`
 
@@ -379,10 +477,6 @@ Campo de `SYS_USERS` que guarda el identificador de la paleta individual elegida
 ### PALETTE_USER_CHANGE
 
 Configuración global de `SYS_CONFIG` que determina si los usuarios comunes pueden cambiar la paleta. `0` restringe el cambio a `GLOBAL_ADMIN`; `1` habilita la preferencia individual persistida en `SYS_USERS.PALETTE_ACTIVE`.
-
-### `SESSION_VERSION`
-
-Versión numérica de autorización de `SYS_USERS`. Se incrementa ante cambios de contraseña, grupos, permisos, alcance o estado; la sesión se invalida cuando su valor almacenado no coincide.
 
 ### `BRANCH_ID = 0`
 

@@ -51,3 +51,8 @@ No crear esas claves por inferencia. Verificar tablas, tipos, signo, tamaños, �
 - El borrador representa ciertos campos heredados `TEXT` mediante `VARCHAR(4000)`. Esto es una propuesta sujeta a comprobar longitudes reales, capacidad por fila y conservación de datos; no truncar valores ni tratar ese límite como aprobado.
 - El borrador distribuye restricciones en sentencias `ALTER TABLE` individuales. En una instalación parcialmente aplicada, inspeccionar primero tablas, índices y claves existentes; validar el orden y las dependencias antes de ejecutar cada sentencia.
 - Cualquier cambio SQL requiere la autorización y el procedimiento vigentes. MySQL/MariaDB puede confirmar DDL implícitamente; preparar recuperación y reversión verificables.
+
+
+## Dependencia de acceso y sucursales — 2026-11-20
+
+La aplicación Service existente utiliza GLO_BRANCHS y BCH_CRM; el cambio objetivo a divisiones y GLO_BRANCHES afecta autenticación, sucursales, RBAC, auditoría y pruebas. El diagnóstico de lectura y el plan propuesto están en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. Su revisión no autoriza implementar Stock ni ejecutar SQL.

@@ -1,5 +1,8 @@
 # Manual de proyecto de CRM Ventas
 
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+
+
 > **Estado documental vigente — 2026-11-17:** CRM Ventas forma parte de la arquitectura objetivo junto con CRM Servicio y Administración Central. Su implementación se organiza por etapas aprobadas; este manual no autoriza cambios de código, SQL o despliegue por sí solo.
 
 ## Propósito

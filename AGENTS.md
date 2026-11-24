@@ -737,3 +737,19 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - Las listas de precios pueden ser comunes por división o locales por sucursal. El precio base se define por sucursal; cada artículo de una lista puede tener precio fijo o descuento sobre esa base. Los costos se administran centralmente en el HQ de la división.
 - El stock negativo requiere habilitar tanto la configuración global por sucursal `STK___NEGATIVE_STOCK` de `GLO_BRANCH_CONFIG` como `STK_NEGATIVE_ENABLED` del artículo. Los agrupamientos de caja, palé y similares son descriptivos, en JSON, sin convertir unidades.
 - Las decisiones pendientes para ajustes de pedidos, permisos, devoluciones y la relación entre vencidos y `SCRAP` se conservan en `dev_state/questions/2026-10-26-pendientes-inventario-usuarios.md`.
+
+
+## 22. Cierre documental — 2026-11-20
+
+- El dump revisado contiene GLO_BRANCHS.DIVISION_ID y BCH_HQ. Las referencias históricas a BCH_CRM no describen ese dump; GLO_BRANCHES es el nombre objetivo y el estado efectivo del renombrado requiere verificación.
+- La reingeniería de Stock se implementará en una etapa futura. El detalle se conserva en agents/stock_multideposito.md; las preguntas pendientes están en dev_state/questions/2026-11-20-pendientes-stock.md.
+- La ejecución parcial de SQL informada por el usuario y las claves instaladas requieren diagnóstico directo. El intento de conexión remota devolvió SQLSTATE 2002; no se confirma el estado del servidor.
+- La revisión documental de cierre no autoriza modificar código, dependencias, SQL instalado ni archivos protegidos. La ubicación actual del legado y Laravel es home/legacy/src/ y home/releases/0.0.1/.
+- El snapshot de esta sesión es snapshots/snapshot_contexto_tecnico_2026_11_20_FIN.md.
+
+
+## 23. Diagnóstico de código — 2026-11-20
+
+- La revisión de solo lectura identificó referencias activas de Laravel a GLO_BRANCHS y BCH_CRM en autorización, sesión, selección de sucursal y administración; el dump revisado utiliza DIVISION_ID. El cambio de nombre de tabla también afecta recursos RBAC y pruebas.
+- El inventario de archivos, riesgos y plan propuesto se conserva en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. No se ejecutaron pruebas ni se confirmó el estado remoto.
+- Antes de implementar, verificar el esquema instalado y definir compatibilidad de sesión, permisos y auditoría. La revisión de lectura no autoriza cambios de código, SQL o dependencias.
