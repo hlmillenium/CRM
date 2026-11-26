@@ -14,6 +14,8 @@
 
 ## Fuentes y límites
 
+- Referencia actual indicada por el usuario: `computacioncom_crm (1)(1).sql`, generado el 25-11-2026 a las 19:12:19, de 600449 bytes. SHA-256: `afc03cb44e95b6d06f135848f053c6a93210876dbc73585209a0cb4933b7540a`. Disponible en la biblioteca del usuario (ID `libfile_468d8797055c8191bad33bbb266cf278`); contiene datos y no se incorporó a GitHub. El SQL basado en dump 2 se retiró de la rama principal por indicación del usuario.
+
 - Se recibió el dump `computacioncom_crm(4).sql`, generado el 25-11-2026 a las 18:05:30, con estructura y datos de `computacioncom_crm`. No se adjunta al repositorio en esta tarea.
 - Los detalles de la revisión de relaciones siguientes proceden de resultados comunicados en la conversación anterior y deben comprobarse nuevamente contra el dump y el SQL de trabajo antes de actuar.
 - El archivo propuesto previamente `snapshot_crm_sql_2026_11_25.md` no pudo recuperarse completo. Este documento no es una copia textual.
@@ -40,7 +42,7 @@ La revisión de productos, depósitos, ubicaciones y sus relaciones queda pendie
 ## Continuidad y verificaciones pendientes
 
 1. Recuperar el último SQL completo que se estaba editando y confirmar su versión.
-2. Compararlo con `computacioncom_crm(4).sql`, incluyendo tipos, índices, claves existentes, duplicadas y nombres efectivos de las tablas.
+2. Compararlo con `computacioncom_crm (1)(1).sql`, incluyendo tipos, índices, claves existentes, duplicadas y nombres efectivos de las tablas.
 3. Identificar las diferencias reales y preparar el SQL correspondiente sin incorporar datos del dump a GitHub.
 4. Validar sintaxis y relaciones en una instancia MariaDB 10.6 aislada, bajo la autorización aplicable; registrar resultados reales y cualquier ejecución parcial.
 5. Resolver por separado los temas de maestros, HQ, `BCH_CRM` y Stock antes de implementarlos.
