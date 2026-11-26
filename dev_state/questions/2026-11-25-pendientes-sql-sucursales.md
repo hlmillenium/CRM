@@ -16,13 +16,13 @@ Fecha de referencia: 25-11-2026. Documento reconstruido a partir de información
 3. **Sucursal principal:** ¿Cómo garantizar exactamente una sucursal principal por división y manejar su alta, cambio o deshabilitación? Verificar `DIVISION_ID`, `BCH_HQ` y datos reales.
 4. **BCH_CRM:** ¿Cómo completar su reemplazo y adaptar referencias de aplicación y sesión, conservando `CTC_ID`? Revisar compatibilidad, usuarios, permisos y sesiones.
 5. **Nombre de sucursales:** ¿Está instalada `GLO_BRANCHES` o se conserva `GLO_BRANCHS`? Revisar claves, código, RBAC y pruebas antes de proponer cambios.
-6. **SQL y dump:** ¿Cuáles son las sentencias exactas todavía faltantes frente a `computacioncom_crm(4).sql`? Comparar columnas, tipos, índices, claves existentes, duplicados y datos; no asumir que el resultado de una revisión anterior sigue vigente.
+6. **SQL y dump:** ¿Cuáles son las sentencias exactas todavía faltantes frente a `computacioncom_crm (1)(1).sql`? Comparar columnas, tipos, índices, claves existentes, duplicados y datos; no asumir que el resultado de una revisión anterior sigue vigente.
 7. **Validación:** ¿Cómo ejecutar la validación en MariaDB 10.6 aislada, con recuperación ante ejecución parcial de DDL y registro de resultados?
 8. **Stock:** mantener las preguntas existentes en [2026-11-20-pendientes-stock.md](2026-11-20-pendientes-stock.md), incluyendo saldos, precios, reservas, migración y depósitos.
 
-## Antecedente SQL recuperado
+## Dump de referencia
 
-[CRM_cambios_pendientes_dump_2.sql](../../database/antecedentes/CRM_cambios_pendientes_dump_2.sql) se recuperó de un archivo anterior creado el 25-11-2026. Su encabezado indica que se basa en `computacioncom_crm(2).sql`; contiene ALTER TABLE, eliminación de claves y modificaciones de nulabilidad. **Es un antecedente, no el SQL actualizado para el dump (4); no ejecutarlo sin revisión, validación y autorización aplicable.** No se ha confirmado que sea el último SQL generado en la conversación.
+El usuario indicó que el dump más completo es `computacioncom_crm (1)(1).sql`, generado el 25-11-2026 a las 19:12:19, de 600449 bytes, SHA-256 `afc03cb44e95b6d06f135848f053c6a93210876dbc73585209a0cb4933b7540a`. El archivo original está disponible en la biblioteca del usuario (ID `libfile_468d8797055c8191bad33bbb266cf278`); contiene datos y no se ha subido al repositorio. El SQL de antecedente basado en dump 2 se retiró de la rama principal por indicación del usuario.
 
 La revisión histórica informó siete campos de sucursal aún anulables y trece relaciones pendientes de moneda/contactos; estos números deben verificarse de nuevo y no prueban el estado de la base instalada.
 
