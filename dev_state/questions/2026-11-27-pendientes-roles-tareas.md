@@ -6,7 +6,7 @@ Fuente: conversación y especificación `specs/spec_roles_responsabilidad_tareas
 2. Definir cómo se identifica al usuario ejecutor cuando varias personas integran el rol asignado, conservando la responsabilidad por rol y sin inferir copias de tareas.
 3. Definir X horas en SYS_CONFIG, intervalos por tarea y prioridad, calendario laboral cuando corresponda y efecto de cambios de configuración sobre tareas existentes.
 4. Confirmar el detalle de avisos y destinatarios si el administrador del sistema no responde. La insistencia y el escalamiento ya fueron indicados; este detalle quedó pendiente por elección D.
-5. Determinar la representación de tareas, borradores y permisos globales sin sucursal ficticia; reconciliar BRANCH_ID obligatorio en el dump con usos históricos de NULL y código actual. No persistir BRANCH_ID=0 como sucursal.
+5. Verificar y adaptar los flujos de tareas al `BRANCH_ID` de origen ya definido en la especificación, incluido el código que hoy escribe `NULL`. Sigue pendiente definir el alcance global de borradores y permisos. No persistir `BRANCH_ID = 0` como sucursal.
 6. Verificar el esquema instalado, los registros afectados y las relaciones con el dump privado de referencia antes de elaborar una transición; no exponer datos.
 7. Definir permisos reales por menú, pantalla, tabla o recurso, campo, acción y alcance; cotejar cómo usar SYS_GROUP_PERMISSIONS y la política DENY sin duplicar definiciones.
 8. Definir cómo registrar la elección de reasignación o la indicación de qué hacer tras vencimiento, conservando permisos, auditoría y decisión de la persona consultada.
