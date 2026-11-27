@@ -115,3 +115,7 @@ Al 2026-11-18, la aplicación y las pruebas estaban en `home/crm/releases/0.0.1/
 ## Validación más reciente — 2026-11-24
 
 El release activo es `home/crm/releases/0.0.2/`, accesible mediante `home/crm/current/`. Las pruebas focalizadas de autenticación y acceso Livewire pasaron con 14 tests y 214 assertions contra `crm_service_test`. Esta validación no cubre la suite integral, aceptación manual ni envío SMTP.
+
+## Continuidad de tareas — 2026-11-27
+
+Para etapas futuras autorizadas, revisar `specs/spec_roles_responsabilidad_tareas_2026-11-27.md` y cubrir responsabilidades, permisos granulares, plazos y escalamiento si corresponde. Las referencias históricas a `GLO_BRANCHS` deben cotejarse con el esquema real antes de usarlas; no asumir que el objetivo `GLO_BRANCHES` está instalado. Esta nota no habilita ejecución de pruebas ni cambios SQL.

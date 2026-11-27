@@ -101,3 +101,7 @@ Al 2026-11-18, Laravel estaba en `home/crm/releases/0.0.1/`; la configuración p
 ## Estado local verificado — 2026-11-24
 
 El release activo de Laravel es `home/crm/releases/0.0.2/`, accesible mediante la junction Windows `home/crm/current/`. Los datos y configuración siguen en `home/crm/shared/`; el código y secretos quedan fuera de `home/public_html/`. No se modificó configuración del hosting.
+
+## Roles de acceso y responsabilidades — 2026-11-27
+
+El diseño distingue acceso y responsabilidad por tareas. Los permisos se definen una sola vez y las tareas los referencian; las tareas globales corresponden a roles globales competentes y las de cada HQ a los roles de su área. La representación física y la transición de los campos de sucursal siguen pendientes. Ver `specs/spec_roles_responsabilidad_tareas_2026-11-27.md`.

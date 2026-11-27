@@ -62,3 +62,7 @@ Al 2026-11-18, la aplicación y sus pruebas se ubicaban en `home/crm/releases/0.
 ## Estado de pruebas verificado — 2026-11-24
 
 La ejecución focalizada de autenticación y flujos Livewire pasó con 14 tests y 214 assertions contra `crm_service_test`. La suite integral y la aceptación manual en navegador siguen pendientes.
+
+## Continuidad de QA — 2026-11-27
+
+Las futuras pruebas de tareas deberán cubrir el rol responsable, permisos efectivos, plazo configurable, consulta ante vencimiento y escalamiento jerárquico, cuando exista implementación y ejecución autorizada. La documentación no constituye evidencia de prueba. Ver `specs/spec_roles_responsabilidad_tareas_2026-11-27.md`.

@@ -87,3 +87,7 @@ El release contiene consultas a GLO_BRANCHS y BCH_CRM y contexto crm.bch_crm; Us
 ## Continuidad de implementación — 2026-11-24
 
 El primer login de CRM Servicio está disponible en el release activo. La vista permite mostrar/ocultar contraseña y bloquea envíos repetidos mientras autentica. La suite focalizada pasó con 14 tests/214 assertions; la prueba manual y la suite completa quedan pendientes.
+
+## Continuidad de tareas y permisos — 2026-11-27
+
+Antes de proponer implementación, consultar `specs/spec_roles_responsabilidad_tareas_2026-11-27.md` y `dev_state/questions/2026-11-27-pendientes-roles-tareas.md`. La asignación por rol, permisos granulares, alcance global y transición del esquema son decisiones de diseño o pendientes; no se afirma que estén implementadas ni se autoriza modificar código o SQL mediante esta nota.

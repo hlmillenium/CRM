@@ -66,3 +66,7 @@ Este release es `home/crm/releases/0.0.2/`. Al 2026-11-18, la configuración y a
 ## Estado verificado del login — 2026-11-24
 
 Este es el release activo local mediante `home/crm/current/`. La pantalla permite mostrar/ocultar contraseña y muestra estado de validación durante el envío. La suite focalizada de autenticación y acceso Livewire pasó con 14 tests/214 assertions. La aceptación manual en navegador queda pendiente.
+
+## Continuidad documental — 2026-11-27
+
+Las decisiones recientes sobre roles, permisos y tareas se documentan en `specs/spec_roles_responsabilidad_tareas_2026-11-27.md`. Son objetivos y pendientes de diseño; esta nota no afirma cambios en el release ni validación nueva. El estado local y las pruebas anteriores conservan las fechas y límites indicados arriba.

@@ -69,3 +69,7 @@ La recuperación interactiva cuando no hay sucursales activas sigue pendiente de
 ## Estado actual de Acceso y sesión — 2026-11-24
 
 El login inicial de CRM Servicio está en el release activo `0.0.2`, accesible mediante `home/crm/current`. La pantalla permite mostrar/ocultar contraseña y desactiva el botón durante la autenticación. La suite focalizada de autenticación y flujos Livewire pasó con 14 tests y 214 assertions. Falta la aceptación manual del navegador y la validación integral antes de considerar cerrada esta etapa. Ver `specs/spec_pruebas_crm_servicio.md` y `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.
+
+## Índice de continuidad — 2026-11-27
+
+Para acceso y estado general consultar `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`; para SQL consultar `dev_state/snapshots/snapshot_crm_sql_2026_11_25FIN.md` como referencia parcial; para roles, tareas y seguimiento consultar `specs/spec_roles_responsabilidad_tareas_2026-11-27.md`. Los snapshots anteriores se conservan como historia. El estado del servidor no fue verificado por esta actualización.

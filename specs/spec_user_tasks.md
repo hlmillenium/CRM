@@ -110,3 +110,7 @@ Los eventos de login, sesiones, usuarios, grupos y fallos de email todavía debe
 
 - Las notificaciones derivadas de fallos de reautenticación, pausa de cuentas privilegiadas y errores críticos deberán vincularse a tareas y emails según las reglas existentes, sin incluir secretos.
 - La existencia de estados en `SYS_DISABLED_BEHAVIOR` no activa por sí sola tareas de usuario.
+
+## Continuidad de diseño — 2026-11-27
+
+Las decisiones recientes distinguen roles de acceso y de responsabilidad y establecen que las tareas se asignen al rol responsable. La descripción anterior con usuario obligatorio y `BRANCH_ID NULL` representa la especificación histórica y no resuelve la transición frente al dump de referencia. Consultar `specs/spec_roles_responsabilidad_tareas_2026-11-27.md` y sus pendientes. No se cambió código ni esquema.

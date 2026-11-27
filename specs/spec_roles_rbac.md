@@ -109,3 +109,7 @@ La implementación inicial de `AuthorizationService` fue validada contra MySQL/M
 - La reautenticación tras cambio de IP conserva la identidad vinculada en servidor. El fallo pausa `GLOBAL_ADMIN` y `BRANCH_ADMIN` y encola tareas/emails `PENDING` para administradores globales habilitados.
 - La suite pertinente aprobó 35 tests/417 assertions. Esto valida los casos cubiertos; no completa la matriz de acceso por todas las tablas ni la aceptación para producción.
 - La recuperación sin sucursales activas sigue condicionada a resolver las preguntas en `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
+
+## Continuidad de roles y tareas — 2026-11-27
+
+Se acordó distinguir roles de acceso y roles de responsabilidad; el catálogo de tareas referencia permisos existentes, con granularidad por menú, pantalla, recurso, campo, acción y alcance. El diseño físico y su compatibilidad con grupos y permisos existentes están pendientes. Consultar `specs/spec_roles_responsabilidad_tareas_2026-11-27.md`. No se afirma que esta ampliación esté implementada.

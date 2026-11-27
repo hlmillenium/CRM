@@ -215,3 +215,7 @@ El resultado es cobertura focalizada y no certifica el sistema para producción.
 ## Verificación reciente de roles y login — 2026-11-24
 
 La ejecución focalizada pasó con 14 tests/214 assertions: cubre permisos, login, selección de sucursal y vista global. La matriz completa de acciones por tabla/módulo y su aceptación manual siguen pendientes; PENDING no implica entrega SMTP.
+
+## Continuidad de roles — 2026-11-27
+
+Las decisiones recientes distinguen roles de acceso/permisos y roles de responsabilidad/tareas. Su asignación a HQ, división y personas, y su relación con los grupos existentes requieren diseño y validación. El catálogo histórico previo no demuestra que la implementación actual soporte por completo esta separación. Ver `specs/spec_roles_responsabilidad_tareas_2026-11-27.md`.

@@ -28,3 +28,7 @@ Los informes se guardan en storage/testing/results/:
 ## Estado validado — 2026-11-24
 
 Las pruebas focalizadas `authentication_service_test.php` y `access_session_flows_test.php` pasaron con 14 tests y 214 assertions contra `crm_service_test`. La suite integral y la prueba manual de la interfaz siguen pendientes.
+
+## Continuidad de cobertura — 2026-11-27
+
+Los escenarios de roles de responsabilidad, permisos granulares, vencimiento y escalamiento se prepararán y ejecutarán solo en etapas autorizadas. Esta nota no acredita nuevas pruebas ni modifica los resultados históricos.
