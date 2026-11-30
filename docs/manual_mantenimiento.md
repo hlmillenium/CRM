@@ -194,3 +194,5 @@ Los reportes JUnit/TestDox y la caché de PHPUnit se conservan en `home/crm/shar
 ## Estado técnico de acceso verificado — 2026-11-24
 
 La suite focalizada de autenticación y flujos Livewire pasó con 14 tests y 214 assertions contra `crm_service_test`. La prueba manual del navegador, la suite integral y la readiness de integración siguen pendientes. No se ejecutaron SMTP, migraciones ni operaciones de producción.
+## Cierre documental 2026-11-30
+CRM está exclusivamente en desarrollo. Para auxiliares SQLite consultar dev_state/sqlite/OPERACION.md y agents/coordinador_sqlite.md; no confundir sus respaldos con backups operativos MariaDB. No crear procedimientos almacenados ni triggers. Las referencias históricas a BCH_CRM no acreditan el esquema vigente. Preservar datos y solicitar autorización separada para código, SQL y operaciones de hosting.
