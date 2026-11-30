@@ -1,5 +1,9 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Operación SQLite auxiliar
+
+Consultar `dev_state/sqlite/OPERACION.md` al iniciar tareas. Usar las nueve bases según su finalidad; contrastar hashes y decisiones con GitHub. No considerar un inventario de metadatos como revisión de contenido. No registrar PASS sin evidencia. Si SQLite no está disponible, continuar con fuentes oficiales y registrar la limitación; no inventar resultados. Excluir auxiliares del despliegue.
+
 ## Directiva aprobada — 2026-11-30: SQLite auxiliar
 
 SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y continuidad según `dev_state/sqlite/README.md`. MariaDB sigue siendo el motor operativo. Sin secretos ni datos reales; excluir bases de desarrollo del ZIP; exigir evidencia de pruebas. No amplía permisos de código o SQL de cada tarea.
