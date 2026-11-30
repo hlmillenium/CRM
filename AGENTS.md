@@ -1,5 +1,14 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Directiva vigente prioritaria — 2026-11-30: desarrollo y preservación de datos
+
+- CRM se encuentra exclusivamente en fase de desarrollo. No existe actualmente un entorno de producción de CRM. Las referencias históricas a producción describen objetivos futuros, no un entorno operativo actual.
+- GitHub es el repositorio de desarrollo; GitHub Actions se utiliza para pruebas automatizadas y el hosting cPanel puede utilizarse como entorno de desarrollo y pruebas funcionales, previa autorización de las operaciones correspondientes.
+- La ausencia de producción no autoriza la pérdida de datos. Se deben preservar todas las tablas que contienen información y sus registros, incluidos datos de prueba, maestros, configuraciones, usuarios, identificadores, relaciones e historiales. Las tablas excluidas Z_* y W_* también se conservan intactas.
+- Antes de cualquier cambio de esquema o instalación que pueda afectar datos existentes, identificar los riesgos, disponer de un respaldo verificable y planificar una transición que conserve los datos y su integridad referencial. No ejecutar DROP, TRUNCATE, migrate:fresh, borrados masivos ni operaciones destructivas sobre la base existente. Las pruebas destructivas solo podrán realizarse sobre bases descartables aisladas y expresamente autorizadas.
+- Las tablas vacías no quedan automáticamente autorizadas para eliminación o modificación. Se mantienen las restricciones SQL, la protección del dump y las autorizaciones específicas de código, pruebas, workflows y hosting.
+- Esta aclaración prevalece sobre referencias históricas contradictorias acerca del estado de los entornos; no autoriza por sí misma cambios de aplicación, SQL, datos, versión oficial ni despliegues.
+
 ## Aclaración vigente de continuidad — 2026-11-17
 Los documentos 00–16 entregados por el usuario son la referencia vigente para las decisiones de arquitectura. Esta aclaración distingue el diseño objetivo del código existente y prevalece sobre afirmaciones históricas contradictorias de este archivo.
 
