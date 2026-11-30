@@ -6,7 +6,7 @@
 > **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
-> **Estado vigente:** El wizard pertenece a `CRM Servicio` y se implementará dentro de Laravel 13. No se migrará código PHP anterior porque CRM no está en producción. No deben modificarse `database/computacioncom_crm.sql` ni ejecutarse cambios sobre la base real sin la autorización SQL correspondiente.
+> **Referencia histórica subordinada a la precedencia del 30/11:** El nivel funcional pertenece a Laravel 13; la entrada nativa independiente es el nivel 1. No se migrará código PHP anterior porque CRM no está en producción. No deben modificarse `database/computacioncom_crm.sql` ni ejecutarse cambios sobre la base real sin la autorización SQL correspondiente.
 
 La organización documental general se consulta en `docs/manual_proyecto.md`. Las reglas compartidas de configuración se mantienen en `docs/manual_configuracion_comun.md`; la documentación futura de `CRM Ventas` no autoriza desarrollar su instalación.
 
