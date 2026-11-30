@@ -1,3 +1,6 @@
 # Operación SQLite auxiliar
 
 Ejecutar `python dev_state/sqlite/initialize.py` desde una copia del repositorio con Python 3. Inicializa nueve bases locales e importa el inventario JSON de 30.827 entradas. No sobrescribe registros existentes. GitHub conserva esquemas y fuentes textuales; no subir binarios concurrentemente. Exportar cambios estructurados y reconciliar antes de compartir. Excluir bases, WAL, SHM y respaldos del paquete cPanel. No almacenar secretos ni datos reales. La actualización incremental y las exportaciones de registros nuevos quedan pendientes.
+
+## Precedencia 2026-11-30
+Drive CHATGPT/PROYECTOS/CRM (https://drive.google.com/drive/folders/1ffU-GfJXWa8ZNklVb7plgupbgcyq0drp) conserva 13 bases en sqlite/, respaldo inicial y manifiesto. El inicializador actual solo cubre nueve esquemas y un inventario fijo; no ejecutarlo sobre originales. Recuperar copias locales, validar hashes e integridad, conservar respaldo y verificar revisión remota antes de publicar. Actualización binaria segura, migraciones, sincronización incremental y automatización pendientes. Carga histórica parcial: 67 registros reportados; inventario y estructura MariaDB aún pendientes. No registrar PASS sin evidencia.
