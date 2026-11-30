@@ -1,5 +1,15 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Directiva aprobada — 2026-11-30: instalador de dos niveles
+
+- Esta directiva prevalece sobre las especificaciones anteriores que exigían un instalador exclusivamente Laravel.
+- Nivel 1: instalador PHP nativo independiente de Laravel, Composer, Livewire y de una conexión inicial a MariaDB. Compatibilidad mínima PHP 8.0; CRM se mantiene en PHP 8.4. Entrada pública home/public_html/crm/installer.php y lógica privada home/crm/installer/. No requiere SSH ni compilación en hosting.
+- Nivel 1 verifica PHP, extensiones, directorios, permisos, version.json, dependencias, configuración privada, conexión MariaDB y arranque Laravel. Las operaciones sensibles requieren HTTPS, autorización y protección CSRF; no exponer secretos ni sobrescribir configuraciones sin autorización. No ejecutar comandos arbitrarios ni modificar usuarios o esquema desde este nivel.
+- Nivel 2: Laravel verifica esquema, crea el primer GLOBAL_ADMIN si no existe, recupera administradores, desbloquea usuarios, invalida sesiones, verifica roles y permisos, limpia caché y registra auditoría conforme a las autorizaciones vigentes.
+- El version.json de la raíz del repositorio es maestro; el empaquetado sincroniza su contenido con el release. En ejecución se consulta exclusivamente el version.json del release activo. El modo desarrollo requiere además desarrollo.json privado válido y autenticación de recuperación. En producción las herramientas de recuperación quedan excluidas.
+- Preservar datos existentes; no recrear bases ni alterar esquema sin autorización SQL separada. Verificar ambos niveles y sus fallos independientes antes de entregar el ZIP.
+
+
 ## Directiva aprobada — 2026-11-30: herramientas de desarrollo y recuperación
 
 - Incorporar un indicador booleano `desarrollo` en version.json sin incrementar la versión numérica. Solo el valor booleano true habilita la posibilidad de recuperación; false, ausencia o error deniegan el acceso. Conservar las reglas de versionado.
