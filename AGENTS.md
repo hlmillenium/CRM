@@ -1,5 +1,15 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Directiva aprobada — 2026-11-30: herramientas de desarrollo y recuperación
+
+- Incorporar un indicador booleano `desarrollo` en version.json sin incrementar la versión numérica. Solo el valor booleano true habilita la posibilidad de recuperación; false, ausencia o error deniegan el acceso. Conservar las reglas de versionado.
+- Requerir adicionalmente el archivo privado `home/crm/desarrollo.json`, fuera de public_html y del repositorio, con permisos restrictivos, habilitación explícita, hash Argon2id de la clave y lista de operaciones permitidas. Nunca guardar la clave en texto plano.
+- Si no existe GLOBAL_ADMIN, el instalador debe ofrecer el procedimiento de creación protegido por ambas habilitaciones y autenticación de recuperación. Si existe, no duplicarlo: recuperar explícitamente la cuenta seleccionada, conservando identificadores, relaciones y datos. Invalidar sesiones tras restablecer contraseña.
+- Herramientas previstas: creación y recuperación de GLOBAL_ADMIN, desbloqueo, cierre de sesiones, diagnóstico de BD y Laravel, limpieza de caché, verificación de directorios, errores e instalación. Cada operación requiere habilitación específica, confirmación cuando modifica estado y auditoría sin secretos.
+- Exigir HTTPS, protección CSRF, limitación de intentos y sesiones de recuperación breves. No permitir SQL arbitrario, comandos libres ni acceso a secretos. Ante fallos de validación, denegar por defecto.
+- En producción ignorar completamente desarrollo.json y excluir código y rutas de recuperación del paquete. Verificar mediante pruebas negativas. Preservar todos los datos existentes y las restricciones SQL.
+- La implementación será gradual y deberá verificarse antes de entregar el ZIP de pruebas; no considerar estas herramientas implementadas por el mero registro documental.
+
 ## Directiva vigente prioritaria — 2026-11-30: desarrollo y preservación de datos
 
 - CRM se encuentra exclusivamente en fase de desarrollo. No existe actualmente un entorno de producción de CRM. Las referencias históricas a producción describen objetivos futuros, no un entorno operativo actual.
