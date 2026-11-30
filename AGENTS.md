@@ -4,11 +4,11 @@
 
 - Ubicación oficial: CHATGPT/PROYECTOS/CRM, https://drive.google.com/drive/folders/1ffU-GfJXWa8ZNklVb7plgupbgcyq0drp . Las 13 bases auxiliares residen en sqlite/; backups/, snapshots/, exports/ y manifests/ conservan respaldos, continuidad, exportaciones y huellas SHA-256.
 - GitHub conserva código, esquemas y directivas. Consultar el agente agents/coordinador_sqlite.md. Recuperar copias locales, comprobar SHA-256, integrity_check y foreign_key_check antes y después de trabajar. No abrir SQLite directamente sobre Drive. Un único escritor; comprobar revisión remota antes de publicar, conservar respaldo previo y no sobrescribir cambios concurrentes. Si no hay actualización binaria segura, publicar una copia versionada y registrar el manifiesto; no asumir sincronización automática.
-- Las 13 bases iniciales se subieron y recuperaron con igualdad SHA-256 e integridad comprobadas. La carga histórica sigue parcial; inventario y esquema MariaDB pendientes. Sin secretos ni datos operativos; excluir auxiliares del despliegue. Esta directiva amplía de nueve a trece bases sin autorizar cambios de aplicación o MariaDB.
+- Las 13 bases iniciales se subieron y recuperaron; la igualdad SHA-256 e integridad fueron reportadas en la sesión anterior y deben verificarse nuevamente con evidencia reproducible. La carga histórica sigue parcial; inventario y esquema MariaDB pendientes. Sin secretos ni datos operativos; excluir auxiliares del despliegue. Esta directiva amplía de nueve a trece bases sin autorizar cambios de aplicación o MariaDB.
 
 ## Operación SQLite auxiliar
 
-Consultar `dev_state/sqlite/OPERACION.md` al iniciar tareas. Usar las nueve bases según su finalidad; contrastar hashes y decisiones con GitHub. No considerar un inventario de metadatos como revisión de contenido. No registrar PASS sin evidencia. Si SQLite no está disponible, continuar con fuentes oficiales y registrar la limitación; no inventar resultados. Excluir auxiliares del despliegue.
+Consultar `dev_state/sqlite/OPERACION.md` al iniciar tareas. Usar las trece bases según su finalidad; el inicializador versionado aún cubre nueve esquemas; contrastar hashes y decisiones con GitHub. No considerar un inventario de metadatos como revisión de contenido. No registrar PASS sin evidencia. Si SQLite no está disponible, continuar con fuentes oficiales y registrar la limitación; no inventar resultados. Excluir auxiliares del despliegue.
 
 ## Directiva aprobada — 2026-11-30: SQLite auxiliar
 
