@@ -1,5 +1,10 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Directiva aprobada — 2026-11-30: SQLite auxiliar
+
+SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y continuidad según `dev_state/sqlite/README.md`. MariaDB sigue siendo el motor operativo. Sin secretos ni datos reales; excluir bases de desarrollo del ZIP; exigir evidencia de pruebas. No amplía permisos de código o SQL de cada tarea.
+
+
 ## Directiva aprobada — 2026-11-30: instalador de dos niveles
 
 - Esta directiva prevalece sobre las especificaciones anteriores que exigían un instalador exclusivamente Laravel.
