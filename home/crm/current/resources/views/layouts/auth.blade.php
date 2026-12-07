@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Acceso · CRM SERVICIOS</title>
     @vite('resources/css/app.css')
-    <link rel="stylesheet" href="{{ asset('acceso.css') }}">
+    <link rel="stylesheet" href="{{ asset('acceso.css') }}?v={{ substr(hash_file('sha256', public_path('acceso.css')), 0, 12) }}">
     @livewireStyles
 </head>
 <body>
