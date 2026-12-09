@@ -16,6 +16,11 @@
 - Consultar `docs/estructura_directorios_crm.md` antes de crear, mover o modificar archivos y mantener sus referencias actualizadas cuando se autoricen cambios de estructura. CRM e instalador comparten la misma release; los datos privados permanecen fuera del área pública.
 - Distinguir las ubicaciones implementadas en GitHub de las previstas o no verificadas en el servidor. Esta directiva no autoriza por sí sola despliegues, movimientos, cambios de código o datos.
 
+## Directiva acordada — archivos privados y pasos del instalador
+
+- `home/.crm/.env` contiene APP_KEY y configuración; `home/.crm/.crypto`, al mismo nivel, está previsto para las demás claves criptográficas del CRM. Sus ubicaciones deben integrarse y verificarse antes de considerarlas implementadas.
+- El paso 2 prepara y verifica `.env` conservando APP_KEY existente; el paso 3 prepara `.crypto` después de definir las claves correspondientes. No sustituir ni regenerar secretos existentes por un fallo de lectura.
+
 ## Directiva del instalador — organización por pasos
 
 - Consultar y mantener `docs/desarrollo/directivas/instalador/README.md` y el archivo de cada paso al diseñar o modificar el instalador. Distinguir lo implementado de lo pendiente y conservar las demás reglas y autorizaciones aplicables.

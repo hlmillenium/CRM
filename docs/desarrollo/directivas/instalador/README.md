@@ -3,15 +3,16 @@
 Índice de trabajo para el instalador de la release conjunta del CRM. Cada archivo describe un paso y su estado; el orden es una guía de dependencias, no una afirmación de que todas las fases estén implementadas.
 
 - [01 · Acceso al instalador](01_acceso.md)
-- [02 · Verificación del entorno](02_verificacion_entorno.md)
-- [03 · Configuración privada](03_configuracion_privada.md)
+- [02 · Archivo .env y APP_KEY](02_env.md)
+- [03 · Archivo .crypto y claves del CRM](03_crypto.md)
 - [04 · Base de datos](04_base_de_datos.md)
 - [05 · División y sucursal](05_division_y_sucursal.md)
-- [06 · Claves y cifrado](06_claves.md)
 - [07 · Configuración general](07_configuracion_general.md)
 - [08 · Usuarios y permisos](08_usuarios_y_permisos.md)
 - [09 · Notificaciones y respaldo](09_notificaciones_y_respaldo.md)
 - [10 · Verificación final y cierre](10_verificacion_y_cierre.md)
+
+La verificación del entorno se realiza antes de generar o guardar claves dentro del paso 2 y puede repetirse cuando sea necesario. La configuración privada queda recogida en los pasos 2 y 3. Los números 04, 05 y 07–10 conservan sus nombres mientras se definen sus dependencias.
 
 ## Reglas comunes
 

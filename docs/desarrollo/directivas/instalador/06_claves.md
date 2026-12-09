@@ -1,7 +1,5 @@
-# 06 · Claves y cifrado
+# Claves y cifrado · referencia anterior
 
-Definir y validar las claves requeridas antes de configurar componentes que las utilicen. Usar generación criptográficamente segura y proteger los secretos. Preservar claves existentes: sustituirlas sin un plan puede impedir descifrar información o invalidar datos.
-
-**Estado:** el flujo completo de generación, persistencia y recuperación requiere revisión e implementación. Las claves del CRM y el código de acceso inicial cumplen propósitos distintos.
+Las decisiones actuales se recogen en el [paso 2: .env y APP_KEY](02_env.md) y el [paso 3: .crypto y claves del CRM](03_crypto.md). Esta página conserva el enlace anterior y no representa un paso adicional.
 
 [Volver al índice](README.md)

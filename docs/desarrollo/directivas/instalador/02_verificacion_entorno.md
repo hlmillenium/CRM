@@ -1,7 +1,5 @@
-# 02 · Verificación del entorno
+# Verificación del entorno · referencia anterior
 
-Comprobar PHP, extensiones necesarias, rutas, permisos, dependencias, versión y configuración privada. La entrada nativa debe poder informar resultados de forma segura y permitir volver a verificar. PHP nativo inicial: mínimo 8.0; para el CRM, validar los requisitos del release.
-
-**Estado:** existe un diagnóstico preliminar parcial; consultar [proceso verificado](../../modulos/instalador/procesos/diagnostico_preliminar.md). No acredita conexión a la base ni arranque Laravel.
+La verificación del entorno se conserva como requisito previo dentro del [paso 2: archivo .env y APP_KEY](02_env.md). El diagnóstico existente es parcial; véase [proceso de diagnóstico](../../modulos/instalador/procesos/diagnostico_preliminar.md). Esta referencia conserva el enlace anterior y no representa un paso adicional del asistente.
 
 [Volver al índice](README.md)

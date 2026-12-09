@@ -36,6 +36,6 @@ El flujo definitivo está pendiente de integración y pruebas. Existe una prueba
 
 ## Paso siguiente
 
-Una vez validado el acceso, continuar con [02 · Verificación del entorno](02_verificacion_entorno.md).
+Una vez validado el acceso, continuar con [02 · Archivo .env y APP_KEY](02_env.md).
 
 [Volver al índice](README.md)

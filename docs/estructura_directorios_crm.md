@@ -34,7 +34,8 @@ Las carpetas anteriores fueron comprobadas en la rama `main`; el diagrama es una
 ```text
 home/
 ├── .crm/                         Datos privados persistentes previstos
-│   ├── config/.env               Configuración y claves
+│   ├── .env                      APP_KEY y configuración
+│   ├── .crypto                   Otras claves del CRM
 │   ├── instalador/acceso/        Acceso temporal
 │   └── storage/                  Almacenamiento persistente
 ├── crm_backup/                   Respaldos independientes
@@ -85,7 +86,7 @@ Las versiones simultáneas que compartan una base deben mantener compatibilidad 
 - **Estado anterior a la implementación del versionado público:** en GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
 - La antigua ubicación `home/crm/installer/` fue retirada del repositorio al trasladar sus archivos a la release y a la copia `current/`. Esto no realiza cambios en el servidor.
 - En la revisión anterior, `home/public_html/crm/` contiene `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/` sin subdirectorios por versión. La estructura pública versionada y las redirecciones son la decisión objetivo; aún deben implementarse y probarse.
-- Las rutas objetivo son `home/.crm/config/.env`, `home/.crm/instalador/acceso/`, `home/.crm/storage/` y `home/crm_backup/`. Deben implementarse y verificarse en cada entorno; su existencia en el servidor no está comprobada.
+- Las rutas objetivo son `home/.crm/.env`, `home/.crm/.crypto`, `home/.crm/instalador/acceso/`, `home/.crm/storage/` y `home/crm_backup/`. Deben implementarse y verificarse en cada entorno; su existencia en el servidor no está comprobada.
 - El código revisado todavía puede utilizar `home/crm/shared/.env` y `home/crm/shared/storage/`; la prueba de acceso anterior utiliza `home/crm/config/instalador/acceso/`. No mover ni eliminar sus contenidos antes de planificar y verificar la transición.
 - La naturaleza y destino de `current`, los permisos y la configuración efectiva deben verificarse en el servidor. Las observaciones de GitHub no demuestran su estado en cPanel.
 - El paquete de prueba de acceso usa una entrada pública separada de `installer.php`; no implica que se haya integrado o validado el instalador completo.
@@ -104,3 +105,7 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 - El catálogo inicial abarca las funciones nativas del instalador de la release 0.0.2; no representa un inventario completo. Cada ficha debe reflejar el código verificado y distinguir el estado implementado del propuesto.
 
 - `docs/desarrollo/directivas/instalador/README.md` es el índice de las directivas del instalador; cada fase cuenta con su propio Markdown y estado de implementación.
+
+## Archivos privados de configuración y claves
+
+La ubicación acordada es `home/.crm/.env` para APP_KEY y configuración, y `home/.crm/.crypto` para las demás claves criptográficas del CRM. Son dos archivos distintos al mismo nivel. El catálogo de claves de `.crypto` y su formato siguen pendientes; no se deben regenerar claves existentes. Estas rutas aún requieren integración y verificación.
