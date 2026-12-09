@@ -87,3 +87,5 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 - `docs/desarrollo/arquitectura/` y `directivas/` agrupan información de desarrollo; `docs/desarrollo/funciones.md` es el índice general de funciones propias.
 - `docs/desarrollo/modulos/<tema>/procesos/` documenta paso a paso el funcionamiento; `funciones/` contiene una ficha por función o método propio, con contrato, ubicación, efectos, estado y límites.
 - El catálogo inicial abarca las funciones nativas del instalador de la release 0.0.2; no representa un inventario completo. Cada ficha debe reflejar el código verificado y distinguir el estado implementado del propuesto.
+
+- `docs/desarrollo/directivas/instalador/README.md` es el índice de las directivas del instalador; cada fase cuenta con su propio Markdown y estado de implementación.

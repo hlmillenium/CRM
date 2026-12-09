@@ -9,6 +9,10 @@
 - Consultar `docs/estructura_directorios_crm.md` antes de crear, mover o modificar archivos y mantener sus referencias actualizadas cuando se autoricen cambios de estructura. CRM e instalador comparten la misma release; los datos privados permanecen fuera del área pública.
 - Distinguir las ubicaciones implementadas en GitHub de las previstas o no verificadas en el servidor. Esta directiva no autoriza por sí sola despliegues, movimientos, cambios de código o datos.
 
+## Directiva del instalador — organización por pasos
+
+- Consultar y mantener `docs/desarrollo/directivas/instalador/README.md` y el archivo de cada paso al diseñar o modificar el instalador. Distinguir lo implementado de lo pendiente y conservar las demás reglas y autorizaciones aplicables.
+
 ## Directiva aprobada — 2026-12-09: documentación de funciones y procesos
 
 - Mantener los manuales de usuario y administración en `docs/manuales/` y la documentación técnica en `docs/desarrollo/`; los manuales existentes conservan sus rutas hasta una reorganización autorizada.
