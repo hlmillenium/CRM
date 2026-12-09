@@ -15,6 +15,8 @@ CRM/
 ├── skills/                    Procedimientos especializados
 ├── specs/                     Especificaciones y decisiones técnicas
 ├── docs/                      Manuales y documentación
+│   ├── manuales/              Uso y administración
+│   └── desarrollo/            Arquitectura, directivas, procesos y funciones
 ├── dev_state/
 │   ├── improvements/          Propuestas y mejoras
 │   ├── manuals/               Manuales de desarrollo
@@ -78,3 +80,10 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 ## Referencias y diferencias históricas
 
 `AGENTS.md` contiene referencias anteriores a `home/crm/installer/` y `shared/.env`. Se conservan como antecedentes del estado anterior; para la organización objetivo prevalece la decisión posterior recogida aquí y en la directiva del 2026-12-09. Las especificaciones de instalación conservan decisiones funcionales y de seguridad que deben revisarse junto con esta estructura. La ubicación física implementada en GitHub no acredita que el instalador esté terminado ni que sus controles hayan pasado pruebas.
+
+## Documentación de manuales, procesos y funciones
+
+- `docs/manuales/` agrupa manuales de usuario, administración, instalación y mantenimiento. Los manuales anteriores se conservan en sus rutas actuales mientras no se autorice su traslado.
+- `docs/desarrollo/arquitectura/` y `directivas/` agrupan información de desarrollo; `docs/desarrollo/funciones.md` es el índice general de funciones propias.
+- `docs/desarrollo/modulos/<tema>/procesos/` documenta paso a paso el funcionamiento; `funciones/` contiene una ficha por función o método propio, con contrato, ubicación, efectos, estado y límites.
+- El catálogo inicial abarca las funciones nativas del instalador de la release 0.0.2; no representa un inventario completo. Cada ficha debe reflejar el código verificado y distinguir el estado implementado del propuesto.

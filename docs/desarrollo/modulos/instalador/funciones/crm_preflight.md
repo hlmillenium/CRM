@@ -1,0 +1,20 @@
+# crm_preflight
+
+**Estado:** implementada; diagnóstico parcial de la release 0.0.2.  
+**Archivo:** `home/crm/releases/0.0.2/installer/preflight.php` (copia de `current/` en el repositorio).
+
+## Sintaxis
+
+```php
+crm_preflight(string $root): array
+```
+
+| Parámetro | Tipo | Descripción |
+| --- | --- | --- |
+| `$root` | string | Ruta privada principal `home/crm`. |
+
+**Devuelve:** array asociativo con el nombre de cada comprobación y un booleano.
+
+Comprueba PHP 8.4 para CRM; PDO MySQL, OpenSSL, mbstring y JSON; release activa, autoload de Composer, bootstrap de Laravel, `shared/.env`, almacenamiento y caché escribibles, y estructura de `version.json`. Lee como máximo 8192 bytes de los metadatos. Es una comprobación de lectura de estado: no crea archivos, no conecta a MariaDB ni inicia Laravel. El resultado no acredita una instalación completa.
+
+**Uso:** llamada por la entrada pública, que muestra solo un resultado general. Véase el [proceso](../procesos/diagnostico_preliminar.md).

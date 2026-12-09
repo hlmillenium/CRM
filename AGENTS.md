@@ -1,5 +1,11 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Directiva aprobada — 2026-12-09: documentación de funciones y procesos
+
+- Mantener los manuales de usuario y administración en `docs/manuales/` y la documentación técnica en `docs/desarrollo/`; los manuales existentes conservan sus rutas hasta una reorganización autorizada.
+- Documentar funciones y métodos propios nuevos y mantener sus fichas al cambiar su contrato, comportamiento, ubicación o estado. El índice general es `docs/desarrollo/funciones.md`; agrupar fichas en `docs/desarrollo/modulos/<tema>/funciones/` y procesos paso a paso en `procesos/`.
+- Registrar clase, espacio de nombres y visibilidad cuando corresponda; distinguir lo implementado y verificado de las propuestas y no incluir secretos. Actualizar los índices y enlaces al agregar, modificar o retirar documentación.
+
 ## Directiva aprobada — 2026-12-09: estructura de directorios CRM
 
 - Consultar y respetar `docs/estructura_directorios_crm.md` al crear, modificar o mover archivos del proyecto.
