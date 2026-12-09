@@ -1,0 +1,80 @@
+# Estructura de directorios del CRM
+
+Fecha: 2026-12-09. Repositorio: `hlmillenium/CRM`.
+
+## Regla de trabajo
+
+Respetar esta estructura al crear, modificar o mover archivos. Cualquier cambio de estructura autorizado debe reflejarse aquí y en las referencias correspondientes. Las instrucciones más recientes del usuario y las reglas de seguridad aplicables prevalecen. Esta documentación no autoriza por sí sola movimientos, cambios de código, despliegues ni cambios de datos.
+
+## Directorios de directivas y documentación en GitHub
+
+```text
+CRM/
+├── AGENTS.md                  Directivas generales
+├── agents/                    Agentes y pautas por especialidad
+├── skills/                    Procedimientos especializados
+├── specs/                     Especificaciones y decisiones técnicas
+├── docs/                      Manuales y documentación
+├── dev_state/
+│   ├── improvements/          Propuestas y mejoras
+│   ├── manuals/               Manuales de desarrollo
+│   ├── questions/             Preguntas y decisiones pendientes
+│   ├── snapshots/             Snapshots de continuidad
+│   └── sqlite/                Documentación de SQLite auxiliar
+├── snapshots/                 Otros snapshots técnicos
+└── home/                      Aplicación privada y entrada pública
+```
+
+Las carpetas anteriores fueron comprobadas en la rama `main`; el diagrama es una selección y no un inventario completo. No utilizar `temp/` ni archivos `*.md.bak` como fuentes ordinarias; conservarlos según AGENTS.md.
+
+## Estructura objetivo acordada para el sistema
+
+```text
+home/
+├── crm/                       Área privada fuera de la web
+│   ├── config/                Configuración privada prevista
+│   │   ├── .env               Entorno privado previsto
+│   │   └── instalador/
+│   │       └── acceso/        Datos privados de acceso
+│   ├── current/               Apunta a la release activa completa
+│   ├── releases/
+│   │   └── <versión>/         Versión única de CRM e instalador
+│   │       ├── installer/     Código privado del instalador
+│   │       ├── app/           Código de la aplicación CRM
+│   │       ├── bootstrap/     Arranque de Laravel
+│   │       ├── config/        Configuración Laravel del proyecto
+│   │       ├── resources/     Vistas y recursos fuente
+│   │       ├── routes/        Rutas de la aplicación
+│   │       ├── tests/         Pruebas
+│   │       ├── vendor/        Laravel y dependencias PHP
+│   │       └── ...            Otros archivos de la release
+│   ├── shared/
+│   │   └── storage/           Datos compartidos entre versiones
+│   └── legacy/                Código heredado conservado
+└── public_html/
+    └── crm/                   Entrada y recursos públicos
+        ├── index.php          Entrada del CRM
+        ├── installer.php      Entrada prevista del instalador
+        ├── assets/
+        ├── build/
+        └── images/
+```
+
+CRM e instalador se entregan juntos con un mismo número de versión; no existen releases independientes del instalador. `current` debe resolver la release activa completa. La configuración privada y el almacenamiento persistente no forman parte de una release y no se publican en `public_html`.
+
+El instalador de primer nivel conserva su independencia de Laravel y Composer; compartir una release no implica depender de ellos. No editar normalmente `vendor/`: contiene Laravel y dependencias PHP. `app/`, `routes/`, `resources/`, `config/` y `bootstrap/` son partes del proyecto Laravel que pueden requerir cambios. Los recursos compilados de interfaz pueden generarse con npm/Vite y no necesariamente están en `vendor/`.
+
+## Estado verificado y transición
+
+- En GitHub, `home/crm/` contiene `current/`, `installer/`, `legacy/`, `releases/` y `shared/`. La ubicación existente `home/crm/installer/` es anterior a la decisión de colocar el instalador dentro de cada release.
+- En la release `0.0.2` consultada no figura `installer/`. La ruta bajo la release es objetivo acordado, no implementación acreditada.
+- `home/public_html/crm/` contiene `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/`.
+- `home/crm/config/` y `config/.env` son ubicaciones previstas; su presencia, contenido y uso efectivo deben comprobarse para cada entorno. Durante la transición, algunas configuraciones pueden usar `shared/.env`.
+- La naturaleza y destino de `current`, los permisos y la configuración efectiva deben verificarse en el servidor. Las observaciones de GitHub no demuestran su estado en cPanel.
+- El paquete de prueba de acceso usa una entrada pública separada de `installer.php`; no implica que se haya integrado o validado el instalador completo.
+
+Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y pruebas de las rutas existentes; preservar los datos, configuraciones y claves. Las pruebas y operaciones de instalación requieren sus autorizaciones aplicables. No crear una APP_KEY nueva para sustituir una existente sin evaluar su impacto.
+
+## Referencias y diferencias históricas
+
+`AGENTS.md` contiene referencias anteriores a `home/crm/installer/` y `shared/.env`. Se conservan como antecedentes del estado anterior; para la organización objetivo prevalece la decisión posterior recogida aquí y en la directiva del 2026-12-09. Las especificaciones de instalación conservan decisiones funcionales y de seguridad que deben revisarse junto con esta estructura. La ubicación física acordada no acredita que el instalador esté terminado ni que sus controles hayan pasado pruebas.

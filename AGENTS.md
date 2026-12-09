@@ -1,5 +1,12 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Directiva aprobada — 2026-12-09: estructura de directorios CRM
+
+- Consultar y respetar `docs/estructura_directorios_crm.md` al crear, modificar o mover archivos del proyecto.
+- CRM y su instalador comparten una única release. La ubicación objetivo de la lógica privada del instalador es `home/crm/releases/<versión>/installer/`; las referencias históricas a `home/crm/installer/` describen el estado anterior.
+- La configuración privada prevista está en `home/crm/config/`, fuera del área pública y de las releases. Verificar y adaptar la implementación antes de usarla; no presumir que la estructura objetivo ya está desplegada.
+- Los cambios autorizados de estructura deben reflejarse en el documento de referencia; esta directiva documental no mueve archivos, modifica código ni autoriza despliegues.
+
 ## Directiva aprobada — 2026-11-30: almacenamiento auxiliar Google Drive
 
 - Ubicación oficial: CHATGPT/PROYECTOS/CRM, https://drive.google.com/drive/folders/1ffU-GfJXWa8ZNklVb7plgupbgcyq0drp . Las 13 bases auxiliares residen en sqlite/; backups/, snapshots/, exports/ y manifests/ conservan respaldos, continuidad, exportaciones y huellas SHA-256.
