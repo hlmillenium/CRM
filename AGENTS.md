@@ -1,5 +1,11 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+## Directiva obligatoria — 2026-12-09: respeto de ambas estructuras
+
+- Es obligatorio respetar tanto la estructura de directivas, manuales y documentación de desarrollo de `docs/`, `agents/`, `skills/`, `specs/` y `dev_state/`, como la estructura de la aplicación y el instalador bajo `home/crm/` y `home/public_html/crm/`.
+- Consultar `docs/estructura_directorios_crm.md` antes de crear, mover o modificar archivos y mantener sus referencias actualizadas cuando se autoricen cambios de estructura. CRM e instalador comparten la misma release; los datos privados permanecen fuera del área pública.
+- Distinguir las ubicaciones implementadas en GitHub de las previstas o no verificadas en el servidor. Esta directiva no autoriza por sí sola despliegues, movimientos, cambios de código o datos.
+
 ## Directiva aprobada — 2026-12-09: documentación de funciones y procesos
 
 - Mantener los manuales de usuario y administración en `docs/manuales/` y la documentación técnica en `docs/desarrollo/`; los manuales existentes conservan sus rutas hasta una reorganización autorizada.
