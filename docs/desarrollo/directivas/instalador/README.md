@@ -16,7 +16,7 @@
 ## Reglas comunes
 
 - Nivel inicial en PHP nativo, independiente del arranque de Laravel y de una conexión inicial a MariaDB. Las fases funcionales posteriores usan las autorizaciones y componentes correspondientes.
-- La entrada pública y la lógica privada pertenecen a la misma release que el CRM; respetar [estructura de directorios](../../../estructura_directorios_crm.md).
+- Cada versión pública del instalador se corresponde con su release privada; la entrada general redirige a la versión principal. La estructura es objetivo pendiente de implementación; respetar [estructura de directorios](../../../estructura_directorios_crm.md).
 - No exponer secretos; HTTPS, autorización, CSRF, límite de intentos y sesiones seguras donde correspondan. Preservar configuraciones y datos existentes.
 - Una directiva documentada no equivale a implementación ni autoriza por sí sola operaciones sobre bases, datos o servidor.
 

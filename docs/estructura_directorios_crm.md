@@ -33,45 +33,58 @@ Las carpetas anteriores fueron comprobadas en la rama `main`; el diagrama es una
 
 ```text
 home/
-├── .crm/                      Datos privados persistentes previstos
-│   ├── config/
-│   │   └── .env               Configuración y claves
-│   ├── instalador/
-│   │   └── acceso/            Acceso temporal del instalador
-│   └── storage/               Almacenamiento persistente
-├── crm_backup/                Respaldos del CRM, fuera de .crm/
-├── crm/                       Código privado
-│   ├── current/               Release activa completa
+├── .crm/                         Datos privados persistentes previstos
+│   ├── config/.env               Configuración y claves
+│   ├── instalador/acceso/        Acceso temporal
+│   └── storage/                  Almacenamiento persistente
+├── crm_backup/                   Respaldos independientes
+├── crm/                          Código privado
+│   ├── current/                  Referencia a versión principal, si se usa
 │   ├── releases/
-│   │   └── <versión>/         Versión única de CRM e instalador
-│   │       ├── installer/     Código privado del instalador
-│   │       ├── app/           Código de la aplicación CRM
-│   │       ├── bootstrap/     Arranque de Laravel
-│   │       ├── config/        Configuración Laravel del proyecto
-│   │       ├── resources/     Vistas y recursos fuente
-│   │       ├── routes/        Rutas de la aplicación
-│   │       ├── tests/         Pruebas
-│   │       ├── vendor/        Laravel y dependencias PHP
-│   │       └── ...            Otros archivos de la release
-│   └── legacy/                Código heredado conservado
+│   │   ├── 0.0.2/
+│   │   │   ├── installer/        Instalador de 0.0.2
+│   │   │   ├── app/              CRM de 0.0.2
+│   │   │   ├── vendor/
+│   │   │   └── ...
+│   │   └── 0.0.3/                Ejemplo de otra versión
+│   │       ├── installer/
+│   │       ├── app/
+│   │       ├── vendor/
+│   │       └── ...
+│   └── legacy/
 └── public_html/
-    └── crm/                   Entrada y recursos públicos
-        ├── index.php          Entrada del CRM
-        ├── installer.php      Entrada del instalador
-        ├── assets/
-        ├── build/
-        └── images/
+    └── crm/
+        ├── index.php             Redirige a la versión principal
+        ├── installer.php         Redirige al instalador principal
+        ├── 0.0.2/                Recursos públicos de 0.0.2
+        │   ├── index.php         Entrada a release privada 0.0.2
+        │   ├── installer.php     Entrada a instalador privado 0.0.2
+        │   ├── assets/
+        │   ├── build/
+        │   ├── images/
+        │   └── ...               CSS, JS y recursos de esa versión
+        └── 0.0.3/                Ejemplo de otra versión pública
+            ├── index.php         Entrada a release privada 0.0.3
+            ├── installer.php     Entrada a instalador privado 0.0.3
+            ├── assets/
+            ├── build/
+            ├── images/
+            └── ...               CSS, JS y recursos de esa versión
 ```
 
-CRM e instalador se entregan juntos con un mismo número de versión; no existen releases independientes del instalador. `current` debe resolver la release activa completa. La configuración privada y el almacenamiento persistente se prevén en `.crm/`; los respaldos tienen su propio lugar en `crm_backup/`. No forman parte de una release y no se publican en `public_html`.
+CRM e instalador se entregan juntos con un mismo número de versión; cada versión pública corresponde a su release privada y dispone de sus propios recursos. Varias versiones pueden estar activas simultáneamente mediante URLs diferentes. Las entradas generales `index.php` e `installer.php` redirigen al CRM y al instalador de una única versión principal seleccionada, desde una fuente común de selección por definir. `current/`, si se utiliza, puede identificar la versión principal y no debe impedir el acceso directo a las demás versiones. La configuración privada y el almacenamiento persistente se prevén en `.crm/`; los respaldos tienen su propio lugar en `crm_backup/`. No forman parte de una release y no se publican en `public_html`.
 
 El instalador de primer nivel conserva su independencia de Laravel y Composer; compartir una release no implica depender de ellos. No editar normalmente `vendor/`: contiene Laravel y dependencias PHP. `app/`, `routes/`, `resources/`, `config/` y `bootstrap/` son partes del proyecto Laravel que pueden requerir cambios. Los recursos compilados de interfaz pueden generarse con npm/Vite y no necesariamente están en `vendor/`.
 
+## Compatibilidad de la base de datos
+
+Las versiones simultáneas que compartan una base deben mantener compatibilidad hacia atrás: revisar lecturas, escrituras y datos compartidos; evitar cambios de esquema incompatibles con versiones activas y verificar cada versión contra el esquema actualizado antes de activarla. La compatibilidad de sesiones y archivos compartidos también debe diseñarse y probarse. Las modificaciones en la base requieren su autorización aplicable.
+
 ## Estado verificado y transición
 
-- En GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
+- **Estado anterior a la implementación del versionado público:** en GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
 - La antigua ubicación `home/crm/installer/` fue retirada del repositorio al trasladar sus archivos a la release y a la copia `current/`. Esto no realiza cambios en el servidor.
-- `home/public_html/crm/` contiene `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/`.
+- En la revisión anterior, `home/public_html/crm/` contiene `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/` sin subdirectorios por versión. La estructura pública versionada y las redirecciones son la decisión objetivo; aún deben implementarse y probarse.
 - Las rutas objetivo son `home/.crm/config/.env`, `home/.crm/instalador/acceso/`, `home/.crm/storage/` y `home/crm_backup/`. Deben implementarse y verificarse en cada entorno; su existencia en el servidor no está comprobada.
 - El código revisado todavía puede utilizar `home/crm/shared/.env` y `home/crm/shared/storage/`; la prueba de acceso anterior utiliza `home/crm/config/instalador/acceso/`. No mover ni eliminar sus contenidos antes de planificar y verificar la transición.
 - La naturaleza y destino de `current`, los permisos y la configuración efectiva deben verificarse en el servidor. Las observaciones de GitHub no demuestran su estado en cPanel.

@@ -3,6 +3,13 @@
 > **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
 
 
+## Directiva aprobada — 2026-12-09: versiones públicas simultáneas y compatibilidad
+
+- Cada versión pública reside en `home/public_html/crm/<versión>/` e incluye sus entradas y recursos; se corresponde con `home/crm/releases/<versión>/`. Varias versiones pueden permanecer activas mediante URLs diferentes.
+- Las entradas generales `home/public_html/crm/index.php` y `installer.php` redirigen el navegador al CRM y al instalador de la misma versión principal seleccionada, a partir de una fuente común de selección cuyo mecanismo queda por definir.
+- La base compartida debe mantener compatibilidad hacia atrás en esquema, lecturas, escrituras y datos para todas las versiones activas. Verificar cada versión antes de activar cambios y preservar los datos. Las sesiones y los archivos compartidos requieren diseño y pruebas de compatibilidad.
+- Esta directiva define la estructura objetivo y no acredita que esté implementada ni autoriza despliegues o modificaciones de datos.
+
 ## Directiva obligatoria — 2026-12-09: respeto de ambas estructuras
 
 - Es obligatorio respetar tanto la estructura de directivas, manuales y documentación de desarrollo de `docs/`, `agents/`, `skills/`, `specs/` y `dev_state/`, como la estructura de la aplicación y el instalador bajo `home/crm/` y `home/public_html/crm/`.
