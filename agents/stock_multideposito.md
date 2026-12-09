@@ -1,5 +1,8 @@
 # Directiva y propuesta de stock multidepósito
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha: 2026-11-20. Alcance: inventario compartido por divisiones.
 
 La propuesta se implementará en una etapa futura, cuando se aborde el desarrollo de Stock. Su implementación y ejecución SQL quedan pendientes de una instrucción y autorización específicas para esa etapa.
@@ -9,7 +12,7 @@ Este documento conserva las referencias y decisiones del borrador de reingenier�
 ## División y sucursales
 
 - El catálogo de artículos es independiente por división. El artículo se define primero en la sucursal principal de su división; las demás sucursales administran sus datos locales autorizados.
-- El modelo objetivo denomina la tabla de sucursales `GLO_BRANCHES`, con `BRANCH_ID`, `DIVISION_ID` y `BCH_HQ`; las divisiones se identifican mediante `GLO_DIVISIONS.DIVISION_ID`. El dump revisado contiene `GLO_BRANCHS`; confirmar el estado instalado antes de asumir que el renombrado se aplicó.
+- El modelo objetivo denomina la tabla de sucursales `GLO_BRANCHES`, con `BRANCH_ID`, `DIVISION_ID` y `BCH_HQ`; las divisiones se identifican mediante `GLO_DIVISIONS.DIVISION_ID`. El dump revisado contiene el nombre anterior de la tabla de sucursales; confirmar el estado instalado antes de asumir que el renombrado se aplicó.
 - El renombrado de la tabla, sus claves foráneas y las referencias de aplicación deben revisarse en conjunto. La sucursal principal se determina por `BCH_HQ` dentro de la división.
 
 ## Reglas de saldos y trazabilidad
@@ -55,4 +58,4 @@ No crear esas claves por inferencia. Verificar tablas, tipos, signo, tamaños, �
 
 ## Dependencia de acceso y sucursales — 2026-11-20
 
-La aplicación Service existente utiliza GLO_BRANCHS y BCH_CRM; el cambio objetivo a divisiones y GLO_BRANCHES afecta autenticación, sucursales, RBAC, auditoría y pruebas. El diagnóstico de lectura y el plan propuesto están en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. Su revisión no autoriza implementar Stock ni ejecutar SQL.
+La aplicación Service existente utiliza el nombre anterior de la tabla de sucursales y BCH_CRM; el cambio objetivo a divisiones y GLO_BRANCHES afecta autenticación, sucursales, RBAC, auditoría y pruebas. El diagnóstico de lectura y el plan propuesto están en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. Su revisión no autoriza implementar Stock ni ejecutar SQL.

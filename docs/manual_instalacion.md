@@ -1,11 +1,14 @@
 # Manual de instalación de crm_service
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 > **Actualización 2026-12-09:** El código privado está en `home/crm/releases/0.0.2/installer/`; la entrada pública lo carga desde `home/crm/current/installer/`. La copia `current` y la release deben coincidir. Traslado en GitHub; pendiente de verificar en el servidor.
 
 > **Antecedente 2026-11-30:** `home/public_html/crm/installer.php` ofrece diagnóstico preliminar de solo lectura (HTTP 200/503). Lógica privada en `home/crm/installer/`. No acredita conexión MariaDB ni instalación completa. Nivel Laravel y recuperación pendientes. version.json maestro se sincroniza con release; desarrollo.json privado nunca se distribuye.
 
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > **Estado vigente:** Este manual documenta el objetivo de instalación de `CRM Servicio`. El código actual implementa verificaciones parciales; la instalación completa, las migraciones y los cambios de esquema permanecen pendientes.
@@ -63,9 +66,9 @@ Durante el bloque de configuración general, el instalador solicitará el perfil
 
 En la misma configuración, el instalador deberá solicitar la zona horaria predeterminada/global que utilizarán los informes, las auditorías y los nombres de archivos exportados cuando no corresponda una sucursal concreta. Esta zona horaria se guardará en la configuración general de CRM. Debe validarse como un identificador admitido por PHP antes de permitir continuar.
 
-Cada sucursal deberá conservar su propia zona horaria en `GLO_BRANCHS`. Al crear o editar una sucursal, el instalador o la configuración deberá inicializar o validar ese valor utilizando la zona horaria predeterminada/global cuando corresponda. Los informes con `BRANCH_ID > 0` utilizarán la zona horaria almacenada en el registro de la sucursal; los informes con `BRANCH_ID = 0` utilizarán la zona horaria predeterminada/global.
+Cada sucursal deberá conservar su propia zona horaria en `GLO_BRANCHES`. Al crear o editar una sucursal, el instalador o la configuración deberá inicializar o validar ese valor utilizando la zona horaria predeterminada/global cuando corresponda. Los informes con `BRANCH_ID > 0` utilizarán la zona horaria almacenada en el registro de la sucursal; los informes con `BRANCH_ID = 0` utilizarán la zona horaria predeterminada/global.
 
-Cada sucursal deberá conservar también su CRM en `GLO_BRANCHS.BCH_CRM`: `1` para `CRM Ventas` y `2` para `CRM Servicio`. Los proyectos se mantienen separados. En la vista global (`BRANCH_ID = 0`), el usuario deberá elegir el CRM antes de listar; la instalación y los informes no deben mezclar sucursales de CRM diferentes.
+Cada sucursal deberá conservar también su CRM en `GLO_BRANCHES.BCH_CRM`: `1` para `CRM Ventas` y `2` para `CRM Servicio`. Los proyectos se mantienen separados. En la vista global (`BRANCH_ID = 0`), el usuario deberá elegir el CRM antes de listar; la instalación y los informes no deben mezclar sucursales de CRM diferentes.
 
 Al crear o editar una sucursal, el formulario deberá preguntar a qué proyecto pertenece mediante nombres visibles: `CRM Ventas` o `CRM Servicio`. El sistema guardará internamente `1` para `CRM Ventas` y `2` para `CRM Servicio`; el usuario no deberá ingresar el valor numérico manualmente.
 
@@ -117,13 +120,13 @@ La verificación PHP reutiliza `home/crm/legacy/src/libs/installer_verification.
 
 El esquema y las migraciones deben aplicarse desde PHP mediante PDO y consultas preparadas. `SYS_CONFIG` contiene configuración global y `GLO_BRANCH_CONFIG` contiene configuración por sucursal mediante `CONFIG_ID + BRANCH_ID`.
 
-La instalación debe verificar también la integridad referencial del esquema. Todo `BRANCH_ID` persistido en tablas SYS o SERVICE debe corresponder a `GLO_BRANCHS.BRANCH_ID`. Además, `SERVICE_STK_STMO.STK_ID` debe corresponder a `SERVICE_STK_ITEMS.STK_ID`, y `SERVICE_SVC_PARTS.ORDER_ID` y `SERVICE_SVC_TEXTS.ORDER_ID` deben corresponder a `SERVICE_SVC_ORDERS.ORDER_ID`. Antes de crear cada relación se deben comprobar tipos compatibles, índices y ausencia de registros huérfanos. `BRANCH_ID = 0` solo se utiliza en sesión para la vista consolidada.
+La instalación debe verificar también la integridad referencial del esquema. Todo `BRANCH_ID` persistido en tablas SYS o SERVICE debe corresponder a `GLO_BRANCHES.BRANCH_ID`. Además, `SERVICE_STK_STMO.STK_ID` debe corresponder a `SERVICE_STK_ITEMS.STK_ID`, y `SERVICE_SVC_PARTS.ORDER_ID` y `SERVICE_SVC_TEXTS.ORDER_ID` deben corresponder a `SERVICE_SVC_ORDERS.ORDER_ID`. Antes de crear cada relación se deben comprobar tipos compatibles, índices y ausencia de registros huérfanos. `BRANCH_ID = 0` solo se utiliza en sesión para la vista consolidada.
 
 El esquema vigente no contiene un campo administrativo legado separado. Antes de cualquier ampliación o corrección del esquema se debe verificar que todos los usuarios tengan `SYS_USERS.ROLE`, asignaciones activas en `SYS_USER_GROUPS` y permisos válidos en `SYS_GROUP_PERMISSIONS`, además de obtener la autorización SQL correspondiente.
 
 ### 3. Sucursal, cifrado y administradores centrales
 
-Crear o verificar la sucursal principal de CRM Service en `GLO_BRANCHS` mediante `BCH_CRM = 2` y `BCH_HQ = 1`. No se permitirá una segunda HQ para el mismo CRM ni la eliminación física de sucursales. Las sucursales se deshabilitarán con `BCH_DISABLED = 1`; una sucursal deshabilitada solo admitirá consultas y listados. `BCH_ID` será obligatorio y único. Luego generar la clave AES-256 y el IV globales. En esta pantalla inicial, los valores se mostrarán temporalmente en campos editables con la leyenda `Generado aleatoriamente en este momento`. El usuario podrá aceptarlos o reemplazarlos por valores válidos en formato hexadecimal o Base64. PHP detectará automáticamente el formato, validará 32 bytes para AES y 16 bytes para IV, normalizará ambos valores a Base64 y rechazará valores inválidos.
+Crear o verificar la sucursal principal de CRM Service en `GLO_BRANCHES` mediante `BCH_CRM = 2` y `BCH_HQ = 1`. No se permitirá una segunda HQ para el mismo CRM ni la eliminación física de sucursales. Las sucursales se deshabilitarán con `BCH_DISABLED = 1`; una sucursal deshabilitada solo admitirá consultas y listados. `BCH_ID` será obligatorio y único. Luego generar la clave AES-256 y el IV globales. En esta pantalla inicial, los valores se mostrarán temporalmente en campos editables con la leyenda `Generado aleatoriamente en este momento`. El usuario podrá aceptarlos o reemplazarlos por valores válidos en formato hexadecimal o Base64. PHP detectará automáticamente el formato, validará 32 bytes para AES y 16 bytes para IV, normalizará ambos valores a Base64 y rechazará valores inválidos.
 
 El wizard también mostrará comandos opcionales para generar valores externamente:
 
@@ -181,7 +184,7 @@ El acceso a varias sucursales se resolverá mediante `SYS_USER_BRANCHES`, no cre
 
 ### Migración de sucursales de usuarios
 
-Antes de eliminar `USER_BRANCHS`, el instalador o una herramienta PHP de mantenimiento debe tomar la sucursal principal de `BRANCH_ID` y las adicionales de `USER_BRANCHS`, validarlas contra `GLO_BRANCHS`, unirlas sin duplicados y guardarlas en `SYS_USER_BRANCHES`.
+Antes de eliminar `USER_BRANCHS`, el instalador o una herramienta PHP de mantenimiento debe tomar la sucursal principal de `BRANCH_ID` y las adicionales de `USER_BRANCHS`, validarlas contra `GLO_BRANCHES`, unirlas sin duplicados y guardarlas en `SYS_USER_BRANCHES`.
 
 La herramienta debe generar un informe HTML con usuarios migrados, valores inválidos y sucursales inexistentes. No se debe eliminar `USER_BRANCHS` si algún usuario no pudo migrarse o si la verificación de accesos no fue satisfactoria.
 

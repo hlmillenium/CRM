@@ -1,6 +1,9 @@
 # Decisiones confirmadas sobre instalación, backups y purgas
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > **Estado vigente:** Estas decisiones están aprobadas como requisitos de diseño para `CRM Servicio`; no implican que todas estén implementadas. Las preguntas nuevas se registran en `dev_state/questions/`.
@@ -145,9 +148,9 @@ Documento de trabajo generado durante la ronda de preguntas. Conserva las decisi
 
 ### Sucursal principal durante la instalación
 
-- La sucursal principal de CRM Servicio debe identificarse en `GLO_BRANCHS` mediante `BCH_CRM = 2` y `BCH_HQ = 1`. No se debe asumir un `BRANCH_ID` fijo; el identificador se obtiene de la fila encontrada.
+- La sucursal principal de CRM Servicio debe identificarse en `GLO_BRANCHES` mediante `BCH_CRM = 2` y `BCH_HQ = 1`. No se debe asumir un `BRANCH_ID` fijo; el identificador se obtiene de la fila encontrada.
 - Si la verificación falla, el instalador mostrará la causa, instrucciones y la opción de volver a verificar sin interrumpir abruptamente el wizard.
-- También preguntará si el usuario desea vaciar completamente los registros de `GLO_BRANCHS` para comenzar nuevamente.
+- También preguntará si el usuario desea vaciar completamente los registros de `GLO_BRANCHES` para comenzar nuevamente.
 - La pantalla explicará que “drop” significa vaciado total de la tabla de sucursales, no eliminación de la tabla, y exigirá confirmación explícita antes de una acción destructiva.
 
 ## Pendientes deliberados

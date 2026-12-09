@@ -1,5 +1,8 @@
 # Snapshot de Contexto Técnico — CRM — 2026-10-15
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 ## Objetivo
 
 Consolidar el estado de `CRM Servicio` al cierre de la sesión, actualizar la documentación no protegida, registrar preguntas y mejoras, y dejar explícitos los límites para continuar el desarrollo sin perder decisiones de negocio.
@@ -33,7 +36,7 @@ Consolidar el estado de `CRM Servicio` al cierre de la sesión, actualizar la do
 
 ## Decisiones vigentes
 
-- La HQ de CRM Servicio se identifica con `GLO_BRANCHS.BCH_ENTITY = 2` y `BCH_HQ = 1`; solo puede existir una HQ por entidad. `BRANCH_ID = 1` no es la regla de HQ.
+- La HQ de CRM Servicio se identifica con `GLO_BRANCHES.BCH_ENTITY = 2` y `BCH_HQ = 1`; solo puede existir una HQ por entidad. `BRANCH_ID = 1` no es la regla de HQ.
 - No se eliminan físicamente sucursales. Se usa `BCH_DISABLED = 1`; una sucursal deshabilitada solo permite consultas y listados.
 - `BCH_ID` es obligatorio y único.
 - `SYS_CONFIG` es global. `GLO_BRANCH_CONFIG` depende de sucursal y usa unicidad `(CONFIG_ID, BRANCH_ID)` más índice `(BRANCH_ID, CONFIG_ID)`.

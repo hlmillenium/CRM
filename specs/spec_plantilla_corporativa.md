@@ -1,6 +1,9 @@
 # Especificación de plantilla corporativa — CRM Servicio
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 Fecha: 2026-11-03  
@@ -131,9 +134,9 @@ En pantallas pequeñas:
 - Imagen del servicio: `SYS_CONFIG.CONFIG_ID = 'SERVICE________IMAGE'`.
 - Versión: `version.json`.
 - Usuario: sesión y `SYS_USERS.NAME`.
-- Sucursal: sesión, `GLO_BRANCHS` y `BRANCH_ID`.
-- Zona horaria: `GLO_BRANCHS.BCH_TIMEZONE` o configuración global.
-- Idioma y país: `GLO_BRANCHS.BCH_LANGUAGE` y `GLO_BRANCHS.BCH_COUNTRY`.
+- Sucursal: sesión, `GLO_BRANCHES` y `BRANCH_ID`.
+- Zona horaria: `GLO_BRANCHES.BCH_TIMEZONE` o configuración global.
+- Idioma y país: `GLO_BRANCHES.BCH_LANGUAGE` y `GLO_BRANCHES.BCH_COUNTRY`.
 - Tareas: `SYS_USER_TASKS` según permisos y alcance.
 - Backup: estado global, visible solo para `GLOBAL_ADMIN`.
 

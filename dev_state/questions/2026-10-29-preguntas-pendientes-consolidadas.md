@@ -1,5 +1,8 @@
 # Preguntas pendientes por pantalla de CRM Servicio
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha: 2026-10-29  
 Alcance: CRM Servicio sobre Laravel 13, Blade, Livewire 4 y Alpine.js
 
@@ -28,7 +31,7 @@ Este listado organiza las decisiones abiertas por pantalla o fase funcional. No 
 ## 4. Pantalla de sucursal principal y catálogo de sucursales
 
 12. ¿La unicidad de `BCH_HQ = 1` se aplicará a todos los valores de `BCH_CRM` o únicamente a `BCH_CRM = 2`?
-13. ¿Qué tipo y nombre tendrá el campo de zona horaria en `GLO_BRANCHS`?
+13. ¿Qué tipo y nombre tendrá el campo de zona horaria en `GLO_BRANCHES`?
 14. ¿Se mantienen referencias históricas a `BCH_ENTITY` que deban corregirse a `BCH_CRM` en código o documentación?
 15. ¿Cómo se resolverán las migraciones de datos históricos de stock al cambiar o verificar la sucursal de servicio?
 

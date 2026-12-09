@@ -1,5 +1,8 @@
 # Snapshot de Contexto Técnico: estado actual de CRM
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 **Fecha:** 2026-10-14  
 **Proyecto:** CRM Servicio  
 **Versión oficial:** 0.0.1  
@@ -18,7 +21,7 @@ Conservar el estado técnico y documental de CRM al finalizar la reorganización
 - `PRIVILEGES.BRANCH_IDS` continúa siendo la fuente de autorización de sucursales.
 - `$_SESSION['BRANCH_ID']` contiene la sucursal o vista consolidada elegida para la sesión.
 - `BRANCH_ID = 0` solo representa la vista consolidada en sesión y no debe persistirse en columnas de sucursal real.
-- La definición del campo de zona horaria por sucursal está pendiente de autorización SQL. La propuesta documentada es `GLO_BRANCHS.BCH_TIMEZONE VARCHAR(64)` con identificadores IANA.
+- La definición del campo de zona horaria por sucursal está pendiente de autorización SQL. La propuesta documentada es `GLO_BRANCHES.BCH_TIMEZONE VARCHAR(64)` con identificadores IANA.
 - El último commit confirmado es `76e40f2` (`Documentar directivas y notas de desarrollo`).
 - Existen cambios documentales posteriores sin commit.
 
@@ -64,7 +67,7 @@ Conservar el estado técnico y documental de CRM al finalizar la reorganización
 - Permanecen pendientes las reglas `ON DELETE` y `ON UPDATE` de relaciones SQL no autorizadas.
 - Faltan llamadas activas actualizadas de `sys_save_debug()` en todos los módulos.
 - Falta definir la lista de proxies confiables y sus rangos IP.
-- La zona horaria de `GLO_BRANCHS` requiere definición y autorización SQL.
+- La zona horaria de `GLO_BRANCHES` requiere definición y autorización SQL.
 
 ## Pruebas y validaciones realizadas
 

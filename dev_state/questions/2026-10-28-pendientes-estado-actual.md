@@ -1,5 +1,8 @@
 # Preguntas pendientes del estado actual de CRM
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha de apertura: 2026-10-28
 Última actualización: 2026-10-29
 Alcance: CRM Servicio
@@ -63,7 +66,7 @@ Estas preguntas no autorizan por sí mismas cambios SQL, despliegue ni modificac
 
 16. ¿Se autoriza corregir las referencias `BCH_ENTITY` por `BCH_CRM` en código y SQL?
 17. ¿La unicidad de HQ se aplicará a todos los valores de `BCH_CRM` o solo a `BCH_CRM = 2`?
-18. ¿Qué tipo y nombre tendrá el campo de zona horaria en `GLO_BRANCHS`?
+18. ¿Qué tipo y nombre tendrá el campo de zona horaria en `GLO_BRANCHES`?
 19. ¿Cómo se resolverán las migraciones de movimientos históricos de stock?
 20. ¿Qué valores válidos tendrá `REFERENCE_TYPE` y cómo se validará `REFERENCE_ID`?
 21. ¿Qué reglas `ON DELETE` y `ON UPDATE` tendrán las relaciones pendientes?

@@ -1,5 +1,8 @@
 # Inventario canónico de preguntas pendientes de CRM
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha: 2026-10-30  
 Alcance: CRM Servicio
 
@@ -34,7 +37,7 @@ La copia de uso manual se encuentra en `test/preguntas_pendientes_crm.md`.
 
 ## 3. Sucursales y configuración por sucursal
 
-20. ¿Qué tipo y compatibilidad final tendrá `GLO_BRANCHS.BCH_TIMEZONE` en todas las instalaciones?
+20. ¿Qué tipo y compatibilidad final tendrá `GLO_BRANCHES.BCH_TIMEZONE` en todas las instalaciones?
 21. ¿Cómo se verificará en la base instalada la sucursal principal de CRM Servicio (`BCH_CRM = 2`, `BCH_HQ = 1`)?
 22. ¿Cómo se implementará la separación efectiva entre `SYS_CONFIG` global y `GLO_BRANCH_CONFIG` por sucursal?
 23. ¿La carga de `GLO_BRANCH_TABLES` se ejecutará desde una pantalla de configuración y no automáticamente al crear una sucursal?

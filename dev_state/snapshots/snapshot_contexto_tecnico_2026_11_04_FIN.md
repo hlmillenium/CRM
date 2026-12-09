@@ -1,5 +1,8 @@
 # Snapshot de Contexto Técnico CRM Servicio — 2026-11-04
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 ## Objetivo
 
 Implementar CRM Servicio como aplicación Laravel 13 nueva sobre la base existente, conservando datos, identificadores y reglas aprobadas, sin incorporar lógica de CRM Ventas.
@@ -11,7 +14,7 @@ Implementar CRM Servicio como aplicación Laravel 13 nueva sobre la base existen
 - El flujo Laravel contiene login, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica.
 - La autorización nueva consulta `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`; ya no depende del campo legado `SYS_USERS.PRIVILEGES`.
 - Los usuarios se administran sobre `SYS_USERS`; los grupos sobre `SYS_GROUPS`; las asignaciones usan `SYS_USER_GROUPS` y `SYS_USER_BRANCHES`.
-- La selección usa sucursales `GLO_BRANCHS` con `BCH_CRM = 2`; `BRANCH_ID = 0` solo existe en sesión para vista consolidada.
+- La selección usa sucursales `GLO_BRANCHES` con `BCH_CRM = 2`; `BRANCH_ID = 0` solo existe en sesión para vista consolidada.
 - La cookie Laravel está configurada como `__Host-SessionID`, `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/` y sin dominio.
 - Se retiraron, con autorización explícita, `src/template.php` y `src/temp_clear_session.php`.
 

@@ -3,9 +3,12 @@ name: crm-installer
 description: Design and implement the CRM installation wizard, environment checks, secure configuration, branch setup, encryption, SMTP, backup, and final verification.
 ---
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 # CRM installer
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 ## Alcance vigente del repositorio
@@ -39,14 +42,14 @@ Use this skill for CRM installation, setup wizard, configuration-phase, migratio
 - The initial MySQL values come from the HTML setup screen. Generate `.htaccess` content for the user to save with the leading dot beside `index.php`; normal runtime credentials come from environment variables read by `credenciales_mysql.php`.
 - Ask during installation whether CRM is behind a reverse proxy. If yes, collect trusted proxy types and IP ranges; never trust forwarded headers from unlisted clients.
 - Ask whether a temporary database can be created for restoration tests, its name, and whether it uses the same or different credentials. Store test credentials encrypted in global `SYS_CONFIG`; never display or log them after entry.
-- Resolve the CRM Service HQ using `GLO_BRANCHS.BCH_CRM = 2` and `BCH_HQ = 1`; never assume `BRANCH_ID = 1`. Enforce at most one HQ per CRM and require `BCH_ID` and `BCH_CRM` explicitly when creating a branch.
+- Resolve the CRM Service HQ using `GLO_BRANCHES.BCH_CRM = 2` and `BCH_HQ = 1`; never assume `BRANCH_ID = 1`. Enforce at most one HQ per CRM and require `BCH_ID` and `BCH_CRM` explicitly when creating a branch.
 - Never physically delete a branch. Set `BCH_DISABLED = 1`; disabled branches allow only `READ` and `LIST` operations.
 - Store global values in `SYS_CONFIG` and branch values in `GLO_BRANCH_CONFIG`. Use a unique `(CONFIG_ID, BRANCH_ID)` key. Store usage values in `GLO_TABLES` or `GLO_BRANCH_TABLES` according to scope and validate `CONTENT_TYPE` in the backend.
 - Use one global AES-256 key and one global IV for all branches. SMTP is global except `MAIL_FROM_EMAIL` and `MAIL_FROM_NAME`, which are branch-scoped.
 - Configure the private `archivos_crm` directory and validate actual PHP create/read/write/delete access. Prefer a location outside the public web root and do not grant world-writable permissions merely because the provider hides the web-server account.
 - Present generated cryptographic values only during the explicitly authorized initial installation screen. Never expose them in later screens, logs, email, or errors.
 - Keep installation idempotent and preserve prior valid configuration until replacement data has passed validation.
-- During the database phase, verify referential integrity before continuing: all persisted `BRANCH_ID` values must reference `GLO_BRANCHS.BRANCH_ID`; `SERVICE_STK_STMO.STK_ID` must reference `SERVICE_STK_ITEMS.STK_ID`; and `SERVICE_SVC_PARTS.ORDER_ID` plus `SERVICE_SVC_TEXTS.ORDER_ID` must reference `SERVICE_SVC_ORDERS.ORDER_ID` without duplicate constraints.
+- During the database phase, verify referential integrity before continuing: all persisted `BRANCH_ID` values must reference `GLO_BRANCHES.BRANCH_ID`; `SERVICE_STK_STMO.STK_ID` must reference `SERVICE_STK_ITEMS.STK_ID`; and `SERVICE_SVC_PARTS.ORDER_ID` plus `SERVICE_SVC_TEXTS.ORDER_ID` must reference `SERVICE_SVC_ORDERS.ORDER_ID` without duplicate constraints.
 - Before applying a foreign key, validate matching column types/sign and report orphan records with a safe retry result. Never persist the session-only consolidated value `BRANCH_ID = 0` in a branch foreign-key column.
 - Before proposing or applying authentication, branch, or recovery indexes, check the existing column set/order and the installed case-insensitive collation for `SYS_USERS.LOGIN_ID`; do not use `IF NOT EXISTS`. Test on a restored development copy, record exact created index names, and keep a conditional rollback procedure. Indexes never replace RBAC or transactional validation.
 - Treat `SYS_SESSIONS` as technical Laravel session storage only. Treat `SYS_DRAFTS.DRAFT_DATA` as validated JSON, use `DRAFT_VERSION` for optimistic concurrency, allow `BRANCH_ID = NULL` only for explicitly global drafts, never persist `BRANCH_ID = 0`, and move confirmed drafts to `COMMITTED` inside the business transaction. Draft expiration or cleanup must be controlled, auditable, and separate from global CRM purge.

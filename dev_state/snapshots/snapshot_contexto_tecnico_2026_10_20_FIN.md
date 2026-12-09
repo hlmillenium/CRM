@@ -1,5 +1,8 @@
 # Snapshot de Contexto Técnico — CRM — 2026-10-20
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 ## Objetivo
 
 Consolidar el estado de CRM Servicio después de actualizar las directivas y la documentación para utilizar `BCH_CRM`, registrar las pendientes de código y SQL, documentar la evaluación futura del stack Laravel + Blade + Livewire + Alpine.js y conservar una ruta segura de continuidad.
@@ -8,7 +11,7 @@ Consolidar el estado de CRM Servicio después de actualizar las directivas y la 
 
 - El alcance activo continúa limitado a CRM Servicio.
 - CRM Ventas permanece fuera de alcance operativo.
-- La documentación activa utiliza `GLO_BRANCHS.BCH_CRM`.
+- La documentación activa utiliza `GLO_BRANCHES.BCH_CRM`.
 - `BCH_CRM = 1` corresponde a CRM Ventas y `BCH_CRM = 2` a CRM Servicio.
 - La HQ de CRM Servicio se identifica mediante `BCH_CRM = 2` y `BCH_HQ = 1`.
 - La autorización de usuarios continúa basada exclusivamente en el JSON cifrado de `SYS_USERS.PRIVILEGES`.
@@ -51,7 +54,7 @@ Consolidar el estado de CRM Servicio después de actualizar las directivas y la 
 ## Problemas y riesgos
 
 - `src/` todavía contiene referencias de implementación a `BCH_ENTITY` y no fue modificado por la restricción expresa de no modificar código.
-- El dump de trabajo define `GLO_BRANCHS.BCH_CRM`, pero sus triggers de HQ todavía consultan `BCH_ENTITY`.
+- El dump de trabajo define `GLO_BRANCHES.BCH_CRM`, pero sus triggers de HQ todavía consultan `BCH_ENTITY`.
 - El SQL protegido presenta cambios de trabajo previos y no fue modificado en esta actualización.
 - El esquema instalado puede diferir del dump de trabajo.
 - Todavía no está definido si la unicidad de HQ debe aplicar a cada CRM o solo a CRM Servicio.
@@ -62,7 +65,7 @@ Consolidar el estado de CRM Servicio después de actualizar las directivas y la 
 - Se revisaron referencias activas a `BCH_ENTITY`, `BCH_CRM`, `PRIVILEGES` y tecnologías del futuro stack.
 - Se verificó que la documentación activa no conserva referencias a `BCH_ENTITY`.
 - Se verificó la estructura actual de `SYS_USERS`: no existe un campo de rol independiente; el rol y permisos están en `PRIVILEGES`.
-- Se verificó la definición de `GLO_BRANCHS` en el dump actual: utiliza `BCH_CRM`.
+- Se verificó la definición de `GLO_BRANCHES` en el dump actual: utiliza `BCH_CRM`.
 - Se confirmó que los triggers actuales del dump todavía usan `BCH_ENTITY`.
 - Se verificó que no se modificó `src/` durante esta tarea.
 - Se verificó que no se modificó `database/c8220_crm.sql` durante esta tarea.

@@ -1,9 +1,12 @@
 # Especificación de la rutina de instalación de CRM
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 > **Precedencia 2026-11-30:** AGENTS.md establece instalador nativo y nivel Laravel protegido. Las referencias a wizard exclusivamente Laravel son históricas. Prevuelo parcial implementado; conexión real, arranque Laravel, autenticación y recuperación pendientes de integración y validación.
 
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > **Referencia histórica subordinada a la precedencia del 30/11:** El nivel funcional pertenece a Laravel 13; la entrada nativa independiente es el nivel 1. No se migrará código PHP anterior porque CRM no está en producción. No deben modificarse `database/computacioncom_crm.sql` ni ejecutarse cambios sobre la base real sin la autorización SQL correspondiente.
@@ -44,9 +47,9 @@ La selección negativa indica que la instalación no usa proxy y se espera HTTPS
 
 ### Integridad referencial del esquema
 
-La fase de base de datos debe verificar que las columnas persistidas `BRANCH_ID` de las tablas SYS y SERVICE referencien `GLO_BRANCHS.BRANCH_ID`. También debe verificar `SERVICE_STK_STMO.STK_ID` contra `SERVICE_STK_ITEMS.STK_ID`, y `SERVICE_SVC_PARTS.ORDER_ID` y `SERVICE_SVC_TEXTS.ORDER_ID` contra `SERVICE_SVC_ORDERS.ORDER_ID`.
+La fase de base de datos debe verificar que las columnas persistidas `BRANCH_ID` de las tablas SYS y SERVICE referencien `GLO_BRANCHES.BRANCH_ID`. También debe verificar `SERVICE_STK_STMO.STK_ID` contra `SERVICE_STK_ITEMS.STK_ID`, y `SERVICE_SVC_PARTS.ORDER_ID` y `SERVICE_SVC_TEXTS.ORDER_ID` contra `SERVICE_SVC_ORDERS.ORDER_ID`.
 
-Antes de aplicar o verificar una relación se deben comprobar tipos compatibles, índices y ausencia de registros huérfanos. No se aceptan restricciones duplicadas. `BRANCH_ID = 0` se reserva para la sesión consolidada y no se persiste en columnas con referencia a `GLO_BRANCHS`.
+Antes de aplicar o verificar una relación se deben comprobar tipos compatibles, índices y ausencia de registros huérfanos. No se aceptan restricciones duplicadas. `BRANCH_ID = 0` se reserva para la sesión consolidada y no se persiste en columnas con referencia a `GLO_BRANCHES`.
 
 ### Mapeo entre fuente y URL pública
 
@@ -101,7 +104,7 @@ En la interfaz final el menú principal mostrará `Configuración`; las fases es
 1. **Prevuelo y entorno:** HTTPS, PHP, extensiones, zona horaria y variables de conexión.
 2. **Dependencias PHP:** verificación de Composer, `vendor/autoload.php` y PHPMailer.
 3. **Base de datos:** conexión, esquema, tablas y migraciones.
-4. **Sucursal principal:** creación o verificación de la fila `BCH_CRM = 2` y `BCH_HQ = 1` en `GLO_BRANCHS`.
+4. **Sucursal principal:** creación o verificación de la fila `BCH_CRM = 2` y `BCH_HQ = 1` en `GLO_BRANCHES`.
 5. **Claves criptográficas iniciales:** generación y almacenamiento de clave AES e IV en `SYS_CONFIG`. Esta debe ser una de las primeras pantallas funcionales.
 6. **Configuración general:** valores base que dependan de las claves criptográficas.
 7. **Usuarios administradores iniciales:** exactamente dos cuentas distintas con contraseña hash, email y privilegios `GLOBAL_ADMIN` de alcance `GLOBAL`.
@@ -171,13 +174,13 @@ El usuario no debe avanzar hasta que todas las comprobaciones sean correctas.
 2. Verificar que la base configurada sea la esperada.
 3. Aplicar el esquema inicial.
 4. Verificar el esquema existente y aplicar únicamente migraciones Laravel aditivas, reversibles y previamente probadas, incluida la separación entre `SYS_CONFIG` global y `GLO_BRANCH_CONFIG` por `CONFIG_ID` y `BRANCH_ID`.
-5. Verificar la existencia de `GLO_BRANCHS`, `SYS_CONFIG`, `SYS_USERS`, `SYS_AUDIT_LOGS` y `SYS_ERRORLOG`.
+5. Verificar la existencia de `GLO_BRANCHES`, `SYS_CONFIG`, `SYS_USERS`, `SYS_AUDIT_LOGS` y `SYS_ERRORLOG`.
 
 Cada fase debe poder ejecutarse nuevamente sin duplicar registros ni perder datos.
 
 ### 4. Sucursal principal
 
-Crear o verificar en `GLO_BRANCHS` la sucursal principal de CRM Service mediante `BCH_CRM = 2` y `BCH_HQ = 1`. La instalación debe impedir crear una segunda HQ para el mismo CRM. No se deben eliminar físicamente sucursales ni vaciar `GLO_BRANCHS`; una sucursal se deshabilita mediante `BCH_DISABLED = 1` y luego solo admite `READ` y `LIST`. `BCH_ID` y `BCH_CRM` deben informarse explícitamente y `BCH_ID` debe ser único y no nulo.
+Crear o verificar en `GLO_BRANCHES` la sucursal principal de CRM Service mediante `BCH_CRM = 2` y `BCH_HQ = 1`. La instalación debe impedir crear una segunda HQ para el mismo CRM. No se deben eliminar físicamente sucursales ni vaciar `GLO_BRANCHES`; una sucursal se deshabilita mediante `BCH_DISABLED = 1` y luego solo admite `READ` y `LIST`. `BCH_ID` y `BCH_CRM` deben informarse explícitamente y `BCH_ID` debe ser único y no nulo.
 
 ### 5. Criptografía
 

@@ -3,9 +3,12 @@ name: crm-tests-etapa
 description: Crear y ejecutar la batería de pruebas PHP/Laravel para una etapa aprobada de CRM, excluyendo pruebas de rendimiento, carga, consultas excesivas y consumo de memoria.
 ---
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 # Tests de etapa de CRM
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 Usar esta skill cuando el usuario solicite la batería de pruebas de una etapa o fase aprobada de CRM.
@@ -42,7 +45,7 @@ No incluir pruebas de rendimiento, tiempos de respuesta, carga, consultas excesi
 - Limitar cada batería a los módulos aprobados para la tarea; la arquitectura objetivo abarca Ventas, Service, Administración Central y servicios compartidos.
 - Usar las tablas existentes `SYS_*`, `GLO_*` y `SERVICE_*`; no crear tablas paralelas de usuarios, roles o sucursales.
 - Resolver permisos exclusivamente mediante `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`. Lo no declarado queda denegado y `DENY` prevalece sobre `ALLOW`.
-- Validar sucursales contra `GLO_BRANCHS`; `BRANCH_ID = 0` solo puede existir en sesión para la vista consolidada y nunca persistirse en una FK de sucursal.
+- Validar sucursales contra `GLO_BRANCHES`; `BRANCH_ID = 0` solo puede existir en sesión para la vista consolidada y nunca persistirse en una FK de sucursal.
 - Usar una copia de desarrollo de MySQL/MariaDB para integración. No ejecutar pruebas destructivas sobre la base real.
 - No modificar `database/computacioncom_crm.sql`, `home/crm/legacy/src/config/manual_config.php` ni `home/crm/legacy/src/config/credenciales_mysql.php`.
 - No ejecutar migraciones, `DROP`, `TRUNCATE`, `migrate:fresh` ni reemplazos masivos sobre una base real.
@@ -118,4 +121,4 @@ El release activo es `home/crm/releases/0.0.2/`, accesible mediante `home/crm/cu
 
 ## Continuidad de tareas — 2026-11-27
 
-Para etapas futuras autorizadas, revisar `specs/spec_roles_responsabilidad_tareas_2026-11-27.md` y cubrir responsabilidades, permisos granulares, plazos y escalamiento si corresponde. Las referencias históricas a `GLO_BRANCHS` deben cotejarse con el esquema real antes de usarlas; no asumir que el objetivo `GLO_BRANCHES` está instalado. Esta nota no habilita ejecución de pruebas ni cambios SQL.
+Para etapas futuras autorizadas, revisar `specs/spec_roles_responsabilidad_tareas_2026-11-27.md` y cubrir responsabilidades, permisos granulares, plazos y escalamiento si corresponde. Las referencias históricas a el nombre anterior de la tabla de sucursales deben cotejarse con el esquema real antes de usarlas; no asumir que el objetivo `GLO_BRANCHES` está instalado. Esta nota no habilita ejecución de pruebas ni cambios SQL.

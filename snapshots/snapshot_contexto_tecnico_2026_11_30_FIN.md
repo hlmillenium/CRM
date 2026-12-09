@@ -1,5 +1,8 @@
 # CRM — Snapshot técnico 2026-11-30 FIN
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 ## 1. Objetivo
 Cerrar documentalmente CRM, consolidar instalador y almacenamiento auxiliar, preservar datos y preparar continuidad. Exclusivamente hlmillenium/CRM.
 
@@ -28,7 +31,7 @@ SQLite auxiliar autorizado; copias locales, escritor único, revisión remota, r
 Roles de permisos y tareas separados, granularidad menú/tabla/campo/acción, escalamiento jerárquico. Cajas Simples ronda 1 aprobada, completa suspendida; Bancos y Valores decisiones aprobadas, implementación gradual; Stock y maestros pendientes. Consultar especificaciones y decisiones originales antes de implementar. Sucursales/divisiones no se eliminan; HQ por división; BRANCH_ID 0 solo vista consolidada. SQL neutro, sin triggers ni procedimientos.
 
 ## 5. Problemas
-Inicializador solo nueve esquemas; inventario fijo; actualización segura Drive y Codex no probadas. Instalador sin conexión real MariaDB ni arranque Laravel; security.php no invocado por entrada pública. Validación de versión, propiedad y TOCTOU pendientes. GLO_BRANCHS/DIVISION_ID/BCH_HQ documentados en dump histórico, GLO_BRANCHES objetivo; BCH_CRM histórico no acreditado. BRANCH_ID obligatorio y escrituras globales requieren reconciliación. No cambiar esquema sin autorización. Topología cPanel, permisos, symlink, Argon2id/PDO SQLite pendientes. Skills QA README no acredita descubrimiento automático.
+Inicializador solo nueve esquemas; inventario fijo; actualización segura Drive y Codex no probadas. Instalador sin conexión real MariaDB ni arranque Laravel; security.php no invocado por entrada pública. Validación de versión, propiedad y TOCTOU pendientes. el nombre anterior de la tabla de sucursales/DIVISION_ID/BCH_HQ documentados en dump histórico, GLO_BRANCHES objetivo; BCH_CRM histórico no acreditado. BRANCH_ID obligatorio y escrituras globales requieren reconciliación. No cambiar esquema sin autorización. Topología cPanel, permisos, symlink, Argon2id/PDO SQLite pendientes. Skills QA README no acredita descubrimiento automático.
 
 ## 6. Pruebas realizadas
 En este cierre: consulta árbol Git recursivo no truncado; lectura de documentos seleccionados, tres PHP del instalador y dos version.json; coincidencia de blobs de versión; escrituras documentales aceptadas. No se ejecutaron PHP, PHPUnit, GA, MariaDB ni pruebas cPanel. Resultados anteriores de SQLite y QA deben recuperarse con evidencia; no registrar PASS por relato. La revisión de contenido no fue exhaustiva.

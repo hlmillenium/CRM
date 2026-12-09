@@ -1,5 +1,8 @@
 # Preguntas pendientes: paletas individuales y accesibilidad
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha: 2026-11-03  
 Alcance: CRM Servicio
 
@@ -48,7 +51,7 @@ Propuesta: sí. Registrar en `SYS_AUDIT_LOGS` el usuario, paleta anterior, palet
 
 ### 9. ¿Se debe confirmar la estructura visual en la base remota?
 
-**Pendiente técnico.** Propuesta: consultar la estructura real de `SYS_USERS`, `SYS_CONFIG` y `GLO_BRANCHS` en una conexión de desarrollo; confirmar `PALETTE_ACTIVE`, `PALETTE_DEFAULT`, `PALETTE_USER_CHANGE`, `BCH_COUNTRY`, `BCH_TIMEZONE` y la eventual ausencia de `BCH_LANGUAGE`. No se ejecutará DDL sin autorización SQL separada.
+**Pendiente técnico.** Propuesta: consultar la estructura real de `SYS_USERS`, `SYS_CONFIG` y `GLO_BRANCHES` en una conexión de desarrollo; confirmar `PALETTE_ACTIVE`, `PALETTE_DEFAULT`, `PALETTE_USER_CHANGE`, `BCH_COUNTRY`, `BCH_TIMEZONE` y la eventual ausencia de `BCH_LANGUAGE`. No se ejecutará DDL sin autorización SQL separada.
 
 ## Restricciones
 

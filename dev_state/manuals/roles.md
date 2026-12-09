@@ -1,6 +1,9 @@
 # Roles de CRM Servicio
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > Estado vigente — 2026-11-17: los roles y permisos se reutilizan como base para la arquitectura objetivo de Ventas y Service; cada módulo puede tener permisos propios. Administración Central conserva acceso independiente. La validación de implementación sigue siendo específica de etapa y no se autoriza con este catálogo.
@@ -107,7 +110,7 @@ La sucursal o vista global se selecciona al inicio de la sesión y queda fija du
 
 Para cambiar de sucursal o pasar de la vista global a una sucursal, el usuario deberá cerrar sesión e iniciar sesión nuevamente.
 
-CRM mantiene separados los proyectos `CRM Ventas` y `CRM Servicio` mediante `GLO_BRANCHS.BCH_CRM`: el valor `1` corresponde a CRM Ventas y el valor `2` corresponde a CRM Servicio. Cuando `BRANCH_ID > 0`, el CRM se obtiene de la sucursal seleccionada y el informe solo puede consultar tablas del proyecto correspondiente. Cuando `BRANCH_ID = 0`, el usuario global debe seleccionar explícitamente un CRM (`BCH_CRM = 1` o `BCH_CRM = 2`); la vista global incluye únicamente sucursales del CRM elegido y nunca mezcla ambos proyectos.
+CRM mantiene separados los proyectos `CRM Ventas` y `CRM Servicio` mediante `GLO_BRANCHES.BCH_CRM`: el valor `1` corresponde a CRM Ventas y el valor `2` corresponde a CRM Servicio. Cuando `BRANCH_ID > 0`, el CRM se obtiene de la sucursal seleccionada y el informe solo puede consultar tablas del proyecto correspondiente. Cuando `BRANCH_ID = 0`, el usuario global debe seleccionar explícitamente un CRM (`BCH_CRM = 1` o `BCH_CRM = 2`); la vista global incluye únicamente sucursales del CRM elegido y nunca mezcla ambos proyectos.
 
 CRM deberá mostrar siempre mediante HTML la zona horaria activa utilizada por la sesión. La ubicación exacta del indicador visual queda pendiente de definición.
 
@@ -123,7 +126,7 @@ Si la generación del informe o la exportación falla después de iniciarse, se 
 
 Los archivos de informes se descargarán directamente al finalizar la generación y no se almacenarán como archivos persistentes en `archivos_crm`.
 
-El nombre de cada archivo exportado se generará automáticamente e incluirá el informe, la tabla, la sucursal o vista global y la fecha y hora de generación. Cuando `BRANCH_ID > 0`, la fecha y hora utilizarán la zona horaria guardada en `GLO_BRANCHS` para esa sucursal. Cuando `BRANCH_ID = 0`, el informe global utilizará la zona horaria predeterminada/global guardada en la configuración general de CRM. Las modificaciones se aplicarán desde el próximo inicio de sesión.
+El nombre de cada archivo exportado se generará automáticamente e incluirá el informe, la tabla, la sucursal o vista global y la fecha y hora de generación. Cuando `BRANCH_ID > 0`, la fecha y hora utilizarán la zona horaria guardada en `GLO_BRANCHES` para esa sucursal. Cuando `BRANCH_ID = 0`, el informe global utilizará la zona horaria predeterminada/global guardada en la configuración general de CRM. Las modificaciones se aplicarán desde el próximo inicio de sesión.
 
 El permiso no habilita consultas `SELECT` arbitrarias, construcción libre de consultas ni acceso directo a la estructura SQL. La autorización para consultas `SELECT` específicas se definirá en una etapa futura.
 
@@ -132,7 +135,7 @@ Su integración con el autorizador común queda pendiente de implementación. Mi
 | Rol | Tabla autorizada para listar |
 |---|---|
 | `LIST_SYS_USERS` | `SYS_USERS` |
-| `LIST_GLO_BRANCHS` | `GLO_BRANCHS` |
+| `LIST_GLO_BRANCHES` | `GLO_BRANCHES` |
 | `LIST_SYS_CONFIG` | `SYS_CONFIG` |
 | `LIST_SYS_ERRORLOG` | `SYS_ERRORLOG` |
 | `LIST_SERVICE_CHARGE` | `SERVICE_CHARGE` |

@@ -3,9 +3,12 @@ name: crm-backup-purge
 description: Implement and review CRM global database backups and pre-deletion purges with strict authorization, verification, audit logging, and transactional safety.
 ---
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 # CRM backup and purge
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > Estado técnico 2026-10-27: la base Laravel está preparada en `src/laravel/`, pero los servicios de backup y purga todavía no se implementaron ni se probaron. Esta skill no autoriza cambios SQL ni ejecución de backups sobre la base real.
@@ -49,7 +52,7 @@ Use this skill for CRM backup, retention, purge, restoration-test, or backup-ver
 - Do not expose credentials, secrets, SQL traces, internal paths, or raw exception details in user-facing output.
 - Keep backups in the configured private `archivos_crm` directory and verify actual PHP filesystem access rather than relying on an undisclosed server username.
 - Apply the retention policy only after confirming the current project specification; annual purge backups have a five-day retention decision.
-- Global backup verification must preserve and validate the CRM foreign-key graph: branch columns reference `GLO_BRANCHS`, stock movements reference stock items, and order parts/texts reference service orders. Duplicate foreign keys must be rejected during verification.
+- Global backup verification must preserve and validate the CRM foreign-key graph: branch columns reference `GLO_BRANCHES`, stock movements reference stock items, and order parts/texts reference service orders. Duplicate foreign keys must be rejected during verification.
 
 ## Verification
 

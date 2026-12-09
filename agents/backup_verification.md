@@ -1,6 +1,9 @@
 # Directiva de verificación de copias de seguridad
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 ## Estado vigente
@@ -32,7 +35,7 @@ La configuración SMTP es global y contempla servidor principal y alternativo. `
 La instalación debe crear o verificar `LAST_BACKUP_DATE` como configuración global con contenido vacío, validar el esquema y bloquear el instalador tras un cierre exitoso. No se deben eliminar datos automáticamente ante un fallo de instalación.
 ## Integridad del esquema respaldado
 
-La verificación de un backup global debe confirmar que el conjunto de datos conserva la estructura y las relaciones referenciales del CRM. Como mínimo debe comprobar la existencia de las claves foráneas de `BRANCH_ID` hacia `GLO_BRANCHS.BRANCH_ID`, la relación de movimientos con artículos mediante `SERVICE_STK_STMO.STK_ID`, y las relaciones de partes y textos con órdenes mediante `ORDER_ID`.
+La verificación de un backup global debe confirmar que el conjunto de datos conserva la estructura y las relaciones referenciales del CRM. Como mínimo debe comprobar la existencia de las claves foráneas de `BRANCH_ID` hacia `GLO_BRANCHES.BRANCH_ID`, la relación de movimientos con artículos mediante `SERVICE_STK_STMO.STK_ID`, y las relaciones de partes y textos con órdenes mediante `ORDER_ID`.
 
 No se deben aceptar como válidos backups que contengan relaciones duplicadas, claves foráneas incompletas o referencias a sucursales inexistentes. La vista consolidada `BRANCH_ID = 0` solo existe en sesión y no debe aparecer como una sucursal persistida.
 

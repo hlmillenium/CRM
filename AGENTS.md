@@ -1,5 +1,8 @@
 # AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 ## Directiva obligatoria — 2026-12-09: respeto de ambas estructuras
 
 - Es obligatorio respetar tanto la estructura de directivas, manuales y documentación de desarrollo de `docs/`, `agents/`, `skills/`, `specs/` y `dev_state/`, como la estructura de la aplicación y el instalador bajo `home/crm/` y `home/public_html/crm/`.
@@ -149,7 +152,7 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 - La implementación funcional objetivo se realizará en Laravel por etapas. La decisión de no migrar lógica PHP heredada no impide clasificar y mover archivos físicos según el plan de reorganización aprobado; no reutilizar ni modificar lógica heredada sin autorización.
 - La implementación conservará la base de datos existente y sus datos de prueba, notas de desarrollo, códigos postales, usuarios, sucursales e identificadores. El archivo `database/computacioncom_crm.sql` continuará protegido y `database/cambios2.sql` documentará los cambios estructurales propuestos.
 - La arquitectura objetivo y sus servicios compartidos abarcan los tres módulos; RBAC, sesiones, auditoría, seguridad y reversión siguen las decisiones vigentes de los documentos 00–16.
-- No se crearán tablas paralelas de usuarios, roles o sucursales propias de Laravel. Laravel deberá integrarse con `SYS_USERS`, `GLO_BRANCHS`, `SYS_AUDIT_LOGS`, `SYS_ERRORLOG` y las tablas de recuperación existentes.
+- No se crearán tablas paralelas de usuarios, roles o sucursales propias de Laravel. Laravel deberá integrarse con `SYS_USERS`, `GLO_BRANCHES`, `SYS_AUDIT_LOGS`, `SYS_ERRORLOG` y las tablas de recuperación existentes.
 - La implementación no se considerará lista para uso hasta completar pruebas de autenticación, RBAC, sucursales, sesiones, auditoría, seguridad, responsive y reversión sobre una copia de desarrollo de la base.
 
 ### 2.0.2 Arquitectura objetivo Laravel y dependencias
@@ -270,13 +273,13 @@ home/crm/legacy/src/modules/sys/users/users_repository.php
 Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede incluir sus assets y convenciones nativas; sus módulos objetivo son Ventas, Service y Shared, con límites y contratos explícitos.
 
 #### Integridad referencial de sucursales y entidades
-- `BRANCH_ID` en las tablas del CRM  representa una sucursal real y debe referenciar `GLO_BRANCHS.BRANCH_ID` mediante una clave foránea.
+- `BRANCH_ID` en las tablas del CRM  representa una sucursal real y debe referenciar `GLO_BRANCHES.BRANCH_ID` mediante una clave foránea.
 - Las relaciones de sucursal aplicadas incluyen GLO_CURRENCY_BCH, SERVICE_TXT_PRESUP, GLO_CONTACTS_MAIN, GLO_INVS_HEADER, SERVICE_KIND, GLO_STK_ITEMS_MAIN, SERVICE_SVC_PARTS, GLO_CONTACTS_BRANCH, SERVICE_TXT_IN, SYS_USERS, SERVICE_TXT_OBSERV, SERVICE_STATUS, GLO_STK_ITEMS_BRANCH, GLO_STK_ITEMS_MOV, SYS_AUDIT_LOGS, SYS_ERRORLOG, SERVICE_SVC_ORDERS, GLO_BRANCH_CONFIG, SERVICE_CST_PAYM_TYPE,GLO_BRANCH_TABLES, SYS_DRAFTS. 
 - STK_ID representa un item en stock en las tablas del CRM y debe referenciar  `GLO_STK_ITEMS_MAIN.STKD_ID` mediante una clave foránea.
 - las relacione de stock incluyen: SERVICE_SVC_PARTS, GLO_STK_ITEMS_MORE, GLO_STK_ITEMS_BRANCH, GLO_STK_ITEMS_MOV, GLO_STK_ITEMS_WEB.
 - `SERVICE_SVC_PARTS.ORDER_ID` y `SERVICE_SVC_TEXTS.ORDER_ID` deben referenciar `SERVICE_SVC_ORDERS.ORDER_ID`; no se deben crear relaciones duplicadas para la misma columna.
 - Antes de agregar una clave foránea se deben igualar tipo, tamaño y signo de las columnas relacionadas y verificar que no existan registros huérfanos.
-- `BRANCH_ID = 0` representa únicamente la vista consolidada en sesión. No se debe persistir en columnas que referencien `GLO_BRANCHS.BRANCH_ID`.
+- `BRANCH_ID = 0` representa únicamente la vista consolidada en sesión. No se debe persistir en columnas que referencien `GLO_BRANCHES.BRANCH_ID`.
 
 ### 2.3. Archivos Protegidos (Prohibido Modificar o Sobrescribir)
 1. `home/crm/legacy/src/config/manual_config.php`
@@ -303,11 +306,11 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
     
 
 #### Instrucciones de BRANCH o sucursal
-    - En "CRM" vamos a utilizar BRANCHES o SUCURSALES con el identificador BRANCH_ID que es un campo de mysql en todas las tablas y su valor se debe cotejar y sacar informacion de la tabla: "GLO_BRANCHS"
-    - Durante la instalación, la sucursal principal de CRM Service deberá crearse o verificarse en `GLO_BRANCHS` con `BCH_CRM = 2` y `BCH_HQ = 1`.
+    - En "CRM" vamos a utilizar BRANCHES o SUCURSALES con el identificador BRANCH_ID que es un campo de mysql en todas las tablas y su valor se debe cotejar y sacar informacion de la tabla: "GLO_BRANCHES"
+    - Durante la instalación, la sucursal principal de CRM Service deberá crearse o verificarse en `GLO_BRANCHES` con `BCH_CRM = 2` y `BCH_HQ = 1`.
     - Para `BCH_CRM = 2` no puede existir más de una sucursal con `BCH_HQ = 1`.
     - Si no puede establecerse la sucursal principal de CRM Service mediante `BCH_CRM = 2` y `BCH_HQ = 1`, la instalación no se interrumpirá abruptamente: mostrará la causa, instrucciones claras y un botón para volver a verificar.
-    - No se permitirá eliminar físicamente sucursales ni vaciar los registros de `GLO_BRANCHS`. Las sucursales se conservarán y, cuando corresponda, se deshabilitarán mediante `BCH_DISABLED = 1`.
+    - No se permitirá eliminar físicamente sucursales ni vaciar los registros de `GLO_BRANCHES`. Las sucursales se conservarán y, cuando corresponda, se deshabilitarán mediante `BCH_DISABLED = 1`.
     - La sucursal principal de CRM Service se identifica por la combinación `BCH_CRM = 2` y `BCH_HQ = 1`.
       Sus sinónimos válidos son "SUCURSAL PRINCIPAL", "HEAD QUARTERS" y "HQ".
       Al crearla o editarla se debe informar claramente que es la sucursal principal.
@@ -320,7 +323,7 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 
 #### Configuración por sucursal y selección en el login
 - `SYS_USERS.BRANCH_ID` representa la sucursal predeterminada del usuario; no se agregará otro campo para este propósito.
-- El login debe mostrar todas las sucursales activas de `GLO_BRANCHS` en un desplegable.
+- El login debe mostrar todas las sucursales activas de `GLO_BRANCHES` en un desplegable.
 - Si la sucursal predeterminada está deshabilitada, se seleccionará la primera sucursal activa.
 - Inmediatamente después del login, todos los usuarios deberán seleccionar la sucursal con la que trabajarán. Si solo tienen una sucursal autorizada, se seleccionará automáticamente.
 - `BACKUP_OPERATOR` es global: omitirá la selección de sucursal y accederá directamente a `Backup Global Completo`, que respaldará toda la base de datos sin importar la sucursal.
@@ -652,7 +655,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - La regla general para las claves foráneas de CRM Servicio es `ON DELETE RESTRICT` y `ON UPDATE RESTRICT`.
 - Cuando el adaptador de otro motor lo requiera, `NO ACTION` será el equivalente permitido.
 - No se utilizarán `CASCADE` ni `SET NULL` para sucursales, usuarios, movimientos, órdenes, detalles, configuraciones o históricos sin una aprobación específica posterior.
-- Las relaciones `BRANCH_ID -> GLO_BRANCHS.BRANCH_ID` deberán utilizar `RESTRICT` y los identificadores de sucursal serán inmutables.
+- Las relaciones `BRANCH_ID -> GLO_BRANCHES.BRANCH_ID` deberán utilizar `RESTRICT` y los identificadores de sucursal serán inmutables.
 - `SERVICE_STK_STMO.STK_ID -> SERVICE_STK_ITEMS.STK_ID`, `SERVICE_SVC_PARTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID`, `SERVICE_SVC_TEXTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID` y `GLO_STK_ITEMS_MOV.USERS_ID -> SYS_USERS.USERS_ID` deberán utilizar `RESTRICT` en eliminación y actualización.
 - `BRANCH_ID = 0` existe exclusivamente en sesión para la vista consolidada y nunca se persiste en una columna protegida por una FK de sucursal.
 - Antes de crear o corregir una FK se deben validar tipos, signo, tamaño, índices, duplicados y registros huérfanos. `database/cambios7.sql` contiene la política y las consultas de verificación; no autoriza por sí mismo la ejecución de DDL.
@@ -721,7 +724,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - La autorización vigente consulta `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`; no se debe volver a utilizar `SYS_USERS.PRIVILEGES` como fuente de autorización.
 - `ALLOW` habilita una acción, `DENY` explícito prevalece y lo no declarado queda denegado.
 - La sesión verifica `USER_DISABLED`, `SESSION_VERSION` y la disponibilidad de la sucursal seleccionada en cada solicitud protegida.
-- La vista consolidada `BRANCH_ID = 0` solo existe en sesión y no puede persistirse en columnas que referencien `GLO_BRANCHS`.
+- La vista consolidada `BRANCH_ID = 0` solo existe en sesión y no puede persistirse en columnas que referencien `GLO_BRANCHES`.
 - `src/template.php` y `src/temp_clear_session.php` fueron retirados el 2026-11-04 con autorización explícita. El resto del PHP legado se conserva hasta completar el retiro controlado.
 - Las validaciones actuales son estáticas: sintaxis PHP, rutas, descubrimiento de paquetes y `artisan about`. Falta validación funcional contra una copia de desarrollo de MySQL/MariaDB.
 - Las sesiones simultáneas, el instalador Laravel, SMTP, backups, purgas, restauración, plantilla corporativa final y verificación de rollback continúan pendientes.
@@ -795,7 +798,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 
 - La propuesta de inventario multidepósito se implementará en una etapa futura de Stock. Las decisiones, el mapeo propuesto y sus dependencias se conservan en `agents/stock_multideposito.md`; la implementación y ejecución SQL requieren su autorización específica.
 - Cada división tiene un catálogo propio y los artículos se definen primero en su sucursal principal. Las demás sucursales pueden administrar existencias, ubicaciones, precios, disponibilidad, impuestos y parámetros locales autorizados.
-- El nombre objetivo de la tabla de sucursales es `GLO_BRANCHES`; el dump revisado conserva `GLO_BRANCHS`. Antes de usar el nombre objetivo, verificar el estado instalado y revisar el renombrado y sus referencias. `DIVISION_ID` identifica la división y `BCH_HQ` la sucursal principal dentro de ella.
+- El nombre objetivo de la tabla de sucursales es `GLO_BRANCHES`; el dump revisado conserva el nombre anterior de la tabla de sucursales. Antes de usar el nombre objetivo, verificar el estado instalado y revisar el renombrado y sus referencias. `DIVISION_ID` identifica la división y `BCH_HQ` la sucursal principal dentro de ella.
 - Una sucursal puede tener varios depósitos con ubicaciones internas. Lotes y series, cuando correspondan, se conservan por ubicación en movimientos, reservas y entregas. El disponible excluye las reservas; el total incluye el asignado. Vencidos y `SCRAP` permanecen separados del disponible y del total.
 - Las listas de precios pueden ser comunes por división o locales por sucursal. El precio base se define por sucursal; cada artículo de una lista puede tener precio fijo o descuento sobre esa base. Los costos se administran centralmente en el HQ de la división.
 - El stock negativo requiere habilitar tanto la configuración global por sucursal `STK___NEGATIVE_STOCK` de `GLO_BRANCH_CONFIG` como `STK_NEGATIVE_ENABLED` del artículo. Los agrupamientos de caja, palé y similares son descriptivos, en JSON, sin convertir unidades.
@@ -804,7 +807,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 
 ## 22. Cierre documental — 2026-11-20
 
-- El dump revisado contiene GLO_BRANCHS.DIVISION_ID y BCH_HQ. Las referencias históricas a BCH_CRM no describen ese dump; GLO_BRANCHES es el nombre objetivo y el estado efectivo del renombrado requiere verificación.
+- El dump revisado contiene el campo DIVISION_ID en la tabla de sucursales con su nombre anterior y BCH_HQ. Las referencias históricas a BCH_CRM no describen ese dump; GLO_BRANCHES es el nombre objetivo y el estado efectivo del renombrado requiere verificación.
 - La reingeniería de Stock se implementará en una etapa futura. El detalle se conserva en agents/stock_multideposito.md; las preguntas pendientes están en dev_state/questions/2026-11-20-pendientes-stock.md.
 - La ejecución parcial de SQL informada por el usuario y las claves instaladas requieren diagnóstico directo. El intento de conexión remota devolvió SQLSTATE 2002; no se confirma el estado del servidor.
 - La revisión documental de cierre no autoriza modificar código, dependencias, SQL instalado ni archivos protegidos. La ubicación actual del legado y Laravel es home/crm/legacy/src/ y home/crm/releases/0.0.1/.
@@ -813,7 +816,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 
 ## 23. Diagnóstico de código — 2026-11-20
 
-- La revisión de solo lectura identificó referencias activas de Laravel a GLO_BRANCHS y BCH_CRM en autorización, sesión, selección de sucursal y administración; el dump revisado utiliza DIVISION_ID. El cambio de nombre de tabla también afecta recursos RBAC y pruebas.
+- La revisión de solo lectura identificó referencias activas de Laravel a GLO_BRANCHES y BCH_CRM en autorización, sesión, selección de sucursal y administración; el dump revisado utiliza DIVISION_ID. El cambio de nombre de tabla también afecta recursos RBAC y pruebas.
 - El inventario de archivos, riesgos y plan propuesto se conserva en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. No se ejecutaron pruebas ni se confirmó el estado remoto.
 - Antes de implementar, verificar el esquema instalado y definir compatibilidad de sesión, permisos y auditoría. La revisión de lectura no autoriza cambios de código, SQL o dependencias.
 

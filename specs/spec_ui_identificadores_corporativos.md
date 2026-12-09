@@ -1,6 +1,9 @@
 # Especificación de identificadores visuales corporativos
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 Fecha: 2026-11-03  
@@ -57,13 +60,13 @@ La implementación debe calcular contraste suficiente para cada combinación. Lo
 | `crm.brand.logo` | Logo corporativo | `SYS_CONFIG` / `COMPANY_________LOGO` | Contenedor `surface`; el archivo no se recolorea |
 | `crm.brand.name` | `Computación por Servicios` | `SYS_CONFIG` / `COMPANY_________NAME`; fallback aprobado | Texto `surface` sobre encabezado `primary` |
 | `crm.session.user` | Usuario conectado | Sesión y `SYS_USERS.NAME`, con `LOGIN_ID` como fallback | Texto `surface` sobre encabezado `primary` |
-| `crm.session.branch` | Sucursal o vista consolidada | `$_SESSION['BRANCH_ID']` y `GLO_BRANCHS` | Texto `surface` sobre encabezado `primary`; estados de advertencia usan `warning` |
+| `crm.session.branch` | Sucursal o vista consolidada | `$_SESSION['BRANCH_ID']` y `GLO_BRANCHES` | Texto `surface` sobre encabezado `primary`; estados de advertencia usan `warning` |
 | `crm.session.logout` | Cierre de sesión | Acción del sistema | Control sobre encabezado `primary`, con contraste accesible |
 | `crm.header.title` | `CRM SERVICIOS` | `SYS_CONFIG` / `SERVICE________NAME`; fallback aprobado | Texto `primary` sobre `surface` |
 | `crm.header.service_image` | Imagen de CRM Servicio | `SYS_CONFIG` / `SERVICE________IMAGE` | Contenedor `surface` o `primary`; el archivo no se recolorea |
 | `crm.version.number` | Versión instalada | `version.json` | Texto `primary`; etiqueta `muted` |
 | `crm.datetime.local` | Fecha y hora actuales | UTC convertido a la zona horaria activa | Texto `primary`; etiqueta `muted` |
-| `crm.datetime.timezone` | Zona horaria activa | `GLO_BRANCHS.BCH_TIMEZONE` o configuración global | Texto `primary`; etiqueta `muted` |
+| `crm.datetime.timezone` | Zona horaria activa | `GLO_BRANCHES.BCH_TIMEZONE` o configuración global | Texto `primary`; etiqueta `muted` |
 | `crm.tasks.label` | Etiqueta traducida de tareas | Clave `ui.tasks.pending` y perfil regional | Texto `primary` |
 | `crm.tasks.pending_count` | Cantidad de tareas | `SYS_USER_TASKS`, según alcance autorizado | Número en `accent` con contraste calculado |
 | `crm.backup.status` | Estado del backup | `GLOBAL_BACKUP` y `LAST_BACKUP_DATE` | Solo `GLOBAL_ADMIN`; `success`, `warning` o `error` según estado |

@@ -1,6 +1,9 @@
 # Notas internas de desarrollo de CRM
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 ## Aclaración de continuidad — 2026-11-17
@@ -34,7 +37,7 @@ Estado: documento interno de trabajo.
 - No se migrará código PHP anterior porque CRM no está en producción; sí se conservarán el esquema y los datos existentes.
 - El frontend será personalizado y los componentes internos se identificarán como `crm_ui`.
 - El login podrá utilizar una interfaz propia, optimizada para escritorio y Android. Después de la autenticación y selección de contexto, el resto del sistema utilizará el Front End corporativo.
-- Laravel reutilizará `SYS_USERS`, `GLO_BRANCHS`, `SYS_AUDIT_LOGS`, `SYS_ERRORLOG` y las tablas de recuperación existentes.
+- Laravel reutilizará `SYS_USERS`, `GLO_BRANCHES`, `SYS_AUDIT_LOGS`, `SYS_ERRORLOG` y las tablas de recuperación existentes.
 - `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS` son las fuentes únicas de autorización. Laravel no podrá conceder permisos mediante indicadores administrativos legados, roles implícitos ni tablas paralelas.
 - Composer y npm solo se utilizarán durante desarrollo y compilación. El usuario final recibirá dependencias y assets preempaquetados.
 - Las migraciones serán aditivas, reversibles y probadas sobre una copia de desarrollo. No se perderán códigos postales, notas, datos de prueba ni identificadores existentes.
@@ -164,7 +167,7 @@ Esta nota conserva decisiones tomadas durante la sesión de desarrollo para la i
 
 ## Estado de relaciones referenciales del esquema
 
-Se revisó el SQL actualizado y se ejecutó sin errores el código de prueba de relaciones. Quedaron documentadas y aplicadas las referencias de `BRANCH_ID` hacia `GLO_BRANCHS.BRANCH_ID` para las tablas de sistema y servicios definidas en `AGENTS.md`.
+Se revisó el SQL actualizado y se ejecutó sin errores el código de prueba de relaciones. Quedaron documentadas y aplicadas las referencias de `BRANCH_ID` hacia `GLO_BRANCHES.BRANCH_ID` para las tablas de sistema y servicios definidas en `AGENTS.md`.
 
 También quedaron aplicadas:
 
@@ -249,7 +252,7 @@ Antes de habilitar el sistema en producción, probar ambos escenarios de forma s
 ## Decisiones de instalación
 
 - La rutina inicial será un wizard Blade/Livewire secuencial e idempotente, servido por una ruta Laravel protegida.
-- La sucursal principal de CRM Service se identifica en `GLO_BRANCHS` mediante `BCH_CRM = 2` y `BCH_HQ = 1`; no debe asumirse `BRANCH_ID = 1`.
+- La sucursal principal de CRM Service se identifica en `GLO_BRANCHES` mediante `BCH_CRM = 2` y `BCH_HQ = 1`; no debe asumirse `BRANCH_ID = 1`.
 - No se eliminan físicamente sucursales: se usa `BCH_DISABLED = 1` y solo se permiten consultas y listados sobre una sucursal deshabilitada.
 - `SYS_CONFIG` contiene únicamente configuración global. La configuración por sucursal se guarda en `GLO_BRANCH_CONFIG` con clave única `CONFIG_ID + BRANCH_ID`.
 - La clave AES-256 y el IV son únicos y globales para CRM. Toda la configuración SMTP es global salvo `MAIL_FROM_EMAIL` y `MAIL_FROM_NAME`, que son por sucursal.
@@ -299,7 +302,7 @@ La paleta predeterminada es `PALETTE_BLUE`. Las paletas alternativas aprobadas s
 
 - El flujo activo de desarrollo continúa exclusivamente en `src/laravel/`.
 - El login ya no debe descifrar `SYS_USERS.PRIVILEGES`; la fuente es el RBAC normalizado.
-- La selección de sucursal se valida contra `GLO_BRANCHS.BCH_CRM = 2`, `BCH_DISABLED` y el alcance de `SYS_USER_BRANCHES`.
+- La selección de sucursal se valida contra `GLO_BRANCHES.BCH_CRM = 2`, `BCH_DISABLED` y el alcance de `SYS_USER_BRANCHES`.
 - La administración inicial de usuarios y grupos está implementada en Livewire, pero requiere pruebas contra una copia de desarrollo. La pantalla de acceso visual y el flujo funcional completo quedan planificados para la próxima sesión.
 - `src/template.php` y `src/temp_clear_session.php` fueron eliminados con autorización. No se deben eliminar otros archivos heredados sin una nueva revisión de referencias y reversión.
 - El detalle de preguntas por pantalla se encuentra en `dev_state/questions/2026-11-04-preguntas-pendientes-por-pantalla.md`.

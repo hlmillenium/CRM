@@ -1,5 +1,8 @@
 # Snapshot de Contexto Técnico CRM Servicio — 2026-11-10
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 ## Objetivo
 
 Implementar CRM Servicio como una aplicación Laravel 13 nueva sobre la base existente, conservando datos, identificadores y reglas aprobadas, sin incorporar lógica de CRM Ventas ni migrar el PHP heredado.
@@ -10,7 +13,7 @@ Implementar CRM Servicio como una aplicación Laravel 13 nueva sobre la base exi
 - El stack objetivo es Laravel `13.39.0`, Livewire `4.4.8` y PHP `8.3` o superior; el entorno de trabajo reportó PHP `8.5.11`.
 - Existe una base de proveedor `SYS_USERS`, autenticación, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica.
 - La autorización usa `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`; `DENY` prevalece y lo no declarado queda denegado.
-- Las sucursales se validan con `GLO_BRANCHS.BCH_CRM = 2`; `BRANCH_ID = 0` solo representa vista consolidada en sesión.
+- Las sucursales se validan con `GLO_BRANCHES.BCH_CRM = 2`; `BRANCH_ID = 0` solo representa vista consolidada en sesión.
 - La pantalla de acceso visual y la validación funcional completa se implementarán en la próxima sesión.
 - La aplicación no está aprobada para producción.
 

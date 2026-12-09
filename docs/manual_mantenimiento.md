@@ -1,6 +1,9 @@
 # Manual de mantenimiento de crm_service
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > **Estado vigente:** El mantenimiento descrito corresponde a `CRM Servicio`. Los backups y purgas son globales por diseño, pero sus flujos completos aún requieren implementación y validación; no se ejecutan desde esta tarea.
@@ -28,7 +31,7 @@ Nunca solicitar ni publicar contraseñas, claves AES, IV, tokens, contraseñas S
 
 ## Integridad referencial de la base
 
-Las tablas de sistema y servicio utilizan `BRANCH_ID` para identificar la sucursal real. Ese valor debe existir en `GLO_BRANCHS.BRANCH_ID`; no se debe insertar `BRANCH_ID = 0` en tablas con clave foránea, porque `0` representa únicamente la vista consolidada de la sesión.
+Las tablas de sistema y servicio utilizan `BRANCH_ID` para identificar la sucursal real. Ese valor debe existir en `GLO_BRANCHES.BRANCH_ID`; no se debe insertar `BRANCH_ID = 0` en tablas con clave foránea, porque `0` representa únicamente la vista consolidada de la sesión.
 
 La sucursal principal de `CRM Servicio` se identifica por `BCH_CRM = 2` y `BCH_HQ = 1`; no debe inferirse por `BRANCH_ID = 1`. No se permite la eliminación física de sucursales: se deben marcar con `BCH_DISABLED = 1` y una sucursal deshabilitada solo admite consultas y listados. `BCH_ID` es obligatorio y único.
 
@@ -103,7 +106,7 @@ Los cambios de `LOGIN_ID` deben comprobar unicidad global, registrar la modifica
 
 ## Migración de `USER_BRANCHS`
 
-La migración debe ejecutarse desde PHP para trasladar `USER_BRANCHS` a `SYS_USER_BRANCHES`. Se debe conservar `BRANCH_ID` como sucursal principal, validar todas las sucursales contra `GLO_BRANCHS` y generar un informe de resultado. El campo solo podrá eliminarse después de comprobar que cada usuario conserva sus accesos.
+La migración debe ejecutarse desde PHP para trasladar `USER_BRANCHS` a `SYS_USER_BRANCHES`. Se debe conservar `BRANCH_ID` como sucursal principal, validar todas las sucursales contra `GLO_BRANCHES` y generar un informe de resultado. El campo solo podrá eliminarse después de comprobar que cada usuario conserva sus accesos.
 
 Si la instalación quedó incompleta, corregir la causa y reanudar la fase idempotente correspondiente. Si falló una operación SMTP externa, revisar `SYS_ERRORLOG`; una transacción de base revertida no revierte un email ya enviado.
 

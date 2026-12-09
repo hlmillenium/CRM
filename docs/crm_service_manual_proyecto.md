@@ -1,6 +1,9 @@
 # Manual de proyecto de CRM Servicio
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > **Estado vigente — 2026-11-17:** Este manual describe CRM Servicio. La arquitectura objetivo también comprende CRM Ventas y Administración Central; las etapas de implementación se autorizan individualmente. La identidad inicial de Ventas y Service es común, con acceso dirigido por roles y reautenticación al cambiar de módulo. Las sesiones son independientes. Las reglas compartidas se documentan en manual_configuracion_comun.md.
@@ -53,11 +56,11 @@ Todos los usuarios seleccionan una sucursal inmediatamente después del login, s
 
 Para cambiar de sucursal o pasar de la vista global a una sucursal, el usuario deberá cerrar sesión e iniciar sesión nuevamente.
 
-CRM mantiene separados los datos de CRM Ventas y CRM Servicio mediante GLO_BRANCHS.BCH_CRM: 1 corresponde a Ventas y 2 a Service. El login inicial de ambos comparte identidad y determina el acceso por roles: entra directamente al único módulo autorizado, ofrece selector si hay más de uno y deniega si no hay permisos. Al cambiar de módulo se requiere autenticación nueva y cada módulo conserva una sesión independiente. Administración Central usa login y sesión separados. Para vistas globales, el contexto debe identificar el CRM y no mezclar entidades.
+CRM mantiene separados los datos de CRM Ventas y CRM Servicio mediante GLO_BRANCHES.BCH_CRM: 1 corresponde a Ventas y 2 a Service. El login inicial de ambos comparte identidad y determina el acceso por roles: entra directamente al único módulo autorizado, ofrece selector si hay más de uno y deniega si no hay permisos. Al cambiar de módulo se requiere autenticación nueva y cada módulo conserva una sesión independiente. Administración Central usa login y sesión separados. Para vistas globales, el contexto debe identificar el CRM y no mezclar entidades.
 
 La sucursal principal de CRM Service es la fila con `BCH_CRM = 2` y `BCH_HQ = 1`. Solo puede existir una HQ por CRM. Las sucursales no se eliminan físicamente: se deshabilitan con `BCH_DISABLED = 1` y solo admiten `READ` y `LIST`.
 
-Al crear o editar una sucursal, el usuario debe elegir el proyecto mediante las opciones visibles `CRM Ventas` o `CRM Servicio`. CRM guardará respectivamente `GLO_BRANCHS.BCH_CRM = 1` o `GLO_BRANCHS.BCH_CRM = 2`; no se solicitará el número directamente.
+Al crear o editar una sucursal, el usuario debe elegir el proyecto mediante las opciones visibles `CRM Ventas` o `CRM Servicio`. CRM guardará respectivamente `GLO_BRANCHES.BCH_CRM = 1` o `GLO_BRANCHES.BCH_CRM = 2`; no se solicitará el número directamente.
 
 La entidad de una sucursal podrá modificarse posteriormente mediante una opción administrativa separada de la edición normal de la sucursal. La pantalla deberá advertir que mover la sucursal cambia el CRM asociado y su función dentro de la organización, y deberá exigir confirmación explícita. Los informes deberán utilizar la entidad vigente de la sucursal y nunca mezclar datos de ambos proyectos.
 
@@ -89,7 +92,7 @@ La recuperación de emergencia utiliza conjuntos de 10 códigos de un solo uso a
 
 ## Integridad referencial de entidades
 
-Los `BRANCH_ID` persistidos en las tablas de sistema y servicio deben referenciar `GLO_BRANCHS.BRANCH_ID`. Las relaciones de entidades vigentes son:
+Los `BRANCH_ID` persistidos en las tablas de sistema y servicio deben referenciar `GLO_BRANCHES.BRANCH_ID`. Las relaciones de entidades vigentes son:
 
 - `SERVICE_STK_STMO.STK_ID` → `SERVICE_STK_ITEMS.STK_ID`.
 - `SERVICE_SVC_PARTS.ORDER_ID` → `SERVICE_SVC_ORDERS.ORDER_ID`.
@@ -101,7 +104,7 @@ La aplicación debe validar tipos compatibles, índices y ausencia de registros 
 
 `USERS_ID` identifica internamente la cuenta. `LOGIN_ID` identifica el acceso del usuario y debe ser único globalmente. Un mismo usuario puede operar en varias sucursales mediante `SYS_USER_BRANCHES`, sin duplicar su cuenta ni su login.
 
-El campo legado `USER_BRANCHS` no se utilizará para autorizar operaciones. Sus datos deben migrarse a `SYS_USER_BRANCHES` mediante PHP, validando los identificadores contra `GLO_BRANCHS` y verificando el resultado antes de eliminar el campo.
+El campo legado `USER_BRANCHS` no se utilizará para autorizar operaciones. Sus datos deben migrarse a `SYS_USER_BRANCHES` mediante PHP, validando los identificadores contra `GLO_BRANCHES` y verificando el resultado antes de eliminar el campo.
 
 El sistema debe aplicar mensajes genéricos de autenticación, limitación de intentos y registro seguro de fallos para impedir enumeración de usuarios y ataques de fuerza bruta.
 
@@ -119,9 +122,9 @@ La primera instalación se realiza mediante un wizard HTML secuencial. La clave 
 
 ## Configuración regional de informes
 
-Durante la instalación, CRM solicitará un perfil regional para definir los formatos generales de fecha, hora y números utilizados por los informes. Se ofrecerán perfiles predefinidos como `es-ar`, `es-es` y `en-us`; el perfil predeterminado será `es-ar`. También solicitará una zona horaria predeterminada/global, que se guardará en la configuración general de CRM. Cada sucursal tendrá su propia zona horaria guardada en `GLO_BRANCHS` y los informes de una sucursal utilizarán ese valor.
+Durante la instalación, CRM solicitará un perfil regional para definir los formatos generales de fecha, hora y números utilizados por los informes. Se ofrecerán perfiles predefinidos como `es-ar`, `es-es` y `en-us`; el perfil predeterminado será `es-ar`. También solicitará una zona horaria predeterminada/global, que se guardará en la configuración general de CRM. Cada sucursal tendrá su propia zona horaria guardada en `GLO_BRANCHES` y los informes de una sucursal utilizarán ese valor.
 
-El perfil regional y la zona horaria predeterminada podrán modificarse posteriormente desde `CONFIGURACIÓN`. La zona horaria de cada sucursal se administrará en su registro de `GLO_BRANCHS`. Los informes con `BRANCH_ID > 0` utilizarán la zona horaria de la sucursal; los informes globales con `BRANCH_ID = 0` utilizarán la zona horaria predeterminada/global. Ningún cambio afectará la sesión actual y comenzará a aplicarse desde el próximo inicio de sesión.
+El perfil regional y la zona horaria predeterminada podrán modificarse posteriormente desde `CONFIGURACIÓN`. La zona horaria de cada sucursal se administrará en su registro de `GLO_BRANCHES`. Los informes con `BRANCH_ID > 0` utilizarán la zona horaria de la sucursal; los informes globales con `BRANCH_ID = 0` utilizarán la zona horaria predeterminada/global. Ningún cambio afectará la sesión actual y comenzará a aplicarse desde el próximo inicio de sesión.
 
 CRM deberá mostrar siempre mediante HTML la zona horaria activa utilizada por la sesión. La ubicación exacta del indicador en la interfaz se definirá posteriormente.
 

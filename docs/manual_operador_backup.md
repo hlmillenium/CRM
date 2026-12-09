@@ -1,6 +1,9 @@
 # Manual del operador de backup
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > **Estado vigente:** Este manual describe el rol `BACKUP_OPERATOR` de `CRM Servicio`. No amplía permisos ni autoriza ejecución automática, SQL, restauración o eliminación de archivos.
@@ -52,7 +55,7 @@ Un archivo lógico con la base de datos completa:
 - funciones;
 - triggers.
 
-El conjunto de Datos debe conservar las claves foráneas del esquema: las referencias de `BRANCH_ID` hacia `GLO_BRANCHS.BRANCH_ID`, la relación de movimientos de stock con artículos mediante `STK_ID` y las relaciones de partes y textos con órdenes mediante `ORDER_ID`. La verificación debe rechazar relaciones duplicadas, referencias huérfanas o valores persistidos de `BRANCH_ID = 0`.
+El conjunto de Datos debe conservar las claves foráneas del esquema: las referencias de `BRANCH_ID` hacia `GLO_BRANCHES.BRANCH_ID`, la relación de movimientos de stock con artículos mediante `STK_ID` y las relaciones de partes y textos con órdenes mediante `ORDER_ID`. La verificación debe rechazar relaciones duplicadas, referencias huérfanas o valores persistidos de `BRANCH_ID = 0`.
 
 ### Conjunto 2 - Código
 

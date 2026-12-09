@@ -1,5 +1,8 @@
 # Propuesta de actualización de AGENTS.md
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 > Documento histórico. Las propuestas de configuración SMTP y criptografía por sucursal quedaron reemplazadas por las decisiones confirmadas el 2026-10-15. Consultar el snapshot vigente y `dev_state/questions/2026-10-15-pendientes-actualizacion.md` antes de reutilizar cualquier propuesta.
 
 ## Estado
@@ -57,7 +60,7 @@ Las siguientes decisiones fueron aprobadas durante el análisis de `crm_service`
  - El wizard deberá crear exactamente dos usuarios iniciales con identificadores distintos y rol `GLOBAL_ADMIN`, sin nombres genéricos ni el nombre propio del instalador. El rol se identificará mediante `SYS_USERS.ROLE = GLOBAL_ADMIN` y permisos globales activos; no se utilizarán indicadores administrativos legados.
 - El catálogo RBAC incluirá administradores, usuarios, gerentes, supervisores, operadores de backup y cajeros. El login validará las sucursales autorizadas y guardará la sucursal elegida en `$_SESSION['BRANCH_ID']`.
  - `USERS_ID` será interno y `LOGIN_ID` será el identificador de acceso único global. El acceso multi-sucursal se resolverá mediante `SYS_USER_BRANCHES`, sin duplicar logins por sucursal.
- - `USER_BRANCHS` será tratado como campo legado. Sus valores se migrarán mediante PHP a `SYS_USER_BRANCHES`, se validarán contra `GLO_BRANCHS` y el campo solo se eliminará después de verificar los accesos.
+ - `USER_BRANCHS` será tratado como campo legado. Sus valores se migrarán mediante PHP a `SYS_USER_BRANCHES`, se validarán contra `GLO_BRANCHES` y el campo solo se eliminará después de verificar los accesos.
 
 ## Regla de autorización
 
@@ -82,4 +85,4 @@ Las siguientes decisiones posteriores complementan o sustituyen las redacciones 
 - La purga debe ejecutarse dentro de una transacción y registrar todos los errores en `SYS_ERRORLOG`.
 - El menú mostrará `Configuración` y las pantallas estarán disponibles mediante submenús protegidos.
 - La vista consolidada utiliza `BRANCH_ID = 0` únicamente en sesión; permite listar y modificar, pero no crear, eliminar ni deshabilitar registros.
-- Las relaciones referenciales del esquema fueron verificadas y documentadas: los `BRANCH_ID` persistidos referencian `GLO_BRANCHS.BRANCH_ID`; los movimientos de stock referencian artículos mediante `STK_ID`; y partes/textos referencian órdenes mediante `ORDER_ID`. Se eliminó la relación duplicada de `SERVICE_SVC_TEXTS.ORDER_ID`.
+- Las relaciones referenciales del esquema fueron verificadas y documentadas: los `BRANCH_ID` persistidos referencian `GLO_BRANCHES.BRANCH_ID`; los movimientos de stock referencian artículos mediante `STK_ID`; y partes/textos referencian órdenes mediante `ORDER_ID`. Se eliminó la relación duplicada de `SERVICE_SVC_TEXTS.ORDER_ID`.

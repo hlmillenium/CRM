@@ -1,5 +1,8 @@
 # CRM Servicio — espacio Laravel
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 ## Directiva vigente — 2026-11-17
 
 Este directorio contiene la línea base Laravel de CRM Servicio. La arquitectura objetivo suma CRM Ventas y Administración Central. Ventas y Service compartirán identidad/login inicial, con acceso enrutado por roles; al cambiar de módulo se requiere autenticación nueva y las sesiones son independientes. Administración Central conserva login y sesión propias. Esta nota no autoriza cambios de código, SQL ni despliegue.
@@ -36,7 +39,7 @@ Este directorio contiene la aplicación Laravel de CRM Servicio en la línea bas
 
 - La autenticación utilizará `SYS_USERS` mediante un proveedor personalizado.
 - La autorización se basa en SYS_USERS.ROLE, SYS_USER_GROUPS y SYS_GROUP_PERMISSIONS; una acción no declarada queda denegada.
-- `GLO_BRANCHS`, `BRANCH_ID`, `SESSION_VERSION` y `REQUIERES_PSW_CHANGE` conservarán las reglas de CRM.
+- `GLO_BRANCHES`, `BRANCH_ID`, `SESSION_VERSION` y `REQUIERES_PSW_CHANGE` conservarán las reglas de CRM.
 - Se preservarán los datos existentes, incluidos códigos postales, notas, datos de prueba, usuarios, sucursales e identificadores.
 - Las dependencias y assets de producción se generarán durante el desarrollo y se entregarán preempaquetados.
 - El despliegue final deberá incluir `vendor/`, el autoload y los assets compilados; el usuario final no ejecutará Composer ni npm.

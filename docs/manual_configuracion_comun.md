@@ -1,6 +1,9 @@
 # Manual de configuración común de CRM
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 > Directiva vigente — 2026-11-17: el objetivo común abarca CRM Ventas y CRM Servicio; Administración Central conserva acceso propio. Ventas y Service comparten identidad inicial, con selección por roles, reautenticación entre módulos y sesiones independientes. El alcance de cada implementación requiere aprobación.
@@ -30,7 +33,7 @@ La visibilidad y ejecución de cada opción siempre debe validarse en el servido
 
 ## Sucursales y entidades
 
-`GLO_BRANCHS.BCH_CRM` separa los productos:
+`GLO_BRANCHES.BCH_CRM` separa los productos:
 
 - `1`: `CRM Ventas`.
 - `2`: `CRM Servicio`.
@@ -63,7 +66,7 @@ La información sensible requiere solicitud explícita, confirmación, reingreso
 
 ## Configuración regional
 
-La zona horaria global se guarda en la configuración general. Cada sucursal debe conservar su propia zona horaria IANA en `GLO_BRANCHS.BCH_TIMEZONE`, una vez autorizada la modificación del esquema. Los informes de una sucursal utilizan su zona horaria; la vista global utiliza la zona horaria global.
+La zona horaria global se guarda en la configuración general. Cada sucursal debe conservar su propia zona horaria IANA en `GLO_BRANCHES.BCH_TIMEZONE`, una vez autorizada la modificación del esquema. Los informes de una sucursal utilizan su zona horaria; la vista global utiliza la zona horaria global.
 
 ## Restricciones
 

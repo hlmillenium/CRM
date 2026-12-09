@@ -1,5 +1,8 @@
 # Snapshot técnico de continuidad — CRM / SQL
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 **Fecha de referencia:** 25-11-2026 (Argentina).
 **Repositorio:** hlmillenium/CRM.
 **Estado:** reconstrucción parcial a partir de información recuperada de conversaciones y documentación; el snapshot anterior no pudo recuperarse íntegramente. No supone que las propuestas estén implementadas o validadas.
@@ -24,7 +27,7 @@
 
 - Decisión registrada: todo `BRANCH_ID` persistido debe ser obligatorio y referenciar `GLO_BRANCHES`. El valor `0` se reserva para la vista consolidada en sesión y no se persiste como sucursal.
 - Las sucursales y divisiones se deshabilitan; no se eliminan.
-- La documentación del repositorio advierte que existen referencias históricas a `GLO_BRANCHS` y `BCH_CRM`; verificar nombres y referencias en el dump, el código y la base instalada antes de proponer modificaciones.
+- La documentación del repositorio advierte que existen referencias históricas a `GLO_BRANCHES` y `BCH_CRM`; verificar nombres y referencias en el dump, el código y la base instalada antes de proponer modificaciones.
 - Quedan por revisar el tratamiento de maestros globales, la habilitación por sucursal, la sucursal principal por división y el reemplazo de `BCH_CRM`, conservando `CTC_ID` según la conversación. No asumir que las decisiones estén implementadas.
 
 ## Bancos, valores y relaciones SQL

@@ -1,6 +1,9 @@
 # Notas de desarrollo
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 ## Directiva vigente — 2026-11-17
@@ -23,9 +26,9 @@ Se aprobaron las reglas `ON DELETE RESTRICT` / `ON UPDATE RESTRICT`, la propuest
 
 ## Decisiones vigentes de sucursales y configuración
 
-- La HQ de `CRM Servicio` se determina por `GLO_BRANCHS.BCH_CRM = 2` y `BCH_HQ = 1`, con un máximo de una HQ por CRM. `BRANCH_ID = 1` no define la HQ.
+- La HQ de `CRM Servicio` se determina por `GLO_BRANCHES.BCH_CRM = 2` y `BCH_HQ = 1`, con un máximo de una HQ por CRM. `BRANCH_ID = 1` no define la HQ.
 - Las sucursales no se eliminan físicamente. Se deshabilitan mediante `BCH_DISABLED = 1`; una sucursal deshabilitada solo permite `READ` y `LIST`.
-- `BCH_ID` es obligatorio y único en `GLO_BRANCHS`.
+- `BCH_ID` es obligatorio y único en `GLO_BRANCHES`.
 - `SYS_CONFIG` contiene valores globales. `GLO_BRANCH_CONFIG` contiene valores dependientes de sucursal y se identifica por `(CONFIG_ID, BRANCH_ID)`, con índice secundario `(BRANCH_ID, CONFIG_ID)`.
 - La clave AES-256 y el IV son globales y compartidos. La configuración SMTP es global, salvo `MAIL_FROM_EMAIL` y `MAIL_FROM_NAME`, que dependen de la sucursal.
 - `GLO_TABLES` almacena valores globales y `GLO_BRANCH_TABLES` valores por sucursal. En ambas tablas `CONTENT_TYPE` es obligatorio y su validación de contenido corresponde al backend.
@@ -55,7 +58,7 @@ El campo cumple las siguientes funciones:
 - Permite seleccionar otra sucursal activa si la predeterminada está deshabilitada o no está autorizada.
  - La clave AES y el IV globales se reservan para configuraciones cifradas; no se utilizan para autorización.
 - Se administra al crear y editar usuarios.
-- Mantiene una relación referencial con `GLO_BRANCHS.BRANCH_ID`.
+- Mantiene una relación referencial con `GLO_BRANCHES.BRANCH_ID`.
 
 ### Distinción de responsabilidades
 
@@ -72,7 +75,7 @@ Los campos y valores relacionados con sucursales tienen responsabilidades difere
 
 El campo que está previsto tratar como legado es `USER_BRANCHS`, no `BRANCH_ID`.
 
- Antes de eliminar `USER_BRANCHS`, sus datos deben migrarse mediante PHP a `SYS_USER_BRANCHES`, validando los identificadores contra `GLO_BRANCHS` y verificando que cada usuario conserve sus accesos.
+ Antes de eliminar `USER_BRANCHS`, sus datos deben migrarse mediante PHP a `SYS_USER_BRANCHES`, validando los identificadores contra `GLO_BRANCHES` y verificando que cada usuario conserve sus accesos.
 
 ### Referencias de implementación
 

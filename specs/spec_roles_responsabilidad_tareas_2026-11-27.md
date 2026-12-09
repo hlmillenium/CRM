@@ -1,4 +1,7 @@
 # CRM — Roles de acceso, responsabilidad y tareas
+
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
 Fecha: 2026-11-27. Estado: decisiones funcionales documentadas y aspectos de diseño pendientes. No implica código implementado, SQL aplicado ni autorización para despliegue.
 
 ## 1. Roles y permisos
@@ -27,7 +30,7 @@ Fecha: 2026-11-27. Estado: decisiones funcionales documentadas y aspectos de dis
 Reutilizar la tabla de tareas existente tras cotejar estructura y alcance; ciclo de vida con prioridad, responsable, historial y reapertura; agrupar incidencias equivalentes abiertas conservando ocurrencias; notificación y escalamiento según prioridad; cierre crítico con verificación y aprobación de supervisor; reapertura dentro de plazo configurable inicialmente de siete días y nueva tarea vinculada después. Los criterios de riesgo y auditoría se mantienen. Fuente de continuidad: CRM_ARQUITECTURA_CONVERSACION_COMPLETA.docx, decisiones 24–36; cotejar sus fuentes originales antes de implementar.
 
 ## 4. Estado técnico y conflictos
-El dump privado de referencia indicado en el snapshot SQL de 25-11 contiene SYS_USER_TASKS con usuario asignado y BRANCH_ID obligatorios; SYS_DRAFTS y SYS_GROUP_PERMISSIONS también exigen BRANCH_ID. El código revisado de AuthorizationService usa GLO_BRANCHS/BCH_CRM y contempla BRANCH_ID NULL en permisos; PrivilegedReauthenticationNotifier crea una tarea global con BRANCH_ID NULL. Son constataciones de fuentes distintas, no prueba del estado instalado ni de funcionamiento conjunto.
+El dump privado de referencia indicado en el snapshot SQL de 25-11 contiene SYS_USER_TASKS con usuario asignado y BRANCH_ID obligatorios; SYS_DRAFTS y SYS_GROUP_PERMISSIONS también exigen BRANCH_ID. El código revisado de AuthorizationService usa GLO_BRANCHES/BCH_CRM y contempla BRANCH_ID NULL en permisos; PrivilegedReauthenticationNotifier crea una tarea global con BRANCH_ID NULL. Son constataciones de fuentes distintas, no prueba del estado instalado ni de funcionamiento conjunto.
 Para las tareas globales se definió conservar una sucursal real como origen. Queda pendiente adaptar y verificar el código que hoy escribe NULL, así como definir el alcance global de borradores y permisos. No alterar datos ni imponer un esquema mediante esta especificación.
 No usar triggers ni procedimientos almacenados; preferir SQL neutro y verificar la compatibilidad real por motor.
 

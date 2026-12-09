@@ -1,5 +1,8 @@
 # Snapshot de Contexto Técnico — CRM Servicio
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha: 2026-11-03  
 Estado: cierre documental de la sesión
 
@@ -21,7 +24,7 @@ Esta sesión consolidó la plantilla corporativa, los identificadores visuales, 
 - `SYS_USERS.PALETTE_ACTIVE VARCHAR(30)` existe en el dump local y representa la preferencia individual.
 - `SYS_CONFIG.PALETTE_DEFAULT` representa la paleta global; `SYS_CONFIG.PALETTE_USER_CHANGE` controla si se habilita la selección individual.
 - `SYS_USERS.PALETTE_USER_CHANGE` aparece en el dump, pero su semántica no está aprobada y no se utiliza.
-- `GLO_BRANCHS.BCH_COUNTRY` y `GLO_BRANCHS.BCH_TIMEZONE` aparecen en el dump revisado. `GLO_BRANCHS.BCH_LANGUAGE CHAR(2)` continúa como cambio estructural propuesto, sin ejecutar.
+- `GLO_BRANCHES.BCH_COUNTRY` y `GLO_BRANCHES.BCH_TIMEZONE` aparecen en el dump revisado. `GLO_BRANCHES.BCH_LANGUAGE CHAR(2)` continúa como cambio estructural propuesto, sin ejecutar.
 
 ## Archivos modificados o creados en esta sesión
 
@@ -66,7 +69,7 @@ Los cambios previos del usuario en el worktree se conservaron. No se sobrescribi
 ## Pruebas realizadas
 
 - Revisión textual de `AGENTS.md`, agents, skills, specs, docs y dev_state relacionados con paletas, imagen corporativa y plantilla.
-- Confirmación en el dump local de `SYS_USERS.PALETTE_ACTIVE`, `SYS_USERS.PALETTE_USER_CHANGE`, `GLO_BRANCHS.BCH_COUNTRY` y `GLO_BRANCHS.BCH_TIMEZONE`.
+- Confirmación en el dump local de `SYS_USERS.PALETTE_ACTIVE`, `SYS_USERS.PALETTE_USER_CHANGE`, `GLO_BRANCHES.BCH_COUNTRY` y `GLO_BRANCHES.BCH_TIMEZONE`.
 - Validación de existencia de `temp/alto6.html`, `specs/spec_plantilla_corporativa.md`, `specs/spec_ui_identificadores_corporativos.md` y los archivos de estado creados.
 - Validación textual de roles de color, paletas aprobadas, restricciones de accesibilidad y referencias a `PALETTE_HIGH_CONTRAST`.
 - No se ejecutaron migraciones, SQL, pruebas contra la base remota ni modificaciones de código.

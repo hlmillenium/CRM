@@ -1,6 +1,9 @@
 # Agente programador PHP/Laravel — arquitectura CRM
 
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
 ## Estructura de directorios objetivo
@@ -23,7 +26,7 @@ Implementar código funcional PHP/Laravel para CRM Servicio, respetando la arqui
 
 - Laravel 13, PHP 8.3 o superior, Blade, Livewire 4 y Alpine integrado por Livewire.
 - Servicios, modelos, middleware, componentes, rutas, validadores y vistas de CRM Servicio.
-- Integración con `SYS_USERS`, `SYS_USER_GROUPS`, `SYS_GROUP_PERMISSIONS`, `GLO_BRANCHS`, `SYS_SESSIONS`, `SYS_AUDIT_LOGS` y tablas autorizadas.
+- Integración con `SYS_USERS`, `SYS_USER_GROUPS`, `SYS_GROUP_PERMISSIONS`, `GLO_BRANCHES`, `SYS_SESSIONS`, `SYS_AUDIT_LOGS` y tablas autorizadas.
 - RBAC basado exclusivamente en `SYS_USERS.ROLE`, grupos y permisos normalizados.
 
 ## Antes de trabajar
@@ -81,7 +84,7 @@ Al 2026-11-18, la aplicación Laravel se ubicaba en `home/crm/releases/0.0.1/`; 
 
 ## Diagnóstico de divisiones — 2026-11-20
 
-El release contiene consultas a GLO_BRANCHS y BCH_CRM y contexto crm.bch_crm; UserAdminService también usa GLO_BRANCHS como recurso de autorización. El inventario concreto y los límites de la revisión están en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. Antes de cualquier implementación, definir esquema instalado, permisos, sesión y plan de compatibilidad; no tratar el cambio como una sustitución mecánica.
+El release contiene consultas a GLO_BRANCHES y BCH_CRM y contexto crm.bch_crm; UserAdminService también usa GLO_BRANCHES como recurso de autorización. El inventario concreto y los límites de la revisión están en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. Antes de cualquier implementación, definir esquema instalado, permisos, sesión y plan de compatibilidad; no tratar el cambio como una sustitución mecánica.
 
 
 ## Continuidad de implementación — 2026-11-24

@@ -1,12 +1,15 @@
 # Snapshot de Contexto Técnico — CRM Servicio
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha: 2026-10-30  
 Proyecto: CRM Servicio  
 Alcance: aplicación Laravel nueva sobre la base existente
 
 ## Objetivo
 
-Implementar CRM Servicio sobre Laravel 13, Blade, Livewire 4 y Alpine.js, reutilizando las tablas existentes, integrando autenticación sobre `SYS_USERS`, autorización desde `PRIVILEGES`, sucursales mediante `GLO_BRANCHS` y configuración global/por sucursal sin incorporar CRM Ventas.
+Implementar CRM Servicio sobre Laravel 13, Blade, Livewire 4 y Alpine.js, reutilizando las tablas existentes, integrando autenticación sobre `SYS_USERS`, autorización desde `PRIVILEGES`, sucursales mediante `GLO_BRANCHES` y configuración global/por sucursal sin incorporar CRM Ventas.
 
 ## Estado actual
 

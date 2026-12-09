@@ -1,20 +1,23 @@
 # Diagnóstico de código — Sucursales y divisiones — 2026-11-20
 
-Estado: revisión estática de solo lectura autorizada. No se ejecutaron pruebas ni SQL y no se verificó el servidor remoto. El dump revisado contiene GLO_BRANCHS.DIVISION_ID; el código observado utiliza GLO_BRANCHS.BCH_CRM. GLO_BRANCHES es nombre objetivo, con renombrado no confirmado.
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
+Estado: revisión estática de solo lectura autorizada. No se ejecutaron pruebas ni SQL y no se verificó el servidor remoto. El dump revisado contiene el campo DIVISION_ID en la tabla de sucursales con su nombre anterior; el código observado utiliza el campo BCH_CRM en la tabla con su nombre anterior. GLO_BRANCHES es nombre objetivo, con renombrado no confirmado.
 
 ## Laravel: referencias observadas
 
-- app/Services/AuthorizationService.php:17,53-59: consulta GLO_BRANCHS y BCH_CRM = 2 para alcance y listado; devuelve BCH_CRM.
+- app/Services/AuthorizationService.php:17,53-59: consulta GLO_BRANCHES y BCH_CRM = 2 para alcance y listado; devuelve BCH_CRM.
 - app/Http/Middleware/EnsureCrmContext.php:69-70: valida sucursal y BCH_CRM = 2 en solicitudes protegidas.
 - app/Livewire/Auth/BranchSelection.php:14,43,79,96,101: estructuras, contexto de sesión crm.bch_crm, vista consolidada y auditoría usan el modelo anterior.
 - app/Livewire/Auth/Login.php:76: guarda crm.bch_crm = 2.
-- app/Services/UserAdminService.php:149-150,237: usa el recurso de autorización y la tabla GLO_BRANCHS y filtra BCH_CRM. No sustituir el recurso de permisos sin un plan de compatibilidad.
+- app/Services/UserAdminService.php:149-150,237: usa el recurso de autorización y la tabla GLO_BRANCHES y filtra BCH_CRM. No sustituir el recurso de permisos sin un plan de compatibilidad.
 - tests/TestCase.php, tests/integration/database_readiness_test.php, tests/livewire/access_session_flows_test.php, tests/livewire/password_change_test.php, tests/security/session_version_test.php y tests/unit/{authentication_service_test,authorization_service_test}.php contienen tablas, fixtures o verificaciones con nombres históricos.
 
 ## Legado: referencias observadas
 
 - home/crm/legacy/src/index.php:82,113 y libs/auth.php:135-143,215: contexto BCH_CRM y consulta de sucursal.
-- home/crm/legacy/src/libs/installer_verification.php:64,83: existencia y búsqueda de GLO_BRANCHS.
+- home/crm/legacy/src/libs/installer_verification.php:64,83: existencia y búsqueda de GLO_BRANCHES.
 - home/crm/legacy/src/modules/sys/branches/change_entity.php:18,82-183: permiso, lectura, actualización y formularios de BCH_CRM.
 - home/crm/legacy/src/modules/sys/users/users.php:268-275: consulta y filtro por contexto histórico.
 

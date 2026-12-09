@@ -1,5 +1,8 @@
 # CRM — Pendientes de SQL, sucursales y divisiones
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 Fecha de referencia: 25-11-2026. Documento reconstruido a partir de información recuperada; verificar cada punto contra las fuentes vigentes. Este registro no autoriza ejecutar SQL ni implementar cambios.
 
 ## Decisiones y criterios registrados
@@ -15,7 +18,7 @@ Fecha de referencia: 25-11-2026. Documento reconstruido a partir de información
 2. **Operaciones globales:** ¿Cómo representar reglas, permisos, auditoría y tareas que antes utilizaban `BRANCH_ID NULL`? Identificar registros existentes y resolver su tratamiento antes de exigir NOT NULL.
 3. **Sucursal principal:** ¿Cómo garantizar exactamente una sucursal principal por división y manejar su alta, cambio o deshabilitación? Verificar `DIVISION_ID`, `BCH_HQ` y datos reales.
 4. **BCH_CRM:** ¿Cómo completar su reemplazo y adaptar referencias de aplicación y sesión, conservando `CTC_ID`? Revisar compatibilidad, usuarios, permisos y sesiones.
-5. **Nombre de sucursales:** ¿Está instalada `GLO_BRANCHES` o se conserva `GLO_BRANCHS`? Revisar claves, código, RBAC y pruebas antes de proponer cambios.
+5. **Nombre de sucursales:** ¿Está instalada `GLO_BRANCHES` o se conserva el nombre anterior de la tabla de sucursales? Revisar claves, código, RBAC y pruebas antes de proponer cambios.
 6. **SQL y dump:** ¿Cuáles son las sentencias exactas todavía faltantes frente a `computacioncom_crm (1)(1).sql`? Comparar columnas, tipos, índices, claves existentes, duplicados y datos; no asumir que el resultado de una revisión anterior sigue vigente.
 7. **Validación:** ¿Cómo ejecutar la validación en MariaDB 10.6 aislada, con recuperación ante ejecución parcial de DDL y registro de resultados?
 8. **Stock:** mantener las preguntas existentes en [2026-11-20-pendientes-stock.md](2026-11-20-pendientes-stock.md), incluyendo saldos, precios, reservas, migración y depósitos.

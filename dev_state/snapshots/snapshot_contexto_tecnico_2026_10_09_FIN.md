@@ -1,5 +1,8 @@
 # SNAPSHOT_CONTEXTO_TECNICO_FIN
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 fecha: 2026-10-09
 proyecto: CRM Servicio
 version: 0.0.1
@@ -12,7 +15,7 @@ lenguaje: PHP 8.x con strict_types
 framework: ninguno; PHP procedural/modular
 librerias: PDO MySQL, OpenSSL, PHPMailer 6.9
 base_activa: MySQL/MariaDB, esquema c8220_crm
-persistencia: SYS_USERS, GLO_BRANCHS, SYS_CONFIG, SERVICE_*, SYS_ERRORLOG
+persistencia: SYS_USERS, GLO_BRANCHES, SYS_CONFIG, SERVICE_*, SYS_ERRORLOG
 
 ## arquitectura
 

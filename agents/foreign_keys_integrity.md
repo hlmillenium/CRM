@@ -1,4 +1,7 @@
-> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+> **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
+
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
 
 📌 Reglas Generales de Deshabilitación
 
@@ -30,7 +33,7 @@ Módulo de Servicios (SERVICE_)
 
 Módulo de Sucursales y Configuración (SYS_BRANCH / SYS_CONFIG)
 
-• GLO_BRANCHS
+• GLO_BRANCHES
 	• No se borran datos, se deshabilitan.
 • GLO_BRANCH_CONFIG
 	• No se borran datos.
@@ -105,7 +108,7 @@ Las claves foráneas de CRM Servicio utilizarán `ON DELETE RESTRICT` y `ON UPDA
 
 Aplicación obligatoria:
 
-- Todas las relaciones `BRANCH_ID -> GLO_BRANCHS.BRANCH_ID`.
+- Todas las relaciones `BRANCH_ID -> GLO_BRANCHES.BRANCH_ID`.
 - `SERVICE_STK_STMO.STK_ID -> SERVICE_STK_ITEMS.STK_ID`.
 - `SERVICE_SVC_PARTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID`.
 - `SERVICE_SVC_TEXTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID`.
@@ -119,7 +122,7 @@ Las correcciones de acciones referenciales identificadas en el esquema actual se
 
 - `SERVICE_SVC_PARTS.SVCP_ORDER_ID -> SERVICE_SVC_ORDERS.SVC_ORDER_ID`;
 - `SERVICE_SVC_TEXTS.SVCT_ORDER_ID -> SERVICE_SVC_ORDERS.SVC_ORDER_ID`;
-- `SYS_DRAFTS.BRANCH_ID -> GLO_BRANCHS.BRANCH_ID`;
+- `SYS_DRAFTS.BRANCH_ID -> GLO_BRANCHES.BRANCH_ID`;
 - `SYS_DRAFTS.USERS_ID -> SYS_USERS.USERS_ID`;
 - `SYS_SESSIONS.user_id -> SYS_USERS.USERS_ID`.
 

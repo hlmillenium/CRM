@@ -1,5 +1,8 @@
 # Diccionario de términos de CRM
 
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+
 <!--
 LISTADO DE TERMINOS
 
@@ -28,7 +31,7 @@ Sucursales y sesión:
 - BCH_CRM
 - DIVISION_ID
 - GLO_DIVISIONS
-- GLO_BRANCHS / GLO_BRANCHES
+- el nombre anterior de la tabla de sucursales / GLO_BRANCHES
 - BCH_HQ
 - BCH_DISABLED
 - SYS_CONFIG
@@ -210,15 +213,15 @@ Unidad funcional del sistema. La arquitectura objetivo contempla Ventas, Service
 
 ### Branch / sucursal
 
-Unidad real de operación de la organización. En CRM se administra mediante `GLO_BRANCHS` y se identifica con `BRANCH_ID`.
+Unidad real de operación de la organización. En CRM se administra mediante `GLO_BRANCHES` y se identifica con `BRANCH_ID`.
 
 ### `BRANCH_ID`
 
-Identificador de la sucursal operativa. Una sucursal real debe corresponder a `GLO_BRANCHS.BRANCH_ID`. El valor `0` se reserva exclusivamente para la vista consolidada en sesión y no representa una sucursal real.
+Identificador de la sucursal operativa. Una sucursal real debe corresponder a `GLO_BRANCHES.BRANCH_ID`. El valor `0` se reserva exclusivamente para la vista consolidada en sesión y no representa una sucursal real.
 
 ### `BCH_ID`
 
-Identificador funcional de la sucursal. Es obligatorio y único dentro de `GLO_BRANCHS`; no reemplaza a `BRANCH_ID` como identificador interno.
+Identificador funcional de la sucursal. Es obligatorio y único dentro de `GLO_BRANCHES`; no reemplaza a `BRANCH_ID` como identificador interno.
 
 ### `BCH_CRM`
 
@@ -270,8 +273,8 @@ Identificador de la división de negocio de la sucursal. Se utiliza para separar
 ### `GLO_DIVISIONS`
 Tabla maestra de divisiones de negocio, como Ventas y Service.
 
-### `GLO_BRANCHS` / `GLO_BRANCHES`
-El dump revisado contiene `GLO_BRANCHS`. `GLO_BRANCHES` es el nombre objetivo en inglés; el estado del renombrado y sus referencias debe verificarse antes de asumirlo aplicado.
+### el nombre anterior de la tabla de sucursales / `GLO_BRANCHES`
+El dump revisado contiene el nombre anterior de la tabla de sucursales. `GLO_BRANCHES` es el nombre objetivo en inglés; el estado del renombrado y sus referencias debe verificarse antes de asumirlo aplicado.
 
 ### HQ / sucursal principal
 Sucursal con `BCH_HQ = 1` dentro de una división. Allí se define primero el catálogo de artículos y se administran centralmente los costos de la división.
@@ -377,7 +380,7 @@ Prefijo de tablas correspondientes al área de ventas de CRM.
 
 ### `SYS_USER_BRANCHES`
 
-Relación normalizada que define las sucursales autorizadas de un usuario con alcance `BRANCH`. Cada `BRANCH_ID` debe validarse contra `GLO_BRANCHS.BRANCH_ID`.
+Relación normalizada que define las sucursales autorizadas de un usuario con alcance `BRANCH`. Cada `BRANCH_ID` debe validarse contra `GLO_BRANCHES.BRANCH_ID`.
 
 ### `SYS_GROUPS`
 
@@ -405,7 +408,7 @@ Alcance normalizado de autorización. `GLOBAL` habilita todas las sucursales seg
 
 ### `BRANCH_IDS`
 
-Término histórico para una lista de sucursales autorizadas. En el modelo vigente la relación se almacena en `SYS_USER_BRANCHES`; cada `BRANCH_ID` debe validarse contra `GLO_BRANCHS.BRANCH_ID`.
+Término histórico para una lista de sucursales autorizadas. En el modelo vigente la relación se almacena en `SYS_USER_BRANCHES`; cada `BRANCH_ID` debe validarse contra `GLO_BRANCHES.BRANCH_ID`.
 
 ### `TABLES`
 
@@ -480,7 +483,7 @@ Configuración global de `SYS_CONFIG` que determina si los usuarios comunes pued
 
 ### `BRANCH_ID = 0`
 
-Valor reservado exclusivamente para la vista consolidada en sesión. No representa una sucursal real y no se persiste en columnas que referencien `GLO_BRANCHS`.
+Valor reservado exclusivamente para la vista consolidada en sesión. No representa una sucursal real y no se persiste en columnas que referencien `GLO_BRANCHES`.
 
 ### `SYS_GROUP_PERMISSIONS`
 
