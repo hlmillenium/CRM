@@ -66,8 +66,8 @@ El instalador de primer nivel conserva su independencia de Laravel y Composer; c
 
 ## Estado verificado y transición
 
-- En GitHub, `home/crm/` contiene `current/`, `installer/`, `legacy/`, `releases/` y `shared/`. La ubicación existente `home/crm/installer/` es anterior a la decisión de colocar el instalador dentro de cada release.
-- En la release `0.0.2` consultada no figura `installer/`. La ruta bajo la release es objetivo acordado, no implementación acreditada.
+- En GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
+- La antigua ubicación `home/crm/installer/` fue retirada del repositorio al trasladar sus archivos a la release y a la copia `current/`. Esto no realiza cambios en el servidor.
 - `home/public_html/crm/` contiene `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/`.
 - `home/crm/config/` y `config/.env` son ubicaciones previstas; su presencia, contenido y uso efectivo deben comprobarse para cada entorno. Durante la transición, algunas configuraciones pueden usar `shared/.env`.
 - La naturaleza y destino de `current`, los permisos y la configuración efectiva deben verificarse en el servidor. Las observaciones de GitHub no demuestran su estado en cPanel.
@@ -77,4 +77,4 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 
 ## Referencias y diferencias históricas
 
-`AGENTS.md` contiene referencias anteriores a `home/crm/installer/` y `shared/.env`. Se conservan como antecedentes del estado anterior; para la organización objetivo prevalece la decisión posterior recogida aquí y en la directiva del 2026-12-09. Las especificaciones de instalación conservan decisiones funcionales y de seguridad que deben revisarse junto con esta estructura. La ubicación física acordada no acredita que el instalador esté terminado ni que sus controles hayan pasado pruebas.
+`AGENTS.md` contiene referencias anteriores a `home/crm/installer/` y `shared/.env`. Se conservan como antecedentes del estado anterior; para la organización objetivo prevalece la decisión posterior recogida aquí y en la directiva del 2026-12-09. Las especificaciones de instalación conservan decisiones funcionales y de seguridad que deben revisarse junto con esta estructura. La ubicación física implementada en GitHub no acredita que el instalador esté terminado ni que sus controles hayan pasado pruebas.

@@ -11,9 +11,9 @@ header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; 
 http_response_code(503);
 $root = dirname(__DIR__, 2) . '/crm';
 $ready = false;
-if (PHP_VERSION_ID >= 80000 && is_readable($root . '/installer/preflight.php')) {
+if (PHP_VERSION_ID >= 80000 && is_readable($root . '/current/installer/preflight.php')) {
     try {
-        require $root . '/installer/preflight.php';
+        require $root . '/current/installer/preflight.php';
         $ready = !in_array(false, crm_preflight($root), true);
     } catch (Throwable $e) {
         $ready = false;

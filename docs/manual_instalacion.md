@@ -1,6 +1,8 @@
 # Manual de instalación de crm_service
 
-> **Actualización 2026-11-30:** `home/public_html/crm/installer.php` ofrece diagnóstico preliminar de solo lectura (HTTP 200/503). Lógica privada en `home/crm/installer/`. No acredita conexión MariaDB ni instalación completa. Nivel Laravel y recuperación pendientes. version.json maestro se sincroniza con release; desarrollo.json privado nunca se distribuye.
+> **Actualización 2026-12-09:** El código privado está en `home/crm/releases/0.0.2/installer/`; la entrada pública lo carga desde `home/crm/current/installer/`. La copia `current` y la release deben coincidir. Traslado en GitHub; pendiente de verificar en el servidor.
+
+> **Antecedente 2026-11-30:** `home/public_html/crm/installer.php` ofrece diagnóstico preliminar de solo lectura (HTTP 200/503). Lógica privada en `home/crm/installer/`. No acredita conexión MariaDB ni instalación completa. Nivel Laravel y recuperación pendientes. version.json maestro se sincroniza con release; desarrollo.json privado nunca se distribuye.
 
 
 > **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `GLO_BRANCHS.DIVISION_ID` y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
