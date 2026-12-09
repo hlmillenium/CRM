@@ -23,7 +23,7 @@
 
 - Consultar y respetar `docs/estructura_directorios_crm.md` al crear, modificar o mover archivos del proyecto.
 - CRM y su instalador comparten una única release. La ubicación objetivo de la lógica privada del instalador es `home/crm/releases/<versión>/installer/`; las referencias históricas a `home/crm/installer/` describen el estado anterior.
-- La configuración privada prevista está en `home/crm/config/`, fuera del área pública y de las releases. Verificar y adaptar la implementación antes de usarla; no presumir que la estructura objetivo ya está desplegada.
+- La estructura objetivo acordada ubica configuración y almacenamiento persistente en `home/.crm/`, y respaldos en `home/crm_backup/`, ambos fuera del área pública y de las releases. Las rutas anteriores se conservan hasta una transición verificada; no presumir que el objetivo ya está desplegado.
 - Los cambios autorizados de estructura deben reflejarse en el documento de referencia; esta directiva documental no mueve archivos, modifica código ni autoriza despliegues.
 
 ## Directiva aprobada — 2026-11-30: almacenamiento auxiliar Google Drive

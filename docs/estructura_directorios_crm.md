@@ -33,12 +33,15 @@ Las carpetas anteriores fueron comprobadas en la rama `main`; el diagrama es una
 
 ```text
 home/
-├── crm/                       Área privada fuera de la web
-│   ├── config/                Configuración privada prevista
-│   │   ├── .env               Entorno privado previsto
-│   │   └── instalador/
-│   │       └── acceso/        Datos privados de acceso
-│   ├── current/               Apunta a la release activa completa
+├── .crm/                      Datos privados persistentes previstos
+│   ├── config/
+│   │   └── .env               Configuración y claves
+│   ├── instalador/
+│   │   └── acceso/            Acceso temporal del instalador
+│   └── storage/               Almacenamiento persistente
+├── crm_backup/                Respaldos del CRM, fuera de .crm/
+├── crm/                       Código privado
+│   ├── current/               Release activa completa
 │   ├── releases/
 │   │   └── <versión>/         Versión única de CRM e instalador
 │   │       ├── installer/     Código privado del instalador
@@ -50,19 +53,17 @@ home/
 │   │       ├── tests/         Pruebas
 │   │       ├── vendor/        Laravel y dependencias PHP
 │   │       └── ...            Otros archivos de la release
-│   ├── shared/
-│   │   └── storage/           Datos compartidos entre versiones
 │   └── legacy/                Código heredado conservado
 └── public_html/
     └── crm/                   Entrada y recursos públicos
         ├── index.php          Entrada del CRM
-        ├── installer.php      Entrada prevista del instalador
+        ├── installer.php      Entrada del instalador
         ├── assets/
         ├── build/
         └── images/
 ```
 
-CRM e instalador se entregan juntos con un mismo número de versión; no existen releases independientes del instalador. `current` debe resolver la release activa completa. La configuración privada y el almacenamiento persistente no forman parte de una release y no se publican en `public_html`.
+CRM e instalador se entregan juntos con un mismo número de versión; no existen releases independientes del instalador. `current` debe resolver la release activa completa. La configuración privada y el almacenamiento persistente se prevén en `.crm/`; los respaldos tienen su propio lugar en `crm_backup/`. No forman parte de una release y no se publican en `public_html`.
 
 El instalador de primer nivel conserva su independencia de Laravel y Composer; compartir una release no implica depender de ellos. No editar normalmente `vendor/`: contiene Laravel y dependencias PHP. `app/`, `routes/`, `resources/`, `config/` y `bootstrap/` son partes del proyecto Laravel que pueden requerir cambios. Los recursos compilados de interfaz pueden generarse con npm/Vite y no necesariamente están en `vendor/`.
 
@@ -71,7 +72,8 @@ El instalador de primer nivel conserva su independencia de Laravel y Composer; c
 - En GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
 - La antigua ubicación `home/crm/installer/` fue retirada del repositorio al trasladar sus archivos a la release y a la copia `current/`. Esto no realiza cambios en el servidor.
 - `home/public_html/crm/` contiene `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/`.
-- `home/crm/config/` y `config/.env` son ubicaciones previstas; su presencia, contenido y uso efectivo deben comprobarse para cada entorno. Durante la transición, algunas configuraciones pueden usar `shared/.env`.
+- Las rutas objetivo son `home/.crm/config/.env`, `home/.crm/instalador/acceso/`, `home/.crm/storage/` y `home/crm_backup/`. Deben implementarse y verificarse en cada entorno; su existencia en el servidor no está comprobada.
+- El código revisado todavía puede utilizar `home/crm/shared/.env` y `home/crm/shared/storage/`; la prueba de acceso anterior utiliza `home/crm/config/instalador/acceso/`. No mover ni eliminar sus contenidos antes de planificar y verificar la transición.
 - La naturaleza y destino de `current`, los permisos y la configuración efectiva deben verificarse en el servidor. Las observaciones de GitHub no demuestran su estado en cPanel.
 - El paquete de prueba de acceso usa una entrada pública separada de `installer.php`; no implica que se haya integrado o validado el instalador completo.
 

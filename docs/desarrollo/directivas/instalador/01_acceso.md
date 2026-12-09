@@ -9,7 +9,7 @@ Comprobar que quien inicia el instalador tiene acceso a la carpeta privada del C
 1. El instalador genera un código aleatorio de acceso.
 2. Guarda el código en un archivo dentro de:
 
-   `HOME/crm/config/instalador/acceso/`
+   `HOME/.crm/instalador/acceso/`
 
 3. La pantalla indica la ubicación y el nombre del archivo.
 4. El usuario abre el archivo desde el administrador de archivos de cPanel y copia el código.
@@ -32,7 +32,7 @@ El usuario lee y copia el código del archivo privado. El registro utilizado par
 
 ## Estado
 
-El flujo definitivo está pendiente de integración y pruebas. Existe una prueba separada que debe revisarse antes de incorporarla al instalador.
+El flujo definitivo está pendiente de integración y pruebas. Existe una prueba separada que debe revisarse antes de incorporarla al instalador; la prueba anterior usa otra ruta y no fue modificada por esta directiva.
 
 ## Paso siguiente
 
