@@ -1,4 +1,7 @@
-# Paso 2 · Archivo .env y APP_KEY
+# Paso 3 · Archivo .env y APP_KEY
+
+> **Vigencia 2026-12-10:** Es el paso 3. El nombre del archivo se conserva para mantener enlaces existentes. Las rutas y referencias antiguas que aparecen debajo son antecedentes; consultar [índice vigente](README.md) y [localización privada](01_localizacion_privada.md). `.env` se prevé en `<raíz privada CRM>/.crm/config/.env`; la ubicación exacta de `.crypto` queda pendiente de definición. No se acredita implementación.
+
 
 ## Objetivo
 
