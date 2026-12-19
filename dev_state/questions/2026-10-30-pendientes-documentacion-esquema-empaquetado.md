@@ -35,11 +35,11 @@ La aplicación SQL requiere autorización posterior conforme a `AGENTS.md`; este
 
 Queda pendiente:
 
-- incorporar PHPMailer al manifiesto y al `vendor/` efectivo de `src/laravel/`;
-- fijar la versión exacta de PHPMailer en `composer.lock` dentro de `^6.9`;
 - configurar Vite/npm;
 - generar y validar los assets de producción;
 - comprobar que el paquete final cargue `PHPMailer\PHPMailer\PHPMailer` y que Livewire no cargue Alpine duplicado.
+
+Resuelto el 2026-12-18: PHPMailer `7.5.0` quedó incorporado en `composer.json`, `composer.lock` y `vendor/`, con restricción `^7.4`. Se descartó la rama 6.x porque Composer la bloqueó por avisos de seguridad; la clase se comprobó mediante autoload.
 
 Estas tareas están autorizadas para desarrollo y empaquetado, pero todavía no están implementadas.
 

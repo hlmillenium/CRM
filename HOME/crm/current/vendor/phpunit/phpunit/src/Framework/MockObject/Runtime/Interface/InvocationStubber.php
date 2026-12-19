@@ -44,6 +44,13 @@ interface InvocationStubber
     public function after(string $id): self;
 
     /**
+     * Named arguments passed to this method refer to the parameters of the configured method,
+     * not to a parameter of this method. This is why this method, and therefore this interface,
+     * is not annotated with no-named-arguments while all other methods of this interface are.
+     *
+     * @see https://github.com/sebastianbergmann/phpunit/issues/6163
+     * @see https://github.com/sebastianbergmann/phpunit/issues/7221
+     *
      * @return $this
      */
     public function with(mixed ...$arguments): self;

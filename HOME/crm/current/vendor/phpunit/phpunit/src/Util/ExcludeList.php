@@ -14,12 +14,12 @@ use function assert;
 use function class_exists;
 use function defined;
 use function dirname;
+use function interface_exists;
 use function is_dir;
 use function realpath;
 use function str_starts_with;
 use function sys_get_temp_dir;
 use Composer\Autoload\ClassLoader;
-use DeepCopy\DeepCopy;
 use PharIo\Manifest\Manifest;
 use PharIo\Version\Version as PharIoVersion;
 use PhpParser\Parser;
@@ -58,14 +58,11 @@ final class ExcludeList
         // composer
         ClassLoader::class => 1,
 
-        // myclabs/deepcopy
-        DeepCopy::class => 1,
-
         // nikic/php-parser
         Parser::class => 1,
 
         // phar-io/manifest
-        Manifest::class => 1,
+        Manifest::class => 2,
 
         // phar-io/version
         PharIoVersion::class => 1,
@@ -202,7 +199,7 @@ final class ExcludeList
         }
 
         foreach (self::EXCLUDED_CLASS_NAMES as $className => $parent) {
-            if (!class_exists($className)) {
+            if (!class_exists($className) && !interface_exists($className)) {
                 continue;
             }
 

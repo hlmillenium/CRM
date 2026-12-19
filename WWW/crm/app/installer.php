@@ -9,9 +9,16 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
 http_response_code(503);
-$root = dirname(__DIR__, 2) . '/crm';
+$base = dirname(__DIR__, 3);
+$root = null;
+foreach ([$base . '/crm', $base . '/HOME/crm'] as $candidate) {
+    if (is_readable($candidate . '/current/installer/preflight.php')) {
+        $root = $candidate;
+        break;
+    }
+}
 $ready = false;
-if (PHP_VERSION_ID >= 80000 && is_readable($root . '/current/installer/preflight.php')) {
+if (PHP_VERSION_ID >= 80000 && $root !== null) {
     try {
         require $root . '/current/installer/preflight.php';
         $ready = !in_array(false, crm_preflight($root), true);

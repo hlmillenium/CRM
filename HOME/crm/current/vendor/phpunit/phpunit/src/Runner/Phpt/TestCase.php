@@ -61,6 +61,7 @@ use SebastianBergmann\CodeCoverage\Test\TestSize\TestSize;
 use SebastianBergmann\CodeCoverage\Test\TestStatus\TestStatus;
 use SebastianBergmann\CodeCoverage\TestIdMissingException;
 use SebastianBergmann\CodeCoverage\UnintentionallyCoveredCodeException;
+use SebastianBergmann\Environment\Runtime;
 use staabm\SideEffectsDetector\SideEffect;
 use staabm\SideEffectsDetector\SideEffectsDetector;
 use Throwable;
@@ -72,12 +73,17 @@ use Throwable;
  *
  * @see https://qa.php.net/phpt_details.php
  */
-final readonly class TestCase implements Reorderable, SelfDescribing, Test
+final class TestCase implements Reorderable, SelfDescribing, Test
 {
     /**
      * @var non-empty-string
      */
-    private string $filename;
+    private readonly string $filename;
+
+    /**
+     * @var list<string>
+     */
+    private array $groups = [];
 
     /**
      * @param non-empty-string $filename
@@ -270,6 +276,26 @@ final readonly class TestCase implements Reorderable, SelfDescribing, Test
     public function sortId(): string
     {
         return $this->filename;
+    }
+
+    /**
+     * @return list<string>
+     *
+     * @internal This method is not covered by the backward compatibility promise for PHPUnit
+     */
+    public function groups(): array
+    {
+        return $this->groups;
+    }
+
+    /**
+     * @param list<string> $groups
+     *
+     * @internal This method is not covered by the backward compatibility promise for PHPUnit
+     */
+    public function setGroups(array $groups): void
+    {
+        $this->groups = $groups;
     }
 
     /**
@@ -690,7 +716,10 @@ final readonly class TestCase implements Reorderable, SelfDescribing, Test
         ];
 
         if (extension_loaded('pcov')) {
-            if ($collectCoverage) {
+            // PCOV must only be enabled in the child process when it is the
+            // driver that is used in this process: it would otherwise be
+            // used there instead of Xdebug when it is loaded but disabled
+            if ($collectCoverage && (new Runtime)->hasPCOV()) {
                 $settings[] = 'pcov.enabled=1';
             } else {
                 $settings[] = 'pcov.enabled=0';

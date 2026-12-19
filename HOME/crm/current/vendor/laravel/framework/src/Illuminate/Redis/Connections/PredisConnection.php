@@ -8,6 +8,8 @@ use Illuminate\Support\Collection;
 use Predis\Command\Argument\ArrayableArgument;
 use Predis\Connection\ConnectionException;
 
+use function in_array;
+
 /**
  * @mixin \Predis\Client
  */
@@ -31,7 +33,6 @@ class PredisConnection extends Connection implements ConnectionContract
      * Create a new Predis connection.
      *
      * @param  \Predis\Client  $client
-     * @param  array  $config
      */
     public function __construct($client, array $config = [])
     {
@@ -94,7 +95,6 @@ class PredisConnection extends Connection implements ConnectionContract
      * Subscribe to a set of given channels for messages.
      *
      * @param  array|string  $channels
-     * @param  \Closure  $callback
      * @param  string  $method
      * @return void
      */
@@ -114,10 +114,43 @@ class PredisConnection extends Connection implements ConnectionContract
     }
 
     /**
+     * Execute commands that can safely run twice in a pipeline, retrying once after a disconnect.
+     *
+     * With $atomic, the commands run in a transaction that is sent in the same round trip.
+     *
+     * @return array
+     *
+     * @internal
+     */
+    public function idempotentPipeline(callable $callback, bool $atomic = false)
+    {
+        $pipeline = function ($pipeline) use ($callback, $atomic): void {
+            if ($atomic) {
+                $pipeline->multi();
+            }
+
+            $callback($pipeline);
+
+            if ($atomic) {
+                $pipeline->exec();
+            }
+        };
+
+        try {
+            $results = $this->command('pipeline', [$pipeline]);
+        } catch (ConnectionException) {
+            // Predis already dropped the broken connection, so the next attempt reconnects...
+            $results = $this->command('pipeline', [$pipeline]);
+        }
+
+        // Only the EXEC reply holds the results of the commands in a transaction...
+        return $atomic ? end($results) : $results;
+    }
+
+    /**
      * Run a command against the Redis database.
      *
      * @param  string  $method
-     * @param  array  $parameters
      * @return mixed
      *
      * @throws \Predis\Connection\ConnectionException
@@ -145,7 +178,6 @@ class PredisConnection extends Connection implements ConnectionContract
     /**
      * Parse the command's parameters for event dispatching.
      *
-     * @param  array  $parameters
      * @return array
      */
     protected function parseParametersForEvent(array $parameters)

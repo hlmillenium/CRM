@@ -19,7 +19,7 @@ La copia de uso manual se encuentra en `test/preguntas_pendientes_crm.md`.
 5. Cuando un encabezado reenviado falte o sea inválido, ¿se ignorará y continuará la solicitud o se rechazará?
 6. ¿Cuál será el conjunto final de validaciones de entorno que bloqueará el instalador?
 7. ¿Qué configuración y validación final de Vite/npm y assets compilados falta completar antes del empaquetado?
-8. ¿Qué versiones exactas de dependencias, incluyendo PHPMailer y PHPUnit de desarrollo, deben verificarse en el paquete final?
+8. **Resuelta 2026-12-18:** las versiones exactas se fijan en `composer.lock` y `package-lock.json`. Composer fija Laravel `13.48.0`, Livewire `4.4.13`, PHPMailer `7.5.0` (`^7.4`), Collision `8.9.6` y PHPUnit `12.5.50`; npm fija Vite `8.4.4` y sus dependencias directas. La validación del paquete final y de los assets compilados sigue pendiente.
 9. ¿Se mantendrá la compatibilidad PSR-4 de clases Laravel con la regla histórica de nombres minúsculos?
 
 ## 2. Esquema, SQL y configuración

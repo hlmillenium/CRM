@@ -2,6 +2,106 @@
 
 All notable changes of the PHPUnit 12.5 release series are documented in this file using the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## [12.5.50] - 2026-12-16
+
+### Fixed
+
+* [#7252](https://github.com/sebastianbergmann/phpunit/issues/7252): JUnit logger writes invalid UTF-8 bytes from data-set names
+* The message and stack trace of an error or failure, as well as unexpected output, are missing from the JUnit XML logfile when they contain certain byte sequences that are not valid UTF-8, for instance `\xC0\x80`
+* The JUnit XML logfile is not well-formed when the name of a data set contains characters that are not allowed in XML, for instance the `ESC` character
+* The XML document written by `--list-tests-xml` is not well-formed when the name of a data set or the name of a test group contains bytes that are not valid UTF-8 or characters that are not allowed in XML
+* A baseline cannot be read after it was generated when the message of an issue contains bytes that are not valid UTF-8 or characters that are not allowed in XML, and an issue is not ignored by the baseline when its message contains `\r\n` or `\r`
+* A baseline cannot be read after it was generated when the message of an issue contains `]]>`
+* The result cache is emptied, and the tests of the next test run can therefore not be ordered by defects or duration, when the name of a data set contains bytes that are not valid UTF-8
+* The Open Test Reporting XML logfile is not well-formed when the name of the current Git branch contains bytes that are not valid UTF-8 and `--include-git-information` is used
+
+## [12.5.49] - 2026-12-16
+
+### Changed
+
+* [#7223](https://github.com/sebastianbergmann/phpunit/issues/7223): When an attribute is used on a method although it can only be used on a class, or on a class although it can only be used on a method, the message that reports this now says so, for instance `This attribute can only be used on a class, not on a method`, instead of passing on PHP's `Attribute "PHPUnit\Framework\Attributes\CoversFunction" cannot target method (allowed targets: class)`
+* PHPUnit no longer depends on `myclabs/deep-copy`: the value that is passed to a test that uses `#[DependsUsingDeepClone]` or `#[DependsExternalUsingDeepClone]` is now deep-cloned by PHPUnit itself
+
+### Fixed
+
+* The test runner crashes (`An error occurred inside PHPUnit.`) when a test uses `#[DependsUsingDeepClone]`, `#[DependsExternalUsingDeepClone]`, `#[DependsUsingShallowClone]`, or `#[DependsExternalUsingShallowClone]` and the value returned by the test it depends on cannot be cloned: the depending test is now reported as errored
+* The test runner crashes (`An error occurred inside PHPUnit.`) when a test uses `#[DependsUsingShallowClone]` or `#[DependsExternalUsingShallowClone]` and the value returned by the test it depends on is not an object: such a value is now passed as-is
+* The test runner crashes (`An error occurred inside PHPUnit.`) when a test uses `#[DependsUsingDeepClone]` or `#[DependsExternalUsingDeepClone]` and the value returned by the test it depends on references an object that has a virtual property without a set hook
+* PHP deprecations (`Creation of dynamic property DateInterval::$days is deprecated`, for instance) are triggered when a test uses `#[DependsUsingDeepClone]` or `#[DependsExternalUsingDeepClone]` and the value returned by the test it depends on references a `DateInterval` object
+* The value that is passed to a test that uses `#[DependsUsingDeepClone]` or `#[DependsExternalUsingDeepClone]` is not cloned correctly: an object in a private property of a parent class is not cloned when a child class declares a property of the same name, an object in a property that is declared by a class that extends `DateTime` or `DateTimeImmutable` is not cloned, an object that is referenced more than once is cloned more than once when the value references an `ArrayObject`, and an array element that is a reference is replaced with its clone in the value returned by the depended-upon test
+* Code coverage is not collected correctly for PHPT tests when both PCOV and Xdebug are loaded and PCOV is disabled (`pcov.enabled=0`): PCOV was enabled in the child process and then used there instead of Xdebug
+
+## [12.5.48] - 2026-12-08
+
+### Changed
+
+* [#7213](https://github.com/sebastianbergmann/phpunit/pull/7213): A PHPUnit notice is now emitted when `expectNotToPerformAssertions()` is called in a test that is already expected not to perform assertions, for instance because it has the `#[DoesNotPerformAssertions]` attribute or because `expectNotToPerformAssertions()` was already called
+
+### Fixed
+
+* [#7220](https://github.com/sebastianbergmann/phpunit/pull/7220): The test runner crashes (`An error occurred inside PHPUnit.`) when the TestDox HTML report (`--testdox-html`) is generated for a test method whose prettified name is numeric, for instance `test404()`
+
+## [12.5.47] - 2026-12-04
+
+### Fixed
+
+* The test runner crashes (`An error occurred inside PHPUnit.`) when the socket that is configured as the target of `--log-junit`, `--log-teamcity`, `--testdox-html`, or `--testdox-text` (or of their counterparts in the XML configuration file) cannot be opened: a test runner warning is now triggered and the logfile is not written
+* A deprecation that is suppressed using the `@` operator is reported, and can make the test runner exit with a shell exit code that indicates failure, when it is triggered before the tests are run, for instance when a test file is loaded or by a data provider
+* When `--all` is used and a default test suite is configured using the `defaultTestSuite` attribute in the XML configuration file, the bootstrap scripts that are configured for the other test suites are not loaded although the tests of these test suites are run
+* The schema for the XML configuration file (`phpunit.xsd`) states `0` as the default value of the `defaultTimeLimit` attribute although the default value is `1`
+
+## [12.5.46] - 2026-12-04
+
+### Fixed
+
+* `assertFinite()` does not tell PHPStan that the value is a finite `float` or an `int`, so the type of the value is not narrowed when test code is analysed with PHPStan (this requires PHPStan 2.3.6 or newer)
+* The process that runs a PHPT test with an `--ENV--` section is started with an environment that is built from `$_SERVER` instead of the environment of the test runner's process: environment variables that were set using `putenv()`, for instance those configured using `<env>` in the XML configuration file, are missing, and elements of `$_SERVER` that are not environment variables, for instance those configured using `<server>` in the XML configuration file, are exported as environment variables
+
+## [12.5.45] - 2026-11-19
+
+### Fixed
+
+* The baseline generated using `--generate-baseline` contains an issue once for each time it was triggered, for instance once for each data set of a test that uses a data provider, instead of once
+* A baseline is not applied to the issues that are triggered in a file that is not located in the directory of the baseline, or in a directory below it, for instance when the baseline is located in `build/baseline.xml` and the file in `src`
+* When `--log-junit php://stdout` is used, or `php://stdout` is configured for the JUnit XML logfile in the XML configuration file, and the test runner prints its regular output, the test runner ends with `An error occurred inside PHPUnit` after the JUnit XML was printed: the test results are not printed, code coverage reports and the baseline are not written, and the shell exit code is `255`
+* When `--log-junit php://stdout` is used together with `--stderr`, the JUnit XML is printed to the standard error stream
+
+## [12.5.44] - 2026-11-13
+
+### Fixed
+
+* When an order is configured on the command line, for instance using `--order-by random`, `defects` configured using the `executionOrder` attribute in the XML configuration file is still applied, and vice versa
+* `--fail-on-skipped` does not make the test runner exit with a shell exit code that indicates failure when a test class is skipped, for instance because its before-first-test method calls `markTestSkipped()`, although its tests are counted as skipped
+* `--stop-on-skipped` does not stop the test run when a test class is skipped, for instance because its before-first-test method calls `markTestSkipped()`
+* When PHPUnit is installed using Composer, code units in the `PHPUnit\` or `SebastianBergmann\` namespace that do not belong to PHPUnit or one of its dependencies are preloaded on startup, which leads to a fatal error when such a code unit depends on code that is not available
+* Code from `nikic/php-parser` and parts of the code from `phar-io/manifest` are not treated like code from PHPUnit's other dependencies, for instance stack frames from it are not filtered from stack traces
+
+## [12.5.43] - 2026-11-02
+
+### Changed
+
+* Issues whose message refers to an anonymous class could not be ignored using a baseline on PHP 8.6 (as of PHP 8.6, such messages contain the full name of the anonymous class: a NUL byte followed by the file, line, and a counter)
+* Make PHAR build reproducible across filesystems (files are now added to the PHAR sorted by their path instead of in the order in which the filesystem lists them)
+
+### Fixed
+
+* When `method()` is called for a method of a test double that cannot be configured, for instance because it does not exist, every subsequent invocation of a method of that test double fails with `Method name is not configured`
+* When a hook method of a test, for instance `setUp()`, marks the test as incomplete, the hook method is reported as failed
+* When an "after test" method, for instance `tearDown()`, marks a successful test as incomplete or skips it, the test is reported as failed
+* When a before-first-test method, for instance `setUpBeforeClass()`, calls `markTestIncomplete()`, each test of the test class is reported as failed instead of the test class being skipped as it is when `markTestSkipped()` is called
+* When an after-last-test method, for instance `tearDownAfterClass()`, calls `markTestIncomplete()` or `markTestSkipped()` after the tests of the test class have been run, this is reported as a failure, also for each test of the test class that is run in process isolation
+* A failed PHP assertion, made using `assert()`, in a hook method is reported as an error of that method instead of as a failure, and it is counted as an error instead of as a failure when that method is a before-first-test method or an after-last-test method
+* When an assertion fails in an "after test" method, for instance `tearDown()`, of a test that already failed, errored, or was marked as incomplete, a failure is reported in addition to the outcome of the test, so the test is counted more than once and `onNotSuccessfulTest()` is called with the failure from the "after test" method instead of the test's own
+* When a test fails because of an exception of a registered failure type, an error or a failure in an "after test" method, for instance `tearDown()`, is reported in addition to the test's failure, so the test is counted more than once
+* A test that fails because of an exception of a registered failure type is considered risky when it does not perform assertions or, when `requireCoverageMetadata="true"` is configured, when it does not define a code coverage target, unlike a test that fails because an assertion failed
+* The TestDox output does not show the failure of a before-first-test method or an after-last-test method, for instance an assertion failure in `setUpBeforeClass()`
+* Control characters and ANSI escape sequences in user-supplied strings are not made visible in the output of `--debug` and in the logfiles written by `--log-events-text` and `--log-events-verbose-text`
+* Groups configured for a test directory or test file using the `groups` attribute of `<directory>` or `<file>` in the XML configuration file are not assigned to PHPT tests, so `--group` and `--exclude-group` do not select them and `--list-groups` and `--list-tests-xml` report them as being in the `default` group or not at all
+
+### Removed
+
+* The library PHAR (`phpunit-library-X.Y.Z.phar`) is no longer built, it could not be loaded since PHPUnit 9.5.8
+
 ## [12.5.42] - 2026-10-27
 
 ### Fixed
@@ -372,6 +472,14 @@ All notable changes of the PHPUnit 12.5 release series are documented in this fi
 * [#6380](https://github.com/sebastianbergmann/phpunit/pull/6380): Allow `Throwable` in `expectExceptionObject()`
 * A PHPUnit notice is now emitted for test methods that create a mock object but do not configure an expectation for it
 
+[12.5.50]: https://github.com/sebastianbergmann/phpunit/compare/12.5.49...12.5.50
+[12.5.49]: https://github.com/sebastianbergmann/phpunit/compare/12.5.48...12.5.49
+[12.5.48]: https://github.com/sebastianbergmann/phpunit/compare/12.5.47...12.5.48
+[12.5.47]: https://github.com/sebastianbergmann/phpunit/compare/12.5.46...12.5.47
+[12.5.46]: https://github.com/sebastianbergmann/phpunit/compare/12.5.45...12.5.46
+[12.5.45]: https://github.com/sebastianbergmann/phpunit/compare/12.5.44...12.5.45
+[12.5.44]: https://github.com/sebastianbergmann/phpunit/compare/12.5.43...12.5.44
+[12.5.43]: https://github.com/sebastianbergmann/phpunit/compare/12.5.42...12.5.43
 [12.5.42]: https://github.com/sebastianbergmann/phpunit/compare/12.5.41...12.5.42
 [12.5.41]: https://github.com/sebastianbergmann/phpunit/compare/12.5.40...12.5.41
 [12.5.40]: https://github.com/sebastianbergmann/phpunit/compare/12.5.39...12.5.40

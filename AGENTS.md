@@ -697,9 +697,9 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 
 ### 11.4 Dependencias y empaquetado
 
-- Antes del empaquetado final se debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^6.9` (`>=6.9 <7.0`), PHPUnit 12 para desarrollo y los assets Vite compilados.
+- Antes del empaquetado final se debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^7.4` (`>=7.4 <8.0`), PHPUnit 12 para desarrollo y los assets Vite compilados. Esta versión sustituye el requisito anterior de PHPMailer 6.x por los avisos de seguridad publicados para esa rama.
 - También deben estar disponibles `PDO`, `pdo_mysql`, `OpenSSL`, `JSON` y `mbstring`.
-- Laravel y Livewire están bloqueados actualmente en `13.39.0` y `4.4.8`; la versión exacta de PHPMailer debe quedar fijada en `composer.lock` y su clase debe poder cargarse.
+- Laravel y Livewire están bloqueados actualmente en `13.48.0` y `4.4.13`; la versión exacta de PHPMailer debe quedar fijada en `composer.lock` y su clase debe poder cargarse.
 - Vite/npm quedan autorizados únicamente para desarrollo, compilación y empaquetado. El usuario final recibirá `vendor/` y assets compilados y no ejecutará Composer, npm ni Vite.
 - Alpine.js no se cargará dos veces: se utilizará la instancia integrada por Livewire.
 

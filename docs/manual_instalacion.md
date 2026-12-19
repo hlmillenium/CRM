@@ -281,7 +281,7 @@ El instalador descrito en este manual aún no está implementado como wizard Lar
 
 ## Actualización aprobada 2026-10-30
 
-El pre-vuelo debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^6.9`, PHPUnit 12 para desarrollo, `PDO`, `pdo_mysql`, `OpenSSL`, `JSON`, `mbstring`, `vendor/autoload.php`, las versiones exactas de `composer.lock` y los assets Vite compilados. Alpine.js no debe cargarse dos veces.
+El pre-vuelo debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^7.4`, PHPUnit 12 para desarrollo, `PDO`, `pdo_mysql`, `OpenSSL`, `JSON`, `mbstring`, `vendor/autoload.php`, las versiones exactas de `composer.lock` y los assets Vite compilados. Alpine.js no debe cargarse dos veces. La directiva del 2026-12-18 sustituye el requisito previo `^6.9` debido a avisos de seguridad de PHPMailer 6.x.
 
 La fecha de cambio de contraseña se propone como `SYS_USERS.PASSWORD_CHANGED_AT DATETIME(6) NULL DEFAULT NULL`, almacenada en UTC. Los valores `NULL` existentes exigirán cambio tras verificar la contraseña actual; no se inferirá una fecha desde logs.
 

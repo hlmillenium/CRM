@@ -62,8 +62,8 @@ use function Illuminate\Support\enum_value;
  * @method static \Symfony\Component\HttpFoundation\StreamedResponse serve(\Illuminate\Http\Request $request, string $path, string|null $name = null, array $headers = [])
  * @method static \Symfony\Component\HttpFoundation\StreamedResponse download(string $path, string|null $name = null, array $headers = [])
  * @method static \Illuminate\Image\Image image(string $path)
- * @method static bool copyToDisk(\UnitEnum|string|\Illuminate\Contracts\Filesystem\Filesystem $disk, string $from, string|null $to = null)
- * @method static bool moveToDisk(\UnitEnum|string|\Illuminate\Contracts\Filesystem\Filesystem $disk, string $from, string|null $to = null)
+ * @method static bool copyToDisk(\UnitEnum|string|\Illuminate\Contracts\Filesystem\Filesystem $disk, string $from, string|null $to = null, mixed $options = [])
+ * @method static bool moveToDisk(\UnitEnum|string|\Illuminate\Contracts\Filesystem\Filesystem $disk, string $from, string|null $to = null, mixed $options = [])
  * @method static string|false checksum(string $path, array $options = [])
  * @method static string|false mimeType(string $path)
  * @method static string url(string $path)
@@ -100,7 +100,6 @@ class Storage extends Facade
      * Replace the given disk with a local testing disk.
      *
      * @param  \UnitEnum|string|null  $disk
-     * @param  array  $config
      * @return \Illuminate\Filesystem\LocalFilesystemAdapter
      */
     public static function fake($disk = null, array $config = [])
@@ -117,12 +116,12 @@ class Storage extends Facade
             self::buildDiskConfiguration($disk, $config, root: $root)
         ));
 
-        return tap($fake, function ($fake) {
+        return tap($fake, function ($fake): void {
             $fake->buildTemporaryUrlsUsing(function ($path, $expiration) {
                 return URL::to($path.'?expiration='.$expiration->getTimestamp());
             });
 
-            $fake->buildTemporaryUploadUrlsUsing(function ($path, $expiration) {
+            $fake->buildTemporaryUploadUrlsUsing(function ($path, $expiration): array {
                 return ['url' => URL::to($path.'?expiration='.$expiration->getTimestamp()), 'headers' => []];
             });
         });
@@ -132,7 +131,6 @@ class Storage extends Facade
      * Replace the given disk with a persistent local testing disk.
      *
      * @param  \UnitEnum|string|null  $disk
-     * @param  array  $config
      * @return \Illuminate\Filesystem\LocalFilesystemAdapter
      */
     public static function persistentFake($disk = null, array $config = [])
@@ -148,9 +146,6 @@ class Storage extends Facade
 
     /**
      * Get the root path of the given disk.
-     *
-     * @param  string  $disk
-     * @return string
      */
     protected static function getRootPath(string $disk): string
     {
@@ -159,11 +154,6 @@ class Storage extends Facade
 
     /**
      * Assemble the configuration of the given disk.
-     *
-     * @param  string  $disk
-     * @param  array  $config
-     * @param  string  $root
-     * @return array
      */
     protected static function buildDiskConfiguration(string $disk, array $config, string $root): array
     {

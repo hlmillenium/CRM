@@ -202,7 +202,7 @@ Los recursos visuales y las paletas son configuración global. No deben copiarse
 
 La aplicación Laravel dispone de auditoría básica para autenticación, cambio de contraseña, selección de sucursal, usuarios y grupos. La integración completa de `SYS_ERRORLOG`, notificaciones SMTP, rollback independiente y tareas de email sigue pendiente de pruebas y validación contra la base de desarrollo.
 
-El empaquetado final debe incluir PHPMailer `^6.9` con versión exacta fijada en `composer.lock`, `vendor/autoload.php` y assets Vite compilados. Debe validarse la carga de `PHPMailer\PHPMailer\PHPMailer` y no se permitirá que el usuario final ejecute Composer, npm o Vite.
+El empaquetado final debe incluir PHPMailer `^7.4` con versión exacta fijada en `composer.lock`, `vendor/autoload.php` y assets Vite compilados. Debe validarse la carga de `PHPMailer\PHPMailer\PHPMailer` y no se permitirá que el usuario final ejecute Composer, npm o Vite. La directiva del 2026-12-18 sustituye el requisito previo `^6.9` debido a avisos de seguridad de PHPMailer 6.x.
 
 ## Actualización de contexto — 2026-11-12
 

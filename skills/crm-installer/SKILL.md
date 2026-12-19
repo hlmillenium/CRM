@@ -25,7 +25,7 @@ description: Design and implement the CRM installation wizard, environment check
 ## Dependencias y datos
 
 - Composer y npm son herramientas de desarrollo. El despliegue debe incluir dependencias PHP y assets compilados; el usuario final no ejecutará comandos de instalación.
-- Al 2026-10-30 el espacio `src/laravel/` contiene `vendor/`, `composer.lock`, Laravel `13.39.0` y Livewire `4.4.8`. Vite/npm están autorizados para configurarse y generar assets preempaquetados; el usuario final no los ejecutará. PHPMailer debe quedar fijado en `composer.lock` con `^6.9` y cargarse desde el paquete final.
+- El release Laravel vigente registra sus versiones exactas en `composer.lock`. Vite/npm se utilizan para generar assets preempaquetados; el usuario final no los ejecutará. PHPMailer se fija en `composer.lock` con `^7.4` y se carga desde el paquete final. La versión 7.4 o superior reemplaza el requisito anterior de 6.x por los avisos de seguridad de esa rama.
 - Laravel debe conectarse al esquema existente y conservar códigos postales, notas, datos de prueba, usuarios, sucursales e identificadores.
 - No crear tablas paralelas de usuarios, roles o sucursales propias de Laravel.
 - `SYS_SESSIONS` es la tabla definitiva de sesiones Laravel y `SYS_DRAFTS` conserva borradores durables. Su estado de aplicación debe verificarse contra la base de desarrollo; no se ejecutarán scripts automáticamente ni se modificará el dump protegido.
@@ -88,7 +88,7 @@ Durante la instalación, solicitar y validar los recursos globales `COMPANY_____
 - El wizard debe preguntar la topología del proxy, proxies encadenados, CIDR confiables IPv4/IPv6, encabezados aceptados, hosts públicos autorizados y la política ante encabezados inválidos. La configuración será editable durante el instalador y posteriormente solo por `GLOBAL_ADMIN`, con confirmación y auditoría.
 - La propuesta aprobada para la fecha de cambio de contraseña es `SYS_USERS.PASSWORD_CHANGED_AT DATETIME(6) NULL DEFAULT NULL`, almacenada en UTC. Los valores `NULL` de usuarios existentes exigen cambio después de verificar la contraseña actual; no se infiere la fecha desde logs.
 - Las claves foráneas deben usar `ON DELETE RESTRICT` y `ON UPDATE RESTRICT`; `NO ACTION` es equivalente portable. Se rechazan `CASCADE` y `SET NULL`. Las comprobaciones preparatorias están en `database/cambios7.sql`.
-- El empaquetado final debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^6.9`, PHPUnit 12 para desarrollo, `PDO`, `pdo_mysql`, `OpenSSL`, `JSON`, `mbstring`, `vendor/autoload.php`, las versiones exactas de `composer.lock` y los assets Vite compilados. Alpine no se carga dos veces.
+- El empaquetado final debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^7.4`, PHPUnit 12 para desarrollo, `PDO`, `pdo_mysql`, `OpenSSL`, `JSON`, `mbstring`, `vendor/autoload.php`, las versiones exactas de `composer.lock` y los assets Vite compilados. Alpine no se carga dos veces.
 
 ## Estado aprobado de recursos visuales 2026-10-30
 
