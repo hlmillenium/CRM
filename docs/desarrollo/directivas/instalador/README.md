@@ -22,6 +22,10 @@ Al terminar toda la instalación, el instalador quita `o+w` (`o-w`) de los direc
 
 Los pasos 2 y 3 preparan `.env` y `.crypto` en el directorio privado `.config`, preservando configuraciones existentes. El paso 4 configura y verifica la base de datos sin alterar esquema o datos sin autorización.
 
+## Seguimiento
+
+- [Estado de integración de los pasos 2 y 3](estado_integracion_pasos_2_3.md): decisiones vigentes, pendientes y observaciones históricas.
+
 ## Reglas comunes
 
 - El instalador inicial funciona con PHP nativo, sin Laravel ni conexión inicial a MariaDB.
