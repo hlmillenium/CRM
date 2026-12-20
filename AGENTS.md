@@ -1,6 +1,4 @@
-# AGENTS.md - Directivas Consolidadas de Desarrollo y Seguridad
-
-> **Actualización documental 2026-12-10:** La organización solicitada para GitHub usa `HOME/crm/app/`, `WWW/crm/app/` y `LEGACY/`. La ruta privada prevista para `.env` es `<raíz privada CRM>/.crm/config/.env`. La localización privada es el nuevo paso 1; acceso, `.env` y `.crypto` pasan a los pasos 2, 3 y 4. Las referencias posteriores a rutas o números anteriores son históricas. Las adaptaciones de código y pruebas siguen pendientes.
+> **Actualización documental 2026-12-19:** Se entregan dos ZIP. El usuario descomprime manualmente el ZIP del instalador PHP nativo; el instalador descomprime el ZIP de la aplicación. En el paso 1 se muestra el subdirectorio público donde se extrajo (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; se solicita la ruta física del HOME, se preparan directorios y se registra la configuración dinámica. Paso 2: `.env`; paso 3: `.crypto`; paso 4: base de datos. El usuario habilita temporalmente `o+w` en los directorios requeridos; al finalizar, el instalador aplica `o-w` a los directorios del CRM, salvo los necesarios para logs, sesiones, caché y almacenamiento. La implementación y las pruebas siguen pendientes.
 
 
 > **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
@@ -19,10 +17,15 @@
 - Consultar `docs/estructura_directorios_crm.md` antes de crear, mover o modificar archivos y mantener sus referencias actualizadas cuando se autoricen cambios de estructura. CRM e instalador comparten la misma release; los datos privados permanecen fuera del área pública.
 - Distinguir las ubicaciones implementadas en GitHub de las previstas o no verificadas en el servidor. Esta directiva no autoriza por sí sola despliegues, movimientos, cambios de código o datos.
 
-## Directiva acordada — archivos privados y pasos del instalador
+## Directiva acordada — paquetes, rutas y permisos del instalador
 
-- `home/.crm/.env` contiene APP_KEY y configuración; `home/.crm/.crypto`, al mismo nivel, está previsto para las demás claves criptográficas del CRM. Sus ubicaciones deben integrarse y verificarse antes de considerarlas implementadas.
-- El paso 2 prepara y verifica `.env` conservando APP_KEY existente; el paso 3 prepara `.crypto` después de definir las claves correspondientes. No sustituir ni regenerar secretos existentes por un fallo de lectura.
+- El usuario descomprime manualmente el ZIP del instalador PHP nativo; no requiere Composer, Laravel ni herramientas adicionales. Luego carga el ZIP de la aplicación y el instalador lo descomprime en las rutas preparadas.
+- El paso 1 muestra el subdirectorio público (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; solicita HOME físico, crea directorios y registra las rutas en `<directorio público CRM>/.config/home_dir.php`.
+- `home_dir.php` determina dinámicamente HOME y el directorio privado de configuración `.config`; su información no debe descargarse directamente por HTTP.
+- El usuario concede temporalmente `o+w` a los directorios requeridos. Al finalizar toda la instalación se aplica `o-w` a los directorios del CRM, con escritura solo en ubicaciones runtime necesarias (logs, sesiones, caché y almacenamiento). No modificar permisos fuera del árbol CRM.
+- Pasos vigentes: 1 preparación de rutas/directorios/permisos; 2 `.env` conservando APP_KEY; 3 `.crypto`; 4 base de datos. No sustituir ni regenerar secretos por fallos de lectura o permisos.
+
+
 
 ## Directiva del instalador — organización por pasos
 
