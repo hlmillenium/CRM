@@ -84,4 +84,4 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 
 ## Archivos privados de configuración y claves
 
-La directiva vigente ubica los archivos privados en `<HOME físico del CRM>/.config/`. El paso 1 registra dinámicamente HOME y esta ruta en `<directorio público CRM>/.config/home_dir.php`; `.env` se prepara en el paso 2 y `.crypto` en el paso 3. El catálogo y formato de las claves de `.crypto` siguen pendientes. Integración y verificación permanecen pendientes; no regenerar claves existentes.
+La directiva vigente ubica los archivos privados en `<HOME físico del CRM>/.config/`. El paso 1 registra dinámicamente HOME y esta ruta en `<directorio público CRM>/.config/home_dir.php`; `.env` se prepara en el paso 2 y `.crypto` en el paso 3. AES-256-GCM para datos propios nuevos está aprobado con clave de 32 bytes, nonce de 12 bytes único por clave y etiqueta de 16 bytes; no se emplea IV fijo. El formato concreto del archivo, catálogo de claves, límites, rotación y recuperación siguen pendientes. Integración y verificación permanecen pendientes; no regenerar claves existentes.
