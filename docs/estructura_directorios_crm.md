@@ -1,7 +1,4 @@
-# Estructura de directorios del CRM
-
-> **Actualización documental 2026-12-10:** La organización solicitada para GitHub usa `HOME/crm/app/`, `WWW/crm/app/` y `LEGACY/`. La ruta privada prevista para `.env` es `<raíz privada CRM>/.crm/config/.env`. La localización privada es el nuevo paso 1; acceso, `.env` y `.crypto` pasan a los pasos 2, 3 y 4. Las referencias posteriores a rutas o números anteriores son históricas. Las adaptaciones de código y pruebas siguen pendientes.
-
+> **Actualización documental 2026-12-19:** Se entregan dos ZIP. El usuario descomprime manualmente el ZIP del instalador PHP nativo; el instalador descomprime el ZIP de la aplicación. En el paso 1 se muestra el subdirectorio público donde se extrajo (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; se solicita la ruta física del HOME, se preparan directorios y se registra la configuración dinámica. Paso 2: `.env`; paso 3: `.crypto`; paso 4: base de datos. El usuario habilita temporalmente `o+w` en los directorios requeridos; al finalizar, el instalador aplica `o-w` a los directorios del CRM, salvo los necesarios para logs, sesiones, caché y almacenamiento. La implementación y las pruebas siguen pendientes.
 
 Fecha: 2026-12-09. Repositorio: `hlmillenium/CRM`.
 
@@ -32,59 +29,35 @@ CRM/
 
 Las carpetas anteriores fueron comprobadas en la rama `main`; el diagrama es una selección y no un inventario completo. No utilizar `temp/` ni archivos `*.md.bak` como fuentes ordinarias; conservarlos según AGENTS.md.
 
-## Estructura objetivo acordada para el sistema
+## Estructura objetivo vigente del paquete y las rutas
+
+Las ubicaciones cambian por instalación. El directorio público del CRM se encuentra bajo el DocumentRoot y se identifica por ruta relativa y física. HOME es la ruta física privada que se solicita al usuario.
 
 ```text
-home/
-├── .crm/                         Datos privados persistentes previstos
-│   ├── .env                      APP_KEY y configuración
-│   ├── .crypto                   Otras claves del CRM
-│   ├── instalador/acceso/        Acceso temporal
-│   └── storage/                  Almacenamiento persistente
-├── crm_backup/                   Respaldos independientes
-├── crm/                          Código privado
-│   ├── current/                  Referencia a versión principal, si se usa
-│   ├── releases/
-│   │   ├── 0.0.2/
-│   │   │   ├── installer/        Instalador de 0.0.2
-│   │   │   ├── app/              CRM de 0.0.2
-│   │   │   ├── vendor/
-│   │   │   └── ...
-│   │   └── 0.0.3/                Ejemplo de otra versión
-│   │       ├── installer/
-│   │       ├── app/
-│   │       ├── vendor/
-│   │       └── ...
-│   └── legacy/
-└── public_html/
-    └── crm/
-        ├── index.php             Redirige a la versión principal
-        ├── installer.php         Redirige al instalador principal
-        ├── 0.0.2/                Recursos públicos de 0.0.2
-        │   ├── index.php         Entrada a release privada 0.0.2
-        │   ├── installer.php     Entrada a instalador privado 0.0.2
-        │   ├── assets/
-        │   ├── build/
-        │   ├── images/
-        │   └── ...               CSS, JS y recursos de esa versión
-        └── 0.0.3/                Ejemplo de otra versión pública
-            ├── index.php         Entrada a release privada 0.0.3
-            ├── installer.php     Entrada a instalador privado 0.0.3
-            ├── assets/
-            ├── build/
-            ├── images/
-            └── ...               CSS, JS y recursos de esa versión
+<DocumentRoot>/<subdirectorio público CRM>/
+├── .config/
+│   └── home_dir.php             Rutas dinámicas; bloquear descarga directa
+└── app/                          Entradas y recursos públicos del CRM
+
+<HOME físico del CRM>/
+├── .config/
+│   ├── .env                      Configuración y APP_KEY
+│   └── .crypto                   Claves propias del CRM
+├── app/                          Código y releases privadas
+└── storage/                      Logs, sesiones, caché y otros datos runtime
 ```
 
-CRM e instalador se entregan juntos con un mismo número de versión; cada versión pública corresponde a su release privada y dispone de sus propios recursos. Varias versiones pueden estar activas simultáneamente mediante URLs diferentes. Las entradas generales `index.php` e `installer.php` redirigen al CRM y al instalador de una única versión principal seleccionada, desde una fuente común de selección por definir. `current/`, si se utiliza, puede identificar la versión principal y no debe impedir el acceso directo a las demás versiones. La configuración privada y el almacenamiento persistente se prevén en `.crm/`; los respaldos tienen su propio lugar en `crm_backup/`. No forman parte de una release y no se publican en `public_html`.
+El usuario extrae manualmente el ZIP autónomo del instalador. En el paso 1 se muestra la ubicación pública, se solicita HOME físico, se preparan los directorios y se guardan las ubicaciones en `<directorio público CRM>/.config/home_dir.php`. Luego el usuario carga el ZIP de la aplicación y el instalador lo descomprime en el destino configurado.
 
-El instalador de primer nivel conserva su independencia de Laravel y Composer; compartir una release no implica depender de ellos. No editar normalmente `vendor/`: contiene Laravel y dependencias PHP. `app/`, `routes/`, `resources/`, `config/` y `bootstrap/` son partes del proyecto Laravel que pueden requerir cambios. Los recursos compilados de interfaz pueden generarse con npm/Vite y no necesariamente están en `vendor/`.
+El usuario concede temporalmente `o+w` a los directorios requeridos. Al terminar toda la instalación, el instalador quita el permiso de escritura de `others` (`o-w`) en los directorios del árbol CRM y conserva escritura únicamente en las rutas runtime necesarias. No cambia permisos fuera del árbol CRM.
+
+El instalador inicial es PHP nativo y no depende de Composer, Laravel, Node ni herramientas de compilación. Esta estructura y flujo son objetivos documentales; la integración y validación en hosting siguen pendientes.
 
 ## Compatibilidad de la base de datos
 
 Las versiones simultáneas que compartan una base deben mantener compatibilidad hacia atrás: revisar lecturas, escrituras y datos compartidos; evitar cambios de esquema incompatibles con versiones activas y verificar cada versión contra el esquema actualizado antes de activarla. La compatibilidad de sesiones y archivos compartidos también debe diseñarse y probarse. Las modificaciones en la base requieren su autorización aplicable.
 
-## Estado verificado y transición
+## Estado verificado y transición — antecedentes históricos
 
 - **Estado anterior a la implementación del versionado público:** en GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
 - La antigua ubicación `home/crm/installer/` fue retirada del repositorio al trasladar sus archivos a la release y a la copia `current/`. Esto no realiza cambios en el servidor.
@@ -111,4 +84,4 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 
 ## Archivos privados de configuración y claves
 
-La ubicación acordada es `home/.crm/.env` para APP_KEY y configuración, y `home/.crm/.crypto` para las demás claves criptográficas del CRM. Son dos archivos distintos al mismo nivel. El catálogo de claves de `.crypto` y su formato siguen pendientes; no se deben regenerar claves existentes. Estas rutas aún requieren integración y verificación.
+La directiva vigente ubica los archivos privados en `<HOME físico del CRM>/.config/`. El paso 1 registra dinámicamente HOME y esta ruta en `<directorio público CRM>/.config/home_dir.php`; `.env` se prepara en el paso 2 y `.crypto` en el paso 3. El catálogo y formato de las claves de `.crypto` siguen pendientes. Integración y verificación permanecen pendientes; no regenerar claves existentes.
