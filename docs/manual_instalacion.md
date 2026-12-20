@@ -1,5 +1,8 @@
 # Manual de instalación de crm_service
 
+> **Directiva vigente 2026-12-19:** Se entregan dos ZIP. El usuario descomprime el ZIP PHP autónomo del instalador; luego carga el ZIP de la aplicación y el instalador lo descomprime. El paso 1 muestra el directorio público relativo al DocumentRoot y su ruta física, solicita HOME físico, pide permisos temporales `o+w`, crea directorios y registra las ubicaciones en `<directorio público CRM>/.config/home_dir.php`. Pasos 2 y 3: `.env` y `.crypto`; paso 4: base de datos. Al cierre se aplica `o-w` en los directorios del CRM, salvo los necesarios para logs, sesiones, caché y almacenamiento. Esta es la secuencia acordada; las secciones históricas siguientes requieren alineación y no acreditan implementación.
+
+
 > **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
 
 
