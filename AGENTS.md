@@ -24,6 +24,7 @@
 - `home_dir.php` determina dinámicamente HOME y el directorio privado de configuración `.config`; su información no debe descargarse directamente por HTTP.
 - El usuario concede temporalmente `o+w` a los directorios requeridos. Al finalizar toda la instalación se aplica `o-w` a los directorios del CRM, con escritura solo en ubicaciones runtime necesarias (logs, sesiones, caché y almacenamiento). No modificar permisos fuera del árbol CRM.
 - Pasos vigentes: 1 preparación de rutas/directorios/permisos; 2 `.env` conservando APP_KEY; 3 `.crypto`; 4 base de datos. No sustituir ni regenerar secretos por fallos de lectura o permisos.
+- El algoritmo acordado para datos nuevos propios del CRM es AES-256-GCM, con clave de 32 bytes, nonce único de 12 bytes por clave y etiqueta de autenticación de 16 bytes. No usar IV fijo en GCM. El formato, rotación, custodia y recuperación concretos siguen pendientes de definición e implementación.
 
 
 
