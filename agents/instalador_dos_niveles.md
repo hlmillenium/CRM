@@ -1,7 +1,6 @@
 # Agente de instalación
 
-> **Actualización documental 2026-12-10:** La organización solicitada para GitHub usa `HOME/crm/app/`, `WWW/crm/app/` y `LEGACY/`. La ruta privada prevista para `.env` es `<raíz privada CRM>/.crm/config/.env`. La localización privada es el nuevo paso 1; acceso, `.env` y `.crypto` pasan a los pasos 2, 3 y 4. Las referencias posteriores a rutas o números anteriores son históricas. Las adaptaciones de código y pruebas siguen pendientes.
-
+> **Actualización documental 2026-12-19:** El instalador se distribuye como ZIP independiente de la aplicación. El paso 1 solicita las rutas pública y privada, detecta la ubicación publicada y prepara directorios con confirmación de permisos; los pasos posteriores se rigen por `docs/desarrollo/directivas/instalador/README.md`. Las rutas y numeraciones anteriores son históricas. La implementación debe verificarse por separado.
 
 Aplicar AGENTS.md. Distinguir diagnóstico nativo de operaciones Laravel. No alterar datos ni esquema; verificar doble habilitación, HTTPS, CSRF, límites, revocación y auditoría antes de operaciones sensibles. No afirmar pruebas sin evidencia. SQLite auxiliar según dev_state/sqlite/README.md.
 
