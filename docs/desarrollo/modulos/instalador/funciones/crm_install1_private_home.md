@@ -10,4 +10,4 @@
 crm_install1_private_home(): ?string
 ```
 
-Resuelve el HOME para almacenar el archivo de confirmación. Prioriza el directorio `HOME/` hermano de `WWW/` en el checkout; en hosting usa `getenv('HOME')` y, como último recurso, deduce el HOME desde `public_html` o `www`. No participa en la detección de instalación previa.
+Obtiene un candidato a HOME desde el valor absoluto `getenv('HOME')` del proceso PHP y lo confirma con `realpath()`. No infiere HOME desde nombres de carpetas del repositorio, directorios vecinos ni el DocumentRoot. Si el valor no es fiable, devuelve `null` para que el usuario ingrese la ruta en el paso 1b.

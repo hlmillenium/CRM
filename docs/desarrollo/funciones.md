@@ -7,6 +7,8 @@ Cada ficha identifica la función, ubicación, contrato, comportamiento y límit
 | [crm_install1_escape](modulos/instalador/funciones/crm_install1_escape.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_https](modulos/instalador/funciones/crm_install1_https.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_private_home](modulos/instalador/funciones/crm_install1_private_home.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_read_home_file](modulos/instalador/funciones/crm_install1_read_home_file.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_save_home_file](modulos/instalador/funciones/crm_install1_save_home_file.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_prepare_key_directory](modulos/instalador/funciones/crm_install1_prepare_key_directory.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_issue_confirmation](modulos/instalador/funciones/crm_install1_issue_confirmation.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_has_existing_state](modulos/instalador/funciones/crm_install1_has_existing_state.md) | Instalador | `WWW/instalador1/instalador.php` |

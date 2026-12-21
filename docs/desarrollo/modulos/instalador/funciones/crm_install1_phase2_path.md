@@ -10,4 +10,4 @@
 crm_install1_phase2_path(string $scriptPath): ?string
 ```
 
-Valida el sufijo de la ruta pública de instalador1 y devuelve la ruta hermana de instalador2 con barra final. Devuelve `null` si no coincide. No usa el host ni parámetros de query.
+Deriva la ruta pública de instalador2 desde la ruta efectiva de instalador1 y conserva el subdirectorio público activo. Por ejemplo, `/crm/instalador.php` da `/crm/instalador2/`; una entrada servida bajo `/sitio/instalador1/instalador.php` da `/sitio/instalador2/`. No compara contra una ruta pública fija ni cambia `__DIR__`. Devuelve `null` si el dato no contiene una ruta absoluta utilizable. No usa el host ni parámetros de query.

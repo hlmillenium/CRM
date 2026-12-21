@@ -2,7 +2,7 @@
 
 Secuencia solicitada el 2026-12-10. Los pasos describen objetivos; su documentación no acredita implementación o pruebas. Se conservan nombres históricos de archivos para no romper enlaces.
 
-1. [Bootstrap, localización y preparación de directorios](01_localizacion_privada.md) — subpasos 1a, 1b y 1c; gate previo implementado, resto pendiente.
+1. [Bootstrap, localización y preparación de directorios](01_localizacion_privada.md) — subpasos 1a, 1b y 1c; gate, comprobaciones básicas de 1a y registro de HOME de 1b implementados, selección de paquetes, revisión completa de rutas y paso 1c pendientes.
 2. [Acceso al instalador](01_acceso.md) — transferencia de sesión protegida implementada localmente; wizard e integración completa pendientes.
 3. [Archivo .env y APP_KEY](02_env.md) — pendiente de integración.
 4. [Claves propias y .crypto](03_crypto.md) — pendiente; ubicación exacta por definir.
@@ -18,6 +18,8 @@ El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y 
 ## Convenciones de rutas y HOME
 
 - `HOME` y `WWW` son marcadores lógicos del HOME físico de la cuenta y del árbol público real/DocumentRoot; no son nombres literales que deban asumirse en hosting.
+- Las expresiones `WWW/instalador1/` y `WWW/instalador2/` nombran ubicaciones de archivos en el árbol del repositorio que se procesan y guardan en GitHub. No son URL ni valores para comparar con la solicitud HTTP.
+- Las URL sí usan las rutas públicas acordadas para cada fase: `BASE_URL . '/instalador1/instalador.php'` y `BASE_URL . '/instalador2/'`. `BASE_URL` se resuelve dinámicamente para el dominio y subdirectorio efectivo del sitio; no se fija en código.
 - `__DIR__` es la ruta física del directorio que contiene el PHP actualmente ejecutado. Para instalador1, `__DIR__/.config/` queda junto a `WWW/instalador1/instalador.php`.
 - El punto **1a** comprueba el entorno y selecciona paquetes; no pide HOME.
 - El punto **1b** resuelve HOME, intenta deducirlo de la ubicación efectiva y lo solicita si no puede determinarse de forma fiable. Después lo registra en `__DIR__/.config/home_dir.php`.
@@ -46,11 +48,9 @@ La señal acordada es la existencia de `__DIR__/.config/home_dir.php` o de cualq
 ## detectar instalación previa
 
 1. DETECTAR LA CARPETA DEL CRM
-- Tomar la ruta web de `$_SERVER['SCRIPT_NAME']` y contrastarla con `REQUEST_URI`
-  sin la query string. La entrada primaria vigente es `/instalador1/instalador.php`.
-- Tomar la ruta física de `__DIR__`, que es el directorio donde reside el instalador1.
-- Si `REQUEST_URI` y `SCRIPT_NAME` no coinciden por alias o proxy, usar `__DIR__`
-  para las rutas físicas y avisar.
+- Resolver `BASE_URL` dinámicamente según la solicitud y la configuración confiable del servidor; agregar la ruta pública acordada de la fase correspondiente.
+- Obtener la ubicación física del instalador desde `__DIR__`.
+- Las referencias `WWW/...` identifican archivos del repositorio, no URL. No comparar `REQUEST_URI` ni `SCRIPT_NAME` con esas ubicaciones físicas ni bloquear por diferencias causadas por alias, subdirectorios, reescrituras o proxy. Los encabezados reenviados solo se aceptan desde proxies declarados confiables.
 
 2. BUSCAR UNA INSTALACIÓN PREVIA
 - La detección de instalación previa se hace únicamente en `__DIR__/.config/`, nunca buscando `.config` en HOME ni en otros directorios públicos.

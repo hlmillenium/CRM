@@ -1,6 +1,6 @@
 # Paso 1 · Bootstrap, localización y preparación de directorios
 
-**Estado: gate de instalación previa implementado; bootstrap y flujo 1a–1c completos y su verificación de hosting pendientes.** El paso 1 se divide en 1a, 1b y 1c. El usuario sube un solo `instalador.php` a `WWW/instalador1/`; es autónomo en PHP nativo y sus comprobaciones iniciales no llaman a `preflight.php` ni a otros archivos PHP. Después de completar este paso, el control pasa a **instalador2**, ubicado exclusivamente en `WWW/instalador2/`, que puede contener varios archivos PHP nativos.
+**Estado: gate, comprobaciones básicas de 1a y captura/registro de HOME de 1b implementados localmente; selección de paquetes, revisión completa de rutas, paso 1c y verificación en hosting pendientes.** El paso 1 se divide en 1a, 1b y 1c. El usuario sube un solo `instalador.php` a `WWW/instalador1/`; es autónomo en PHP nativo y sus comprobaciones iniciales no llaman a `preflight.php` ni a otros archivos PHP. Tras completar el paso 1, el control pasa a **instalador2**, ubicado exclusivamente en `WWW/instalador2/`, que puede contener varios archivos PHP nativos.
 
 Antes de iniciar el flujo normal, instalador1 revisa `__DIR__/.config/`, junto a `instalador.php`; considera cualquier entrada como estado previo. Si no hay estado, inicia el flujo limpio sin clave ni confirmación. Si lo hay, obtiene HOME desde `home_dir.php`, usa solo esa ruta para localizar la clave en `<HOME>/crm/.config/install/` y exige su validación mediante HTTPS, CSRF y sesión segura; véase [validacion_instalacion_previa.md](validacion_instalacion_previa.md).
 
@@ -19,20 +19,23 @@ Las descargas se inician cuando 1b haya resuelto las rutas y 1c haya comprobado 
 ### Definiciones
 
 - `INSTALL_DIR`: directorio de `instalador.php`, obtenido con `__DIR__`.
-- `REQUEST_URI`: ruta solicitada al servidor, obtenida con `$_SERVER['REQUEST_URI']`, sin query string.
-- `DOCROOT`: raíz web del sitio, deducida comparando el tramo público de `REQUEST_URI` con el final de `INSTALL_DIR`.
+- `BASE_URL`: origen y subdirectorio público efectivos, resueltos dinámicamente según la solicitud y la configuración confiable del servidor. Se combina con la ruta pública acordada de cada fase.
+- `SCRIPT_NAME` y `REQUEST_URI`: datos de ejecución que pueden ayudar a resolver el contexto público. No se comparan con ubicaciones físicas `WWW/...` ni se usan para bloquear por una ruta esperada.
+- `DOCROOT`: raíz web obtenida de la configuración efectiva del servidor (`DOCUMENT_ROOT` cuando sea confiable) y contrastada con `INSTALL_DIR` mediante el mapeo disponible; los alias y reescrituras no son por sí mismos un error.
 - `HOME`: HOME físico de la cuenta del CRM. No asumir `/home/<usuario>` ni otro patrón fijo. En una instalación nueva, 1b intenta deducirlo de las rutas efectivas y solicita la ruta absoluta completa si no puede resolverla; en instalaciones posteriores se obtiene de `__DIR__/.config/home_dir.php`.
 - `HOME_CRM`: raíz privada de trabajo del CRM, prevista como `<HOME>/crm/`.
 - `VERSION`: versión seleccionada del Release. Si el bootstrap se ejecuta desde una ruta ya versionada, se comprueba que esa ruta coincida con el Release.
 
 ### Flujo
 
-1. Obtener `INSTALL_DIR` y `REQUEST_URI`; quitar query string y normalizar la ruta pública.
-2. Intentar resolver `HOME` sin asumir nombres de usuario o prefijos de sistema. En una instalación nueva, si no puede deducirse, solicitar el HOME absoluto completo, inicialmente vacío y con un ejemplo. En una instalación previa, obtener de `__DIR__/.config/home_dir.php` la ruta física guardada, usando su formato validado; si falta o no es válida, detenerse sin inferir HOME desde otra fuente.
-3. Deducir y mostrar `DOCROOT` y la ubicación pública base del CRM. Si el sufijo de `INSTALL_DIR` no coincide con la ruta de `REQUEST_URI`, detener y mostrar un error corregible; no inferir una ruta alternativa.
+1. Obtener `INSTALL_DIR` con `__DIR__` y resolver dinámicamente `BASE_URL` con los datos de la solicitud y la configuración confiable del servidor. Construir la URL de cada fase con su ruta pública acordada, sin fijar dominio ni subdirectorio.
+2. Intentar resolver `HOME` desde el valor absoluto de HOME que informa el proceso PHP y validarlo con `realpath()`. No inferirlo desde nombres de carpetas del repositorio ni rutas vecinas. En una instalación nueva, si no puede confirmarse, solicitar el HOME absoluto completo; en una instalación previa, obtener de `__DIR__/.config/home_dir.php` la ruta física guardada, usando su formato validado. Si falta o no es válida, detenerse sin inferir HOME desde otra fuente.
+3. Resolver y mostrar `DOCROOT` y la ubicación pública base del CRM desde el mapeo efectivo del servidor. No comparar literalmente `INSTALL_DIR` con `SCRIPT_NAME` o `REQUEST_URI`, ni tratar la ruta física `WWW/...` como URL. Si los datos no alcanzan para resolver una URL con seguridad, pedir la configuración necesaria sin inventar un valor.
 4. Mostrar HOME, `DOCROOT` y los destinos calculados para revisión. Guardar la ruta física de HOME y la correspondencia de rutas en `__DIR__/.config/home_dir.php`, con formato validado y sin secretos.
 5. Tomar `VERSION` del Release seleccionado. Si la URL identifica una versión concreta, exigir que coincida. Validar `VERSION` con `^\d+\.\d+\.\d+$` antes de incorporarla a una ruta.
 6. Mostrar la versión y los destinos calculados para revisión.
+
+El formato local de `home_dir.php` es una marca `CRM_INSTALL_HOME_V1` seguida de un JSON codificado en Base64. Guarda HOME físico, DocumentRoot y la correspondencia entre la ruta pública efectiva y el directorio físico del instalador. La lectura inspecciona el contenido sin ejecutar el PHP; el archivo responde 404 a solicitudes HTTP directas. El archivo y su directorio se crean de forma exclusiva y con permisos privados.
 
 ### Correspondencia de directorios
 

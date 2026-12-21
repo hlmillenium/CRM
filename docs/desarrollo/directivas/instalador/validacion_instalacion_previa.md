@@ -4,11 +4,12 @@
 
 ## Detección
 
-1. Obtener la ruta de ejecución desde `$_SERVER['SCRIPT_NAME']` y contrastarla con `REQUEST_URI` sin query string. Si difieren por alias o proxy, usar la ruta del script para formar enlaces y avisar al usuario.
-2. Usar `__DIR__` para las rutas físicas del código.
-3. Revisar `__DIR__ . '/.config/'`, junto al archivo de instalador1. Comprobar si existe `home_dir.php` y si hay cualquier otra entrada. La detección inicial comprueba únicamente existencia/nombres.
-4. Si no existe estado en `__DIR__/.config/`, no solicitar clave ni confirmación. Iniciar directamente el flujo normal de instalación limpia, empezando por las comprobaciones 1a de entorno y paquetes.
-5. Si existe, detener el avance y exigir la clave previa. Para ubicarla se permite leer, usando el formato establecido y validado, solo el valor de HOME de `home_dir.php`; no cargar ni mostrar otras configuraciones antes de autorizar.
+1. Resolver dinámicamente `BASE_URL` desde la solicitud y la configuración confiable del servidor. Construir la URL con la ruta pública acordada de instalador1 o instalador2; el dominio y el subdirectorio no se fijan en código.
+2. Usar `__DIR__` para las rutas físicas del código. Cuando estén disponibles, usar `DOCUMENT_ROOT` y la configuración confiable del servidor para resolver su correspondencia pública.
+3. Las referencias `WWW/instalador1/` y `WWW/instalador2/` indican ubicaciones de archivos del repositorio, no URL. No compararlas con `REQUEST_URI` o `SCRIPT_NAME` ni bloquear por diferencias causadas por alias, subdirectorios, reescrituras o proxy. Los encabezados reenviados solo se aceptan desde proxies declarados como confiables.
+4. Revisar `__DIR__ . '/.config/'`, junto al archivo de instalador1. Comprobar si existe `home_dir.php` y si hay cualquier otra entrada. La detección inicial comprueba únicamente existencia/nombres.
+5. Si no existe estado en `__DIR__/.config/`, no solicitar clave ni confirmación. Iniciar directamente el flujo normal de instalación limpia, empezando por las comprobaciones 1a de entorno y paquetes.
+6. Si existe, detener el avance y exigir la clave previa. Para ubicarla se permite leer, usando el formato establecido y validado, solo el valor de HOME de `home_dir.php`; no cargar ni mostrar otras configuraciones antes de autorizar.
 
 ## Clave de confirmación
 
@@ -22,7 +23,7 @@
 
 ## Transferencia a instalador2
 
-- Instalador1 deja en sesión un estado corto que identifica instalación limpia o previa autorizada y redirige a `WWW/instalador2/`.
+- Instalador1 deja en sesión un estado corto que identifica instalación limpia o previa autorizada y redirige a `BASE_URL . '/instalador2/'`.
 - Instalador2 y su entrada de release rechazan el acceso directo sin ese estado de sesión.
 - Las releases se ubican bajo `WWW/instalador2/releases/<versión>/`; la entrada selecciona una release con `version.json` válido.
 

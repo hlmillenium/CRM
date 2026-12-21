@@ -3,6 +3,8 @@
 - [crm_install1_escape](crm_install1_escape.md)
 - [crm_install1_https](crm_install1_https.md)
 - [crm_install1_private_home](crm_install1_private_home.md)
+- [crm_install1_read_home_file](crm_install1_read_home_file.md)
+- [crm_install1_save_home_file](crm_install1_save_home_file.md)
 - [crm_install1_prepare_key_directory](crm_install1_prepare_key_directory.md)
 - [crm_install1_issue_confirmation](crm_install1_issue_confirmation.md)
 - [crm_install1_has_existing_state](crm_install1_has_existing_state.md)
