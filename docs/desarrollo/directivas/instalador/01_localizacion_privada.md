@@ -1,6 +1,6 @@
 # Paso 1 · Bootstrap, localización y preparación de directorios
 
-**Estado: diseño acordado; implementación y verificación pendientes.** El paso 1 se divide en 1a, 1b y 1c. El usuario sube un solo `installer.php`, autónomo en PHP nativo. Sus comprobaciones iniciales no llaman a `preflight.php` ni a otros archivos PHP. Después de completar este paso, el control pasa al segundo instalador extraído de `instalador.zip`, que implementa los pasos posteriores.
+**Estado: diseño acordado; implementación y verificación pendientes.** El paso 1 se divide en 1a, 1b y 1c. El usuario sube un solo `instalador.php` a `WWW/instalador1/`; es autónomo en PHP nativo y sus comprobaciones iniciales no llaman a `preflight.php` ni a otros archivos PHP. Después de completar este paso, el control pasa a **instalador2**, ubicado exclusivamente en `WWW/instalador2/`, que puede contener varios archivos PHP nativos.
 
 ## 1a · Comprobaciones iniciales y selección de paquetes
 
@@ -16,7 +16,7 @@ Las descargas se inician cuando 1b haya resuelto las rutas y 1c haya comprobado 
 
 ### Definiciones
 
-- `INSTALL_DIR`: directorio de `installer.php`, obtenido con `__DIR__`.
+- `INSTALL_DIR`: directorio de `instalador.php`, obtenido con `__DIR__`.
 - `REQUEST_URI`: ruta solicitada al servidor, obtenida con `$_SERVER['REQUEST_URI']`, sin query string.
 - `DOCROOT`: raíz web del sitio, deducida comparando el tramo público de `REQUEST_URI` con el final de `INSTALL_DIR`.
 - `HOME`: HOME de la cuenta del CRM bajo `/home/<usuario>`. Si no se puede deducir de `INSTALL_DIR`, se solicita la ruta absoluta completa.
@@ -49,8 +49,8 @@ La ruta privada y la pública comparten la versión, pero no la raíz ni el prop
 4. Si todas las rutas están accesibles, preparar una carpeta única por ejecución, por ejemplo `<HOME>/crm/descargas/2026-12-20_14-30-00/`. Si el nombre ya existe, elegir otro nombre único sin sobrescribir su contenido.
 5. Si una o más rutas no se pueden preparar, detener el flujo y mostrar una pantalla que enumere cada ruta fallida, la operación que no pudo realizarse y una instrucción Linux específica para crear la carpeta y conceder el acceso necesario. Los comandos no deben suponer un grupo inexistente ni recurrir a `0777`; si el hosting no permite determinar el usuario o grupo adecuados, indicar que debe configurarlo el proveedor.
 6. El botón **«Revisar y aprobar»** vuelve a ejecutar las comprobaciones contra el sistema de archivos. No representa aprobación por sí solo. Solo se continúa cuando todas las comprobaciones pasan; de lo contrario, se conserva la pantalla con los fallos restantes.
-7. Una vez aprobadas las rutas, descargar `instalador.zip`, `crm.zip` y `checksums.txt` en la carpeta de descargas. En modo manual, detectar los tres archivos junto a `installer.php` y moverlos a esa carpeta. Validar los hashes SHA-256 antes de extraer cualquier ZIP.
-8. Extraer el segundo instalador dentro de la release privada correspondiente y transferirle el control. El segundo instalador despliega `crm.zip` y ejecuta los pasos posteriores.
+7. Una vez aprobadas las rutas, descargar `instalador.zip`, `crm.zip` y `checksums.txt` en la carpeta de descargas. En modo manual, detectar los tres archivos junto a `instalador.php` y moverlos a esa carpeta. Validar los hashes SHA-256 antes de extraer cualquier ZIP.
+8. Extraer el código de instalador2 exclusivamente en `WWW/instalador2/` y transferirle el control. Instalador2 despliega `crm.zip` en las ubicaciones acordadas de CRM y ejecuta los pasos posteriores. No extraer ni copiar código PHP de esta fase dentro de `HOME/crm/` ni de una release privada.
 
 ### Conservación, errores y seguridad
 
@@ -61,4 +61,4 @@ La ruta privada y la pública comparten la versión, pero no la raíz ni el prop
 
 ## Estado y límites
 
-El diseño de subpasos 1a–1c y la correspondencia `public_html/crm/<VERSION>/` ↔ `crm/releases/<VERSION>/` están acordados. No acreditan que el bootstrap, el mecanismo de acceso, GitHub Actions, las descargas, las comprobaciones de permisos, el segundo instalador ni el despliegue estén implementados o probados. La identidad efectiva de PHP, el mapeo de hosting, las ACL/grupos disponibles y las rutas privadas persistentes de `.env`, `.crypto` y `storage` deben verificarse en el entorno; este paso no los da por implementados.
+El diseño de subpasos 1a–1c está acordado. La ubicación exacta del DocumentRoot y las rutas físicas de `WWW/instalador1/`, `WWW/instalador2/`, `HOME/crm/` y `WWW/crm/` se deben detectar y mostrar en hosting. No se acredita que el bootstrap, el mecanismo de acceso, GitHub Actions, las descargas, las comprobaciones de permisos, instalador2 ni el despliegue estén implementados o probados. La identidad efectiva de PHP, el mapeo de hosting, las ACL/grupos disponibles y las rutas privadas persistentes de `.env`, `.crypto` y `storage` deben verificarse en el entorno.
