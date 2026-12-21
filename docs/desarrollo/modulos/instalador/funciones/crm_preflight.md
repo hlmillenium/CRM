@@ -1,7 +1,7 @@
 # crm_preflight
 
 **Estado:** implementada; diagnóstico parcial de la release 0.0.2.  
-**Archivo:** `home/crm/releases/0.0.2/installer/preflight.php` (copia de `current/` en el repositorio).
+**Archivo:** `WWW/instalador2/releases/0.0.2/preflight.php`.
 
 ## Sintaxis
 

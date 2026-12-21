@@ -1,6 +1,8 @@
 # Paso 1 · Bootstrap, localización y preparación de directorios
 
-**Estado: diseño acordado; implementación y verificación pendientes.** El paso 1 se divide en 1a, 1b y 1c. El usuario sube un solo `instalador.php` a `WWW/instalador1/`; es autónomo en PHP nativo y sus comprobaciones iniciales no llaman a `preflight.php` ni a otros archivos PHP. Después de completar este paso, el control pasa a **instalador2**, ubicado exclusivamente en `WWW/instalador2/`, que puede contener varios archivos PHP nativos.
+**Estado: gate de instalación previa implementado; bootstrap y flujo 1a–1c completos y su verificación de hosting pendientes.** El paso 1 se divide en 1a, 1b y 1c. El usuario sube un solo `instalador.php` a `WWW/instalador1/`; es autónomo en PHP nativo y sus comprobaciones iniciales no llaman a `preflight.php` ni a otros archivos PHP. Después de completar este paso, el control pasa a **instalador2**, ubicado exclusivamente en `WWW/instalador2/`, que puede contener varios archivos PHP nativos.
+
+Antes de iniciar el flujo normal, instalador1 revisa `__DIR__/.config/`, junto a `instalador.php`; considera cualquier entrada como estado previo. Si no hay estado, inicia el flujo limpio sin clave ni confirmación. Si lo hay, obtiene HOME desde `home_dir.php`, usa solo esa ruta para localizar la clave en `<HOME>/crm/.config/install/` y exige su validación mediante HTTPS, CSRF y sesión segura; véase [validacion_instalacion_previa.md](validacion_instalacion_previa.md).
 
 ## 1a · Comprobaciones iniciales y selección de paquetes
 
@@ -19,17 +21,18 @@ Las descargas se inician cuando 1b haya resuelto las rutas y 1c haya comprobado 
 - `INSTALL_DIR`: directorio de `instalador.php`, obtenido con `__DIR__`.
 - `REQUEST_URI`: ruta solicitada al servidor, obtenida con `$_SERVER['REQUEST_URI']`, sin query string.
 - `DOCROOT`: raíz web del sitio, deducida comparando el tramo público de `REQUEST_URI` con el final de `INSTALL_DIR`.
-- `HOME`: HOME de la cuenta del CRM bajo `/home/<usuario>`. Si no se puede deducir de `INSTALL_DIR`, se solicita la ruta absoluta completa.
+- `HOME`: HOME físico de la cuenta del CRM. No asumir `/home/<usuario>` ni otro patrón fijo. En una instalación nueva, 1b intenta deducirlo de las rutas efectivas y solicita la ruta absoluta completa si no puede resolverla; en instalaciones posteriores se obtiene de `__DIR__/.config/home_dir.php`.
 - `HOME_CRM`: raíz privada de trabajo del CRM, prevista como `<HOME>/crm/`.
 - `VERSION`: versión seleccionada del Release. Si el bootstrap se ejecuta desde una ruta ya versionada, se comprueba que esa ruta coincida con el Release.
 
 ### Flujo
 
 1. Obtener `INSTALL_DIR` y `REQUEST_URI`; quitar query string y normalizar la ruta pública.
-2. Detectar `HOME` desde un prefijo de ruta `/home/<usuario>` con límites de componente. Si no aparece, solicitar el HOME absoluto completo, inicialmente vacío y con un ejemplo.
+2. Intentar resolver `HOME` sin asumir nombres de usuario o prefijos de sistema. En una instalación nueva, si no puede deducirse, solicitar el HOME absoluto completo, inicialmente vacío y con un ejemplo. En una instalación previa, obtener de `__DIR__/.config/home_dir.php` la ruta física guardada, usando su formato validado; si falta o no es válida, detenerse sin inferir HOME desde otra fuente.
 3. Deducir y mostrar `DOCROOT` y la ubicación pública base del CRM. Si el sufijo de `INSTALL_DIR` no coincide con la ruta de `REQUEST_URI`, detener y mostrar un error corregible; no inferir una ruta alternativa.
-4. Tomar `VERSION` del Release seleccionado. Si la URL identifica una versión concreta, exigir que coincida. Validar `VERSION` con `^\d+\.\d+\.\d+$` antes de incorporarla a una ruta.
-5. Mostrar la versión y los destinos calculados para revisión.
+4. Mostrar HOME, `DOCROOT` y los destinos calculados para revisión. Guardar la ruta física de HOME y la correspondencia de rutas en `__DIR__/.config/home_dir.php`, con formato validado y sin secretos.
+5. Tomar `VERSION` del Release seleccionado. Si la URL identifica una versión concreta, exigir que coincida. Validar `VERSION` con `^\d+\.\d+\.\d+$` antes de incorporarla a una ruta.
+6. Mostrar la versión y los destinos calculados para revisión.
 
 ### Correspondencia de directorios
 

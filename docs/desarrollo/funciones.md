@@ -4,7 +4,15 @@ Cada ficha identifica la función, ubicación, contrato, comportamiento y límit
 
 | Función | Tema | Ubicación |
 | --- | --- | --- |
-| [crm_development_authorize](modulos/instalador/funciones/crm_development_authorize.md) | Instalador | `installer/security.php` |
-| [crm_development_config](modulos/instalador/funciones/crm_development_config.md) | Instalador | `installer/security.php` |
-| [crm_development_read](modulos/instalador/funciones/crm_development_read.md) | Instalador | `installer/security.php` |
-| [crm_preflight](modulos/instalador/funciones/crm_preflight.md) | Instalador | `installer/preflight.php` |
+| [crm_install1_escape](modulos/instalador/funciones/crm_install1_escape.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_https](modulos/instalador/funciones/crm_install1_https.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_private_home](modulos/instalador/funciones/crm_install1_private_home.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_prepare_key_directory](modulos/instalador/funciones/crm_install1_prepare_key_directory.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_issue_confirmation](modulos/instalador/funciones/crm_install1_issue_confirmation.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_has_existing_state](modulos/instalador/funciones/crm_install1_has_existing_state.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_phase2_path](modulos/instalador/funciones/crm_install1_phase2_path.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_render](modulos/instalador/funciones/crm_install1_render.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_development_authorize](modulos/instalador/funciones/crm_development_authorize.md) | Instalador | `WWW/instalador2/releases/0.0.2/security.php` |
+| [crm_development_config](modulos/instalador/funciones/crm_development_config.md) | Instalador | `WWW/instalador2/releases/0.0.2/security.php` |
+| [crm_development_read](modulos/instalador/funciones/crm_development_read.md) | Instalador | `WWW/instalador2/releases/0.0.2/security.php` |
+| [crm_preflight](modulos/instalador/funciones/crm_preflight.md) | Instalador | `WWW/instalador2/releases/0.0.2/preflight.php` |

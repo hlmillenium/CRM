@@ -9,6 +9,8 @@ Fecha: 2026-12-09. Repositorio: `hlmillenium/CRM`.
 
 Respetar esta estructura al crear, modificar o mover archivos. Cualquier cambio de estructura autorizado debe reflejarse aquí y en las referencias correspondientes. Las instrucciones más recientes del usuario y las reglas de seguridad aplicables prevalecen. Esta documentación no autoriza por sí sola movimientos, cambios de código, despliegues ni cambios de datos.
 
+En esta documentación, `HOME` y `WWW` son marcadores lógicos: representan respectivamente el HOME físico de la cuenta y su árbol público/DocumentRoot. No se deben asumir como nombres literales de directorios en el servidor. En tiempo de ejecución, `__DIR__` es la ruta física del archivo PHP que se está ejecutando.
+
 ## Directorios de directivas y documentación en GitHub
 
 ```text
@@ -91,14 +93,23 @@ Las versiones simultáneas que compartan una base deben mantener compatibilidad 
 ## Estado verificado y transición
 
 - **Estado anterior a la implementación del versionado público:** en GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
-- La directiva del 2026-12-21 define `WWW/instalador1/`, `WWW/instalador2/`, `HOME/crm/` y `WWW/crm/` como estructura objetivo. Esta decisión documental no mueve archivos ni cambia el servidor.
-- En la revisión anterior, `home/public_html/crm/` contiene `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/` sin subdirectorios por versión. Esa observación describe un estado anterior; la directiva del 2026-12-21 establece `instalador.php` e `instalador2/` como rutas de fases distintas y aún pendientes de implementación y prueba.
+- La directiva del 2026-12-21 define `WWW/instalador1/`, `WWW/instalador2/`, `HOME/crm/` y `WWW/crm/` como estructura objetivo. La reorganización local descrita abajo no cambia el servidor.
+- En la revisión anterior, `home/public_html/crm/` contenía `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/` sin subdirectorios por versión. Esa observación es histórica. La entrada antigua `WWW/crm/app/installer.php` se retiró localmente; la validación previa está ahora en `WWW/instalador1/instalador.php` y la release de diagnóstico en `WWW/instalador2/`.
 - Las rutas objetivo son `home/.crm/.env`, `home/.crm/.crypto`, `home/.crm/instalador/acceso/`, `home/.crm/storage/` y `home/crm_backup/`. Deben implementarse y verificarse en cada entorno; su existencia en el servidor no está comprobada.
 - El código revisado todavía puede utilizar `home/crm/shared/.env` y `home/crm/shared/storage/`; la prueba de acceso anterior utiliza `home/crm/config/instalador/acceso/`. No mover ni eliminar sus contenidos antes de planificar y verificar la transición.
 - La naturaleza y destino de `current`, los permisos y la configuración efectiva deben verificarse en el servidor. Las observaciones de GitHub no demuestran su estado en cPanel.
 - El paquete de prueba de acceso usa una entrada pública separada de `installer.php`; no implica que se haya integrado o validado el instalador completo.
 
 Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y pruebas de las rutas existentes; preservar los datos, configuraciones y claves. Las pruebas y operaciones de instalación requieren sus autorizaciones aplicables. No crear una APP_KEY nueva para sustituir una existente sin evaluar su impacto.
+
+### Reorganización local del instalador — 2026-12-21
+
+- `WWW/instalador1/instalador.php` contiene el gate autónomo de instalación previa. No tiene helpers PHP externos.
+- `WWW/instalador2/index.php` selecciona releases desde `WWW/instalador2/releases/<versión>/`, leyendo el `version.json` de cada release.
+- La release local `0.0.2` contiene el diagnóstico nativo anterior. Una copia de trabajo distinta de `preflight.php` y `security.php` se conserva bajo `WWW/instalador2/source/`.
+- El código de instalador se retiró de `HOME/crm/app/installer/`, `HOME/crm/current/installer/` y `WWW/crm/app/installer.php`. La entrada del sitio enlaza a instalador1.
+- Los archivos de confirmación generados en ejecución se guardan en `<HOME>/crm/.config/install/` y no deben versionarse. El archivo local `.gitignore` de ese directorio excluye `*.key`.
+- El wizard completo de instalador2 y la comprobación funcional en un hosting real siguen pendientes.
 
 ## Referencias y diferencias históricas
 

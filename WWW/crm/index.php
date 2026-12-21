@@ -144,7 +144,7 @@ declare(strict_types=1);
                 <span class="arrow">Ingresar →</span>
             </a>
 
-            <a class="card" href="/crm/app/installer.php">
+            <a class="card" href="../instalador1/instalador.php">
                 <div class="icon">⚙</div>
                 <h2>Instalación</h2>
                 <p>Acceder al instalador y configuración inicial.</p>

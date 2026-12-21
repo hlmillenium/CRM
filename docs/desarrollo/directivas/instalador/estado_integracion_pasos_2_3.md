@@ -5,7 +5,7 @@
 ## Referencia vigente
 
 - La distribución usa dos ZIP: el usuario extrae el instalador PHP nativo y este extrae el ZIP de la aplicación.
-- El paso 1 registra dinámicamente las rutas mediante `<directorio público CRM>/.config/home_dir.php`.
+- El paso 1 registra HOME y las rutas mediante `__DIR__/.config/home_dir.php`, junto al `instalador.php` de instalador1. En una ejecución posterior, HOME se obtiene de ese archivo.
 - El paso 2 prepara `.env` conservando la `APP_KEY` existente.
 - El paso 3 prepara `.crypto` para claves propias del CRM.
 - El paso 4 corresponde a la base de datos. Se preservan esquema y datos; no se autorizan cambios SQL por esta documentación.

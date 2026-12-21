@@ -1,7 +1,7 @@
 # crm_development_read
 
 **Estado:** implementada en la release 0.0.2; no invocada por la entrada pública actual.  
-**Archivo:** `home/crm/releases/0.0.2/installer/security.php`.
+**Archivo:** `WWW/instalador2/releases/0.0.2/security.php`.
 
 ## Sintaxis
 

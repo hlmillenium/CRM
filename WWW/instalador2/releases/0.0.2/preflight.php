@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Diagnóstico de solo lectura, independiente de Laravel.
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
+// Read-only diagnostic used only after installer1 grants the phase-two session.
 function crm_preflight(string $root): array
 {
     $release = $root . '/current';
@@ -14,7 +19,7 @@ function crm_preflight(string $root): array
         'Release activo' => is_dir($release),
         'Dependencias Composer' => is_readable($release . '/vendor/autoload.php'),
         'Bootstrap Laravel' => is_readable($release . '/bootstrap/app.php'),
-        'Configuración privada' => is_readable($root . '/shared/.env'),
+        'Configuración privada (.crm/config/.env)' => is_readable($root . '/.crm/config/.env'),
         'Almacenamiento privado' => is_dir($root . '/shared/storage') && is_writable($root . '/shared/storage'),
         'Caché de bootstrap' => is_dir($release . '/bootstrap/cache') && is_writable($release . '/bootstrap/cache'),
     ];

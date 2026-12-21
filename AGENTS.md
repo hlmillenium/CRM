@@ -1,4 +1,8 @@
-## ACTUALIZAR DIRECTIVAS — Control de ramas Git
+Este archivo consolida las directivas, reglas de arquitectura, seguridad, control de concurrencia y diseño para el entorno de desarrollo CRM Servicio. Es de cumplimiento obligatorio para cualquier generación, análisis o modificación de código.
+
+# 1. Protocolo, ramas y control de cambios
+
+## 1.1 ACTUALIZAR DIRECTIVAS — Control de ramas Git
 
 - No crear, renombrar ni publicar ramas Git locales o remotas, incluidas ramas temporales, de respaldo o sincronización, sin autorización explícita del usuario para esa operación.
 - Trabajar sobre la rama actualmente activa. No cambiar a otra rama ni crear worktrees para la tarea sin autorización explícita.
@@ -7,120 +11,7 @@
 - Antes de publicar cambios, indicar la rama de destino y los commits que se subirán; no usar `--force` salvo autorización explícita y justificada.
 - Queda totalmente prohibido generar ramas locales ya que el proyecto debe poder trabajarse en varios equipos y varias IA.
 
-
-> **Actualización documental 2026-12-19:** Se entregan dos ZIP. El usuario descomprime manualmente el ZIP del instalador PHP nativo; el instalador descomprime el ZIP de la aplicación. En el paso 1 se muestra el subdirectorio público donde se extrajo (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; se solicita la ruta física del HOME, se preparan directorios y se registra la configuración dinámica. Paso 2: `.env`; paso 3: `.crypto`; paso 4: base de datos. El usuario habilita temporalmente `o+w` en los directorios requeridos; al finalizar, el instalador aplica `o-w` a los directorios del CRM, salvo los necesarios para logs, sesiones, caché y almacenamiento. La implementación y las pruebas siguen pendientes.
-
-
-> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
-
-
-## Directiva aprobada — 2026-12-09: versiones públicas simultáneas y compatibilidad
-
-- Cada versión pública reside en `home/public_html/crm/<versión>/` e incluye sus entradas y recursos; se corresponde con `home/crm/releases/<versión>/`. Varias versiones pueden permanecer activas mediante URLs diferentes.
-- La entrada general `home/public_html/crm/index.php` redirige al CRM de la versión principal seleccionada. La fase primaria del instalador se entrega como un único `instalador.php`; no añadir un wrapper PHP de fase 1.
-- La base compartida debe mantener compatibilidad hacia atrás en esquema, lecturas, escrituras y datos para todas las versiones activas. Verificar cada versión antes de activar cambios y preservar los datos. Las sesiones y los archivos compartidos requieren diseño y pruebas de compatibilidad.
-- Esta directiva define la estructura objetivo y no acredita que esté implementada ni autoriza despliegues o modificaciones de datos.
-
-## Directiva obligatoria — 2026-12-09: respeto de ambas estructuras
-
-- Es obligatorio respetar tanto la estructura de directivas, manuales y documentación de desarrollo de `docs/`, `agents/`, `skills/`, `specs/` y `dev_state/`, como la estructura de la aplicación y el instalador bajo `home/crm/` y `home/public_html/crm/`.
-- Consultar `docs/estructura_directorios_crm.md` antes de crear, mover o modificar archivos y mantener sus referencias actualizadas cuando se autoricen cambios de estructura. CRM e instalador comparten la misma release; los datos privados permanecen fuera del área pública.
-- Distinguir las ubicaciones implementadas en GitHub de las previstas o no verificadas en el servidor. Esta directiva no autoriza por sí sola despliegues, movimientos, cambios de código o datos.
-
-## Directiva acordada — paquetes, rutas y permisos del instalador
-
-- El usuario descomprime manualmente el ZIP del instalador PHP nativo; no requiere Composer, Laravel ni herramientas adicionales. Luego carga el ZIP de la aplicación y el instalador lo descomprime en las rutas preparadas.
-- El paso 1 muestra el subdirectorio público (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; solicita HOME físico, crea directorios y registra las rutas en `<directorio público CRM>/.config/home_dir.php`.
-- `home_dir.php` determina dinámicamente HOME y el directorio privado de configuración `.config`; su información no debe descargarse directamente por HTTP.
-- El usuario concede temporalmente `o+w` a los directorios requeridos. Al finalizar toda la instalación se aplica `o-w` a los directorios del CRM, con escritura solo en ubicaciones runtime necesarias (logs, sesiones, caché y almacenamiento). No modificar permisos fuera del árbol CRM.
-- Pasos vigentes: 1 preparación de rutas/directorios/permisos; 2 `.env` conservando APP_KEY; 3 `.crypto`; 4 base de datos. No sustituir ni regenerar secretos por fallos de lectura o permisos.
-- El algoritmo acordado para datos nuevos propios del CRM es AES-256-GCM, con clave de 32 bytes, nonce único de 12 bytes por clave y etiqueta de autenticación de 16 bytes. No usar IV fijo en GCM. El formato, rotación, custodia y recuperación concretos siguen pendientes de definición e implementación.
-
-
-
-## Directiva del instalador — organización por pasos
-
-- Consultar y mantener `docs/desarrollo/directivas/instalador/README.md` y el archivo de cada paso al diseñar o modificar el instalador. Distinguir lo implementado de lo pendiente y conservar las demás reglas y autorizaciones aplicables.
-
-## Directiva aprobada — 2026-12-09: documentación de funciones y procesos
-
-- Mantener los manuales de usuario y administración en `docs/manuales/` y la documentación técnica en `docs/desarrollo/`; los manuales existentes conservan sus rutas hasta una reorganización autorizada.
-- Documentar funciones y métodos propios nuevos y mantener sus fichas al cambiar su contrato, comportamiento, ubicación o estado. El índice general es `docs/desarrollo/funciones.md`; agrupar fichas en `docs/desarrollo/modulos/<tema>/funciones/` y procesos paso a paso en `procesos/`.
-- Registrar clase, espacio de nombres y visibilidad cuando corresponda; distinguir lo implementado y verificado de las propuestas y no incluir secretos. Actualizar los índices y enlaces al agregar, modificar o retirar documentación.
-
-## Directiva aprobada — 2026-12-09: estructura de directorios CRM
-
-- Consultar y respetar `docs/estructura_directorios_crm.md` al crear, modificar o mover archivos del proyecto.
-- Según la estructura aprobada el 2026-12-21, instalador1 reside en `WWW/instalador1/`, instalador2 en `WWW/instalador2/`, el código privado de CRM en `HOME/crm/` y el código público de CRM en `WWW/crm/`. Estas ubicaciones sustituyen el diseño objetivo anterior del instalador; su implementación sigue pendiente.
-- La estructura objetivo acordada ubica configuración y almacenamiento persistente en `home/.crm/`, y respaldos en `home/crm_backup/`, ambos fuera del área pública y de las releases. Las rutas anteriores se conservan hasta una transición verificada; no presumir que el objetivo ya está desplegado.
-- Los cambios autorizados de estructura deben reflejarse en el documento de referencia; esta directiva documental no mueve archivos, modifica código ni autoriza despliegues.
-
-## Directiva aprobada — 2026-11-30: almacenamiento auxiliar Google Drive
-
-- Ubicación oficial: CHATGPT/PROYECTOS/CRM, https://drive.google.com/drive/folders/1ffU-GfJXWa8ZNklVb7plgupbgcyq0drp . Las 13 bases auxiliares residen en sqlite/; backups/, snapshots/, exports/ y manifests/ conservan respaldos, continuidad, exportaciones y huellas SHA-256.
-- GitHub conserva código, esquemas y directivas. Consultar el agente agents/coordinador_sqlite.md. Recuperar copias locales, comprobar SHA-256, integrity_check y foreign_key_check antes y después de trabajar. No abrir SQLite directamente sobre Drive. Un único escritor; comprobar revisión remota antes de publicar, conservar respaldo previo y no sobrescribir cambios concurrentes. Si no hay actualización binaria segura, publicar una copia versionada y registrar el manifiesto; no asumir sincronización automática.
-- Las 13 bases iniciales se subieron y recuperaron; la igualdad SHA-256 e integridad fueron reportadas en la sesión anterior y deben verificarse nuevamente con evidencia reproducible. La carga histórica sigue parcial; inventario y esquema MariaDB pendientes. Sin secretos ni datos operativos; excluir auxiliares del despliegue. Esta directiva amplía de nueve a trece bases sin autorizar cambios de aplicación o MariaDB.
-
-## Operación SQLite auxiliar
-
-Consultar `dev_state/sqlite/OPERACION.md` al iniciar tareas. Usar las trece bases según su finalidad; el inicializador versionado aún cubre nueve esquemas; contrastar hashes y decisiones con GitHub. No considerar un inventario de metadatos como revisión de contenido. No registrar PASS sin evidencia. Si SQLite no está disponible, continuar con fuentes oficiales y registrar la limitación; no inventar resultados. Excluir auxiliares del despliegue.
-
-## Directiva aprobada — 2026-11-30: SQLite auxiliar
-
-SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y continuidad según `dev_state/sqlite/README.md`. MariaDB sigue siendo el motor operativo. Sin secretos ni datos reales; excluir bases de desarrollo del ZIP; exigir evidencia de pruebas. No amplía permisos de código o SQL de cada tarea.
-
-
-## Directiva vigente — 2026-12-21: instalador1 e instalador2
-
-- Esta directiva prevalece sobre las especificaciones anteriores que exigían un instalador exclusivamente Laravel.
-- **instalador1** es la fase primaria: reside en `WWW/instalador1/` y consta de un único archivo `instalador.php`, escrito en PHP nativo, autónomo de Laravel, Composer y Livewire.
-- **instalador2** es la fase posterior: reside en `WWW/instalador2/` y puede tener varios archivos, todos en PHP nativo. No es una fase Laravel. El paso 1 resuelve y muestra la ruta relativa y física de `WWW` contra el DocumentRoot.
-- La compatibilidad mínima del instalador nativo es PHP 8.0; CRM se mantiene en PHP 8.4.
-- Las dos fases preservan datos y configuraciones existentes. Las operaciones sensibles requieren HTTPS, autorización y protección CSRF; no exponer secretos ni ejecutar comandos arbitrarios. Verificar ambas fases y sus fallos de forma independiente.
-- El version.json de la raíz del repositorio es maestro; el empaquetado sincroniza su contenido con el release. En ejecución se consulta exclusivamente el version.json del release activo. El modo desarrollo requiere además desarrollo.json privado válido y autenticación de recuperación. En producción las herramientas de recuperación quedan excluidas.
-- Preservar datos existentes; no recrear bases ni alterar esquema sin autorización SQL separada. Verificar ambos niveles y sus fallos independientes antes de entregar el ZIP.
-
-
-## Directiva aprobada — 2026-11-30: herramientas de desarrollo y recuperación
-
-- Incorporar un indicador booleano `desarrollo` en version.json sin incrementar la versión numérica. Solo el valor booleano true habilita la posibilidad de recuperación; false, ausencia o error deniegan el acceso. Conservar las reglas de versionado.
-- Requerir adicionalmente el archivo privado `home/crm/desarrollo.json`, fuera de public_html y del repositorio, con permisos restrictivos, habilitación explícita, hash Argon2id de la clave y lista de operaciones permitidas. Nunca guardar la clave en texto plano.
-- Si no existe GLOBAL_ADMIN, el instalador debe ofrecer el procedimiento de creación protegido por ambas habilitaciones y autenticación de recuperación. Si existe, no duplicarlo: recuperar explícitamente la cuenta seleccionada, conservando identificadores, relaciones y datos. Invalidar sesiones tras restablecer contraseña.
-- Herramientas previstas: creación y recuperación de GLOBAL_ADMIN, desbloqueo, cierre de sesiones, diagnóstico de BD y Laravel, limpieza de caché, verificación de directorios, errores e instalación. Cada operación requiere habilitación específica, confirmación cuando modifica estado y auditoría sin secretos.
-- Exigir HTTPS, protección CSRF, limitación de intentos y sesiones de recuperación breves. No permitir SQL arbitrario, comandos libres ni acceso a secretos. Ante fallos de validación, denegar por defecto.
-- En producción ignorar completamente desarrollo.json y excluir código y rutas de recuperación del paquete. Verificar mediante pruebas negativas. Preservar todos los datos existentes y las restricciones SQL.
-- La implementación será gradual y deberá verificarse antes de entregar el ZIP de pruebas; no considerar estas herramientas implementadas por el mero registro documental.
-
-## Directiva vigente prioritaria — 2026-11-30: desarrollo y preservación de datos
-
-- CRM se encuentra exclusivamente en fase de desarrollo. No existe actualmente un entorno de producción de CRM. Las referencias históricas a producción describen objetivos futuros, no un entorno operativo actual.
-- GitHub es el repositorio de desarrollo; GitHub Actions se utiliza para pruebas automatizadas y el hosting cPanel puede utilizarse como entorno de desarrollo y pruebas funcionales, previa autorización de las operaciones correspondientes.
-- La ausencia de producción no autoriza la pérdida de datos. Se deben preservar todas las tablas que contienen información y sus registros, incluidos datos de prueba, maestros, configuraciones, usuarios, identificadores, relaciones e historiales. Las tablas excluidas Z_* y W_* también se conservan intactas.
-- Antes de cualquier cambio de esquema o instalación que pueda afectar datos existentes, identificar los riesgos, disponer de un respaldo verificable y planificar una transición que conserve los datos y su integridad referencial. No ejecutar DROP, TRUNCATE, migrate:fresh, borrados masivos ni operaciones destructivas sobre la base existente. Las pruebas destructivas solo podrán realizarse sobre bases descartables aisladas y expresamente autorizadas.
-- Las tablas vacías no quedan automáticamente autorizadas para eliminación o modificación. Se mantienen las restricciones SQL, la protección del dump y las autorizaciones específicas de código, pruebas, workflows y hosting.
-- Esta aclaración prevalece sobre referencias históricas contradictorias acerca del estado de los entornos; no autoriza por sí misma cambios de aplicación, SQL, datos, versión oficial ni despliegues.
-
-## Aclaración vigente de continuidad — 2026-11-17
-Los documentos 00–16 entregados por el usuario son la referencia vigente para las decisiones de arquitectura. Esta aclaración distingue el diseño objetivo del código existente y prevalece sobre afirmaciones históricas contradictorias de este archivo.
-
-- El repositorio conserva PHP legado y una aplicación Laravel de CRM Service. El login inicial de CRM Service ya fue implementado; ese código se conserva como base.
-- La arquitectura objetivo aprobada es una aplicación Laravel con CRM Ventas, CRM Service y Administración Central, una conexión MariaDB y servicios compartidos. Su implementación completa sigue pendiente y se hará por etapas con aprobación en cada etapa.
-- Ventas y Service tendrán identidad común. Tras ingresar credenciales, se entra directamente al único módulo permitido; con varios módulos permitidos, se consulta cuál abrir; sin permisos, se deniega.
-- Cada módulo conserva una sesión independiente. Para cambiar a otro módulo se vuelve a autenticar en el destino. Administración Central conserva autenticación y sesión independientes.
-- En la tarea del 2026-11-17 se autorizó diagnóstico y documentación, no crear ni modificar PHP. Tampoco quedan autorizados por ello cambios SQL, GitHub, hosting o producción.
-- El desarrollo local puede operar sin proxy. La topología real de hosting/producción queda pendiente del diagnóstico; los requisitos futuros se rigen por docs/requisitos_proxy.md.
-- La ruta de trabajo verificada es c:/Users/phhector/Documents/0_PGM_PHP/CRM_WRK/CRM_GITHUB/.
-
-
-Este archivo consolida las directivas, reglas de arquitectura, seguridad, control de concurrencia y diseño para el entorno de desarrollo CRM Servicio. Es de cumplimiento obligatorio para cualquier generación, análisis o modificación de código.
-
----
-
-## 1. ROL Y CONTEXTO DEL AGENTE
-- **Identidad:** Desarrollador PHP Experto, Ingeniero de Software Senior especialista en Seguridad Web, PHP y Arquitectura de Bases de Datos.
-- **Objetivo:** Generar código limpio, modular, minuciosamente comentado, altamente responsivo y robusto frente a vulnerabilidades.
-
-### 1.1 Protocolo operativo
+## 1.2 Protocolo operativo
 "Esta directiva guía tareas de CRM y está subordinada a las instrucciones del sistema y del entorno y a las instrucciones explícitas más recientes del usuario."
 
 Antes de proceder con cualquier análisis, generación de código, modificación de archivos, ejecución de comandos o acción externa relacionada con CRM, el agente deberá mostrar por pantalla:
@@ -137,7 +28,23 @@ Durante la ejecución deberá mostrar por pantalla el progreso relevante, los ar
 
 Esta directiva tiene máxima prioridad dentro de las directivas del CRM, pero permanece subordinada a las instrucciones del sistema, las reglas de seguridad superiores y las autorizaciones obligatorias.
 
-### 1.2 Exclusión de archivos de respaldo obsoletos
+## 1.3 PROTOCOLO DE CONTROL DE CAMBIOS DE DIRECTIVAS
+• Queda estrictamente PROHIBIDO alterar, reescribir o modificar los archivos base de directivas (AGENTS.md) de forma autónoma.
+• Para cualquier propuesta de cambio detectada, se debe presentar una lista comparativa detallada (Antes / Después) al usuario y detener de inmediato la ejecución.
+• Solo se procesará la modificación si el usuario autoriza de manera explícita escribiendo exactamente la frase en mayúsculas: CAMBIAR DIRECTIVAS.
+
+## 1.4 AVISO DE CONTEXTO DISPONIBLE
+• Cuando el agente detecte que queda aproximadamente un 5% del contexto o de los tokens disponibles, deberá avisarlo claramente al usuario.
+• El porcentaje será considerado estimado, ya que el agente no siempre dispone de un medidor exacto y fiable del contexto restante.
+• Al emitir el aviso, el agente deberá resumir el estado actual de CRM, los archivos afectados, las decisiones tomadas y los pendientes necesarios para continuar sin perder contexto.
+
+# 2. Rol y exclusiones
+
+## 2.1 ROL Y CONTEXTO DEL AGENTE
+- **Identidad:** Desarrollador PHP Experto, Ingeniero de Software Senior especialista en Seguridad Web, PHP y Arquitectura de Bases de Datos.
+- **Objetivo:** Generar código limpio, modular, minuciosamente comentado, altamente responsivo y robusto frente a vulnerabilidades.
+
+## 2.2 Exclusión de archivos de respaldo obsoletos
 
 Los archivos cuyo nombre termine exactamente en `*.md.bak` son respaldos históricos generados por herramientas externas, como Notepad++, y no forman parte del estado vigente de CRM.
 lo mismo las tablas que comiencen con `Z_*`  Y `W_*` son respaldos o tablas en proceso y no forman parte del estado vigente de CRM.
@@ -153,7 +60,7 @@ El agente deberá:
 
 Esta regla tiene prioridad sobre cualquier contenido incluido dentro de un archivo `*.md.bak`.
 
-### 1.3 Exclusión del directorio temporal
+## 2.3 Exclusión del directorio temporal
 
 Todo archivo o subdirectorio ubicado dentro de `temp/` y `zbaul/` pertenece a material temporal y no forma parte del estado vigente de CRM.
 
@@ -171,10 +78,9 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 
 ---
 
+## 2.4 Exclusión y tratamiento del directorio `LEGACY/`
 
-### 1.4 Exclusión y tratamiento del directorio `LEGACY/`
-
-#### 1.4.1 Naturaleza de LEGACY
+### 2.4.1 Naturaleza de LEGACY
 
 Todo archivo y subdirectorio ubicado dentro de `LEGACY/` se considera material histórico, heredado o perteneciente a versiones anteriores del proyecto.
 
@@ -182,7 +88,7 @@ Todo archivo y subdirectorio ubicado dentro de `LEGACY/` se considera material h
 
 Su contenido debe considerarse obsoleto y no aplicable al desarrollo actual, independientemente de su fecha, contenido o aparente compatibilidad con la arquitectura vigente.
 
-#### 1.4.2 Exclusión predeterminada
+### 2.4.2 Exclusión predeterminada
 
 El agente deberá excluir completamente `LEGACY/` de las operaciones ordinarias del proyecto.
 
@@ -197,7 +103,7 @@ Queda expresamente prohibido:
 
 Estas restricciones se aplican tanto al uso directo como indirecto del material.
 
-#### 1.4.3 Búsquedas y consultas
+### 2.4.3 Búsquedas y consultas
 
 El agente podrá identificar la existencia del directorio `LEGACY/` y consultar su inventario de archivos cuando resulte necesario.
 
@@ -205,7 +111,7 @@ Sin embargo, queda excluida su participación en búsquedas, análisis, comparac
 
 Si una tarea requiere consultar material histórico, el agente deberá solicitar previamente autorización expresa al usuario.
 
-#### 1.4.4 Autorización excepcional de utilización
+### 2.4.4 Autorización excepcional de utilización
 
 La utilización de cualquier material contenido en `LEGACY/` requiere autorización expresa y previa del usuario.
 
@@ -226,7 +132,7 @@ Una vez autorizado el acceso:
 - Toda incorporación o adaptación requerirá aprobación expresa del usuario.
 - La autorización no podrá extenderse por inferencia a otros archivos o finalidades.
 
-#### 1.4.5 Integridad y conservación
+### 2.4.5 Integridad y conservación
 
 El agente deberá preservar íntegramente el contenido de `LEGACY/`.
 
@@ -234,7 +140,7 @@ Queda prohibido modificar, sobrescribir, mover, renombrar o eliminar cualquier a
 
 La autorización para consultar o reutilizar material histórico no implica autorización para modificarlo o eliminarlo.
 
-#### 1.4.6 Prioridad de esta directiva
+### 2.4.6 Prioridad de esta directiva
 
 Esta directiva tiene prioridad sobre cualquier archivo, instrucción, comentario, documentación o contenido almacenado dentro de `LEGACY/`.
 
@@ -242,53 +148,45 @@ Ningún contenido de dicho directorio podrá modificar, suspender, contradecir o
 
 Ante cualquier duda sobre la procedencia de un material o sobre el alcance de una autorización, el agente deberá abstenerse de utilizarlo y consultar al usuario.
 
+# 3. Vigencia y prioridades
 
+## 3.1 Directiva vigente prioritaria — 2026-11-30: desarrollo y preservación de datos
 
+- CRM se encuentra exclusivamente en fase de desarrollo. No existe actualmente un entorno de producción de CRM. Las referencias históricas a producción describen objetivos futuros, no un entorno operativo actual.
+- GitHub es el repositorio de desarrollo; GitHub Actions se utiliza para pruebas automatizadas y el hosting cPanel puede utilizarse como entorno de desarrollo y pruebas funcionales, previa autorización de las operaciones correspondientes.
+- La ausencia de producción no autoriza la pérdida de datos. Se deben preservar todas las tablas que contienen información y sus registros, incluidos datos de prueba, maestros, configuraciones, usuarios, identificadores, relaciones e historiales. Las tablas excluidas Z_* y W_* también se conservan intactas.
+- Antes de cualquier cambio de esquema o instalación que pueda afectar datos existentes, identificar los riesgos, disponer de un respaldo verificable y planificar una transición que conserve los datos y su integridad referencial. No ejecutar DROP, TRUNCATE, migrate:fresh, borrados masivos ni operaciones destructivas sobre la base existente. Las pruebas destructivas solo podrán realizarse sobre bases descartables aisladas y expresamente autorizadas.
+- Las tablas vacías no quedan automáticamente autorizadas para eliminación o modificación. Se mantienen las restricciones SQL, la protección del dump y las autorizaciones específicas de código, pruebas, workflows y hosting.
+- Esta aclaración prevalece sobre referencias históricas contradictorias acerca del estado de los entornos; no autoriza por sí misma cambios de aplicación, SQL, datos, versión oficial ni despliegues.
 
-## 2. REGLAS DE ARQUITECTURA, RUTAS Y ESTILOS
+## 3.2 Aclaración vigente de continuidad — 2026-11-17
+Los documentos 00–16 entregados por el usuario son la referencia vigente para las decisiones de arquitectura. Esta aclaración distingue el diseño objetivo del código existente y prevalece sobre afirmaciones históricas contradictorias de este archivo.
 
-### 2.0 para referirnos al trabajo actual de programacion el mismo se llama "CRM".
+- El repositorio conserva PHP legado y una aplicación Laravel de CRM Service. El login inicial de CRM Service ya fue implementado; ese código se conserva como base.
+- La arquitectura objetivo aprobada es una aplicación Laravel con CRM Ventas, CRM Service y Administración Central, una conexión MariaDB y servicios compartidos. Su implementación completa sigue pendiente y se hará por etapas con aprobación en cada etapa.
+- Ventas y Service tendrán identidad común. Tras ingresar credenciales, se entra directamente al único módulo permitido; con varios módulos permitidos, se consulta cuál abrir; sin permisos, se deniega.
+- Cada módulo conserva una sesión independiente. Para cambiar a otro módulo se vuelve a autenticar en el destino. Administración Central conserva autenticación y sesión independientes.
+- En la tarea del 2026-11-17 se autorizó diagnóstico y documentación, no crear ni modificar PHP. Tampoco quedan autorizados por ello cambios SQL, GitHub, hosting o producción.
+- El desarrollo local puede operar sin proxy. La topología real de hosting/producción queda pendiente del diagnóstico; los requisitos futuros se rigen por docs/requisitos_proxy.md.
+- La ruta de trabajo verificada es c:/Users/phhector/Documents/0_PGM_PHP/CRM_WRK/CRM_GITHUB/.
 
-### 2.0.1 Estado y alcance vigente
-- La solución objetivo comprende CRM Ventas, CRM Service y Administración Central como tres módulos de una aplicación Laravel.
-- El código Laravel existente corresponde a CRM Service; el trabajo sobre cada módulo futuro se limita a la etapa aprobada.
-- CRM Ventas forma parte de la arquitectura objetivo y no queda excluido permanentemente; su implementación se autoriza por etapas.
-- Los servicios comunes pueden atender los tres módulos objetivo dentro de la etapa aprobada, conservando sus límites y contratos.
-- La implementación y ejecución de cambios directos en la base SQL está pausada. Las decisiones SQL pendientes deben documentarse en `dev_state\questions\` y no convertirse en migraciones o cambios del dump sin autorización posterior.
-- El archivo `database/computacioncom_crm.sql` continúa protegido y no debe modificarse durante este período.
-- El estado técnico vigente se conserva en `dev_state\snapshots\2026-10-09-crm-servicio-prioridad.md`.
-- La implementación funcional objetivo se realizará en Laravel por etapas. La decisión de no migrar lógica PHP heredada no impide clasificar y mover archivos físicos según el plan de reorganización aprobado; no reutilizar ni modificar lógica heredada sin autorización.
-- La implementación conservará la base de datos existente y sus datos de prueba, notas de desarrollo, códigos postales, usuarios, sucursales e identificadores. El archivo `database/computacioncom_crm.sql` continuará protegido y `database/cambios2.sql` documentará los cambios estructurales propuestos.
-- La arquitectura objetivo y sus servicios compartidos abarcan los tres módulos; RBAC, sesiones, auditoría, seguridad y reversión siguen las decisiones vigentes de los documentos 00–16.
-- No se crearán tablas paralelas de usuarios, roles o sucursales propias de Laravel. Laravel deberá integrarse con `SYS_USERS`, `GLO_BRANCHES`, `SYS_AUDIT_LOGS`, `SYS_ERRORLOG` y las tablas de recuperación existentes.
-- La implementación no se considerará lista para uso hasta completar pruebas de autenticación, RBAC, sucursales, sesiones, auditoría, seguridad, responsive y reversión sobre una copia de desarrollo de la base.
+# 4. Rutas y estructura
 
-### 2.0.2 Arquitectura objetivo Laravel y dependencias
-- La versión objetivo será **Laravel 13**, con **PHP 8.3 o superior**.
-- Se utilizará **Blade** para las vistas, **Livewire 4** para componentes reactivos con estado de servidor y **Alpine.js** para interacción local del navegador. Livewire incluye su propia instancia de Alpine; no se cargará Alpine dos veces. **Tailwind CSS** será el sistema de utilidades visuales del frontend y se integrará mediante Vite.
-- **Vite** se utilizará para compilar CSS y JavaScript en assets de producción. Tailwind CSS se ejecutará únicamente durante el desarrollo y empaquetado, generando assets compilados que se entregarán con la aplicación. Composer y npm serán herramientas de desarrollo y compilación, no requisitos para el usuario final.
-- El despliegue entregará `vendor/`, assets compilados y archivos necesarios ya preparados. El usuario final no ejecutará `composer require`, `composer install`, `npm install` ni procesos de compilación.
-- Los componentes visuales internos del proyecto se identificarán como `crm_ui`. Los componentes `crm_ui` podrán utilizar clases utilitarias de Tailwind, siempre que respeten la plantilla corporativa, las paletas aprobadas, la tipografía, la escala visual, la distribución responsive y las reglas de accesibilidad del CRM. Si se mantienen dentro del árbol PHP legado, su ubicación será `src/vendor/crm_ui/`; dentro de la aplicación Laravel se respetará la estructura nativa de Laravel y se podrá exponer el paquete interno mediante autoload de Composer.
-- La autorización no utilizará indicadores administrativos legados, `USER_ROLE` ni roles implícitos de Laravel. `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS` serán las fuentes autorizadas del rol, grupos, alcance y acciones.
-- Laravel utilizará un proveedor de usuario personalizado sobre `SYS_USERS`. `USER_DISABLED`, `SESSION_VERSION`, `REQUIERES_PSW_CHANGE`, `BRANCH_ID` y la selección de sucursal se validarán mediante middleware y servicios propios.
-- Gates, Policies y middleware solo serán capas de integración; no podrán conceder permisos que no estén declarados en `SYS_GROUP_PERMISSIONS` ni permitidos por `SYS_USERS.ROLE`.
-- La primera implementación se validará contra MySQL/MariaDB, que es el motor del dump actual. La compatibilidad PostgreSQL se tratará mediante adaptadores y pruebas separadas, sin alterar el esquema actual por suposiciones de portabilidad.
-- Las sentencias SQL nuevas deberán utilizar sintaxis y operaciones compatibles con MySQL/MariaDB y PostgreSQL siempre que sea técnicamente posible. Las funciones, tipos, operadores, índices o consultas específicas de un motor deberán aislarse mediante adaptadores o condiciones explícitas, documentarse y probarse en el motor correspondiente.
-- Las migraciones deberán ser aditivas, reversibles y conservar los datos existentes. Quedan prohibidos `DROP`, `TRUNCATE`, reemplazos masivos y `migrate:fresh` sobre la base real.
+## 4.1 Prompt genérico para todo el CRM — Convenciones de rutas
 
-### 2.0.3 Estado técnico verificado al 2026-11-10
-- El espacio aislado `src/laravel/` ya contiene una aplicación Laravel mínima y reversible, sin mover ni sobrescribir la aplicación PHP heredada.
-- Se instalaron Laravel `13.39.0` y Livewire `4.4.8` mediante Composer y se generó `src/laravel/composer.lock`.
-- `php artisan about`, `php artisan route:list`, `php artisan package:discover` y la validación de sintaxis PHP fueron correctos.
-- La aplicación Laravel contiene el proveedor `SYS_USERS`, login, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica. La primera versión del login está disponible en el release activo; su estado y cobertura de pruebas se actualizan en la sección 25. La aceptación manual, cobertura integral y validación de producción siguen pendientes.
-- Vite/npm están autorizados para configurarse en desarrollo y generar assets finales preempaquetados. Al 2026-10-30 su configuración y validación final siguen pendientes; el usuario final no ejecutará npm ni Vite.
-- `SYS_SESSIONS` y `SYS_DRAFTS` forman parte del estado técnico confirmado y cualquier cambio posterior requiere revisión y autorización separada conforme a las reglas SQL.
-- La regla de nombres minúsculos se mantiene para rutas, módulos y archivos de la aplicación CRM. Las clases Laravel deberán resolver explícitamente la tensión entre PSR-4, sensibilidad de mayúsculas del sistema de archivos y la nomenclatura histórica antes del empaquetado final.
-- La batería de pruebas se organizará en `src/laravel/tests/unit/`, `feature/`, `integration/`, `livewire/`, `security/`, `fixtures/` y `support/`. Los reportes temporales se conservarán en `src/laravel/storage/testing/` y no contendrán secretos.
-- Las pruebas funcionales e integración utilizarán una copia de desarrollo de MySQL/MariaDB. No se ejecutarán `DROP`, `TRUNCATE`, `migrate:fresh`, reemplazos masivos ni migraciones sobre la base real.
+Convenciones de rutas del CRM:
 
+- HOME y WWW son marcadores lógicos, no nombres literales de carpetas que deban asumirse en el servidor. HOME representa el HOME físico de la cuenta; WWW representa el árbol público real o DocumentRoot.
+- Resolver HOME y WWW según la configuración del entorno. No inferirlos por nombres de carpetas, nombres de usuario o rutas vecinas.
+- En tiempo de ejecución, __DIR__ es la ruta física de la carpeta que contiene el archivo PHP actual.
+- Usar rutas físicas privadas para configuración y almacenamiento persistente. No publicar secretos, configuración privada, dependencias ni almacenamiento.
+- No sobrescribir configuraciones, claves ni datos existentes sin autorización.
+- Si una ruta necesaria no puede resolverse con seguridad, detener la operación e informar el problema; no asumir una ubicación alternativa.
+- En el repositorio, `home/` y `home/public_html/` son carpetas literales; en el servidor, HOME y WWW son marcadores lógicos.
+- `.env` y `.env_prod` se guardan en el directorio privado de HOME.
+- Las ubicaciones de configuración y almacenamiento privados se definen en `docs/estructura_directorios_crm.md`; ante una diferencia, rige ese documento.
 
-### 2.1. Rutas Locales y del Servidor
+## 4.2 Rutas Locales y del Servidor
 - **Directorio base de trabajo en el equipo local:** `c:/Users/phhector/Documents/0_PGM_PHP/CRM_WRK/CRM_GITHUB/`
 -- a partir de ahora te paso los subdirectorios en lugar de la ruta completa, tomar "Directorio base de trabajo en el equipo local:" como referencia y agrear al final los subdirectorios 
 - **Subdirectorio de Directivas o Agents:** `agents/`
@@ -307,7 +205,7 @@ Ante cualquier duda sobre la procedencia de un material o sobre el alcance de un
 - **Ruta Absoluta Interna:** Definida con constantes basadas en `__DIR__` para inclusiones locales vía sistema de archivos.
 - La regla histórica de nombres minúsculos aplica al PHP legado. En Laravel respetar PSR-4 y la estructura nativa aprobada; resolver explícitamente compatibilidad con mayúsculas antes del empaquetado.
 
-#### Mapeo de despliegue y URL pública
+### 4.2.1 Mapeo de despliegue y URL pública
 - En el diseño objetivo, Laravel permanece privado bajo `home/crm/current/` y solo `home/public_html/crm/` expone la entrada web y recursos de CRM. `home/public_html/` puede servir otros propósitos. No publicar `home/crm/legacy/src/`, `vendor/`, `.env` ni `storage/`.
 - Las URL públicas de instalador1 e instalador2 se construyen desde `BASE_URL` y apuntan a `WWW/instalador1/` y `WWW/instalador2/`, respectivamente. Sus entradas deben aplicar los controles de instalación, autorización, HTTPS y CSRF pertinentes.
 - Nunca se debe publicar ni generar una URL que contenga `/src/`.
@@ -315,9 +213,7 @@ Ante cualquier duda sobre la procedencia de un material o sobre el alcance de un
 - Las entradas de instalador2 se ubican bajo `BASE_URL . '/instalador2/'`.
 - El valor interno de `$_SESSION['BASE_URL']` se normaliza sin barra final. Las barras finales de los ejemplos de URL son únicamente notación pública convencional.
 
-
-
-#### Estructura objetivo futura — documentos 03 y 16
+### 4.2.2 Estructura objetivo futura — documentos 03 y 16
 El diseño aprobado es conceptual y separa el espacio privado de asistencia, la aplicación y la entrada pública:
 
 - En la raíz privada de trabajo se conservan agents/, database/, dev_state/, docs/, scripts/, skills/, specs/ y temp/.
@@ -325,8 +221,108 @@ El diseño aprobado es conceptual y separa el espacio privado de asistencia, la 
 - Las versiones se publican bajo home/crm/releases/<version>/; los datos persistentes y .env quedan en home/crm/shared/; home/crm/current apunta al release activo.
 - La entrada web de CRM queda bajo `home/public_html/crm/`; el código, vendor, .env y storage no deben exponerse bajo WWW.
 - La estructura física local vigente se encuentra bajo `home/`: legado en `home/crm/legacy/src/`, releases Laravel en `home/crm/releases/`, datos persistentes y configuración en `home/crm/shared/`, y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros usos. La configuración del hosting sigue pendiente. En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción, DocumentRoot y permisos se verificarán antes del despliegue.
-- La estructura Laravel usa sus convenciones nativas; el árbol `home/crm/legacy/src/modules/` descrito en la sección 2.2 corresponde únicamente al PHP heredado.
-### 2.2. Arquitectura, estructura y nomenclatura de módulos
+- La estructura Laravel usa sus convenciones nativas; el árbol `home/crm/legacy/src/modules/` descrito en la sección 6.2 corresponde únicamente al PHP heredado.
+
+## 4.3 Archivos Protegidos (Prohibido Modificar o Sobrescribir)
+1. `home/crm/legacy/src/config/manual_config.php`
+2. `home/crm/legacy/src/config/credenciales_mysql.php`
+3. `database/computacioncom_crm.sql`
+4.  c:\Users\phhector\Documents\0_PGM\PHP\local-mysql-fullaccess.ini
+5.  c:\Users\phhector\Documents\0_PGM\PHP\computacion-mysql-fullaccess.ini
+
+## 4.4 Directiva aprobada — 2026-12-09: versiones públicas simultáneas y compatibilidad
+
+- Cada versión pública reside en `home/public_html/crm/<versión>/` e incluye sus entradas y recursos; se corresponde con `home/crm/releases/<versión>/`. Varias versiones pueden permanecer activas mediante URLs diferentes.
+- La entrada general `home/public_html/crm/index.php` redirige al CRM de la versión principal seleccionada. La fase primaria del instalador se entrega como un único `instalador.php`; no añadir un wrapper PHP de fase 1.
+- La base compartida debe mantener compatibilidad hacia atrás en esquema, lecturas, escrituras y datos para todas las versiones activas. Verificar cada versión antes de activar cambios y preservar los datos. Las sesiones y los archivos compartidos requieren diseño y pruebas de compatibilidad.
+- Esta directiva define la estructura objetivo y no acredita que esté implementada ni autoriza despliegues o modificaciones de datos.
+
+## 4.5 Directiva obligatoria — 2026-12-09: respeto de ambas estructuras
+
+- Es obligatorio respetar tanto la estructura de directivas, manuales y documentación de desarrollo de `docs/`, `agents/`, `skills/`, `specs/` y `dev_state/`, como la estructura de la aplicación y el instalador bajo `home/crm/` y `home/public_html/crm/`.
+- Consultar `docs/estructura_directorios_crm.md` antes de crear, mover o modificar archivos y mantener sus referencias actualizadas cuando se autoricen cambios de estructura. CRM e instalador comparten la misma release; los datos privados permanecen fuera del área pública.
+- Distinguir las ubicaciones implementadas en GitHub de las previstas o no verificadas en el servidor. Esta directiva no autoriza por sí sola despliegues, movimientos, cambios de código o datos.
+
+## 4.6 Directiva aprobada — 2026-12-09: estructura de directorios CRM
+
+- Consultar y respetar `docs/estructura_directorios_crm.md` al crear, modificar o mover archivos del proyecto.
+- Según la estructura aprobada el 2026-12-21, instalador1 reside en `WWW/instalador1/`, instalador2 en `WWW/instalador2/`, el código privado de CRM en `HOME/crm/` y el código público de CRM en `WWW/crm/`. Estas ubicaciones sustituyen el diseño objetivo anterior del instalador; su implementación sigue pendiente.
+- La estructura objetivo acordada ubica configuración y almacenamiento persistente en `home/.crm/`, y respaldos en `home/crm_backup/`, ambos fuera del área pública y de las releases. Las rutas anteriores se conservan hasta una transición verificada; no presumir que el objetivo ya está desplegado.
+- Los cambios autorizados de estructura deben reflejarse en el documento de referencia; esta directiva documental no mueve archivos, modifica código ni autoriza despliegues.
+
+# 5. Instalador
+
+> **Actualización documental 2026-12-19:** La instalación se hace en 2 partes (instalador1 e instalador2); ver `docs/desarrollo/directivas/instalador/README.md`. Se entregan dos ZIP. El usuario descomprime manualmente el ZIP del instalador PHP nativo; el instalador descomprime el ZIP de la aplicación. En el paso 1 se muestra el subdirectorio público donde se extrajo (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; se solicita la ruta física del HOME, se preparan directorios y se registra la configuración dinámica. Paso 2: `.env`; paso 3: `.crypto`; paso 4: base de datos. El usuario habilita temporalmente `o+w` en los directorios requeridos; al finalizar, el instalador aplica `o-w` a los directorios del CRM, salvo los necesarios para logs, sesiones, caché y almacenamiento. La implementación y las pruebas siguen pendientes.
+
+## 5.1 Directiva acordada — paquetes, rutas y permisos del instalador
+
+- El usuario descomprime manualmente el ZIP del instalador PHP nativo; no requiere Composer, Laravel ni herramientas adicionales. Luego carga el ZIP de la aplicación y el instalador lo descomprime en las rutas preparadas.
+- El paso 1 muestra el subdirectorio público (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; solicita HOME físico, crea directorios y registra las rutas en `<directorio público CRM>/.config/home_dir.php`.
+- `home_dir.php` determina dinámicamente HOME y el directorio privado de configuración `.config`; su información no debe descargarse directamente por HTTP.
+- El usuario concede temporalmente `o+w` a los directorios requeridos. Al finalizar toda la instalación se aplica `o-w` a los directorios del CRM, con escritura solo en ubicaciones runtime necesarias (logs, sesiones, caché y almacenamiento). No modificar permisos fuera del árbol CRM.
+- Pasos vigentes: 1 preparación de rutas/directorios/permisos; 2 `.env` conservando APP_KEY; 3 `.crypto`; 4 base de datos. No sustituir ni regenerar secretos por fallos de lectura o permisos.
+- El algoritmo acordado para datos nuevos propios del CRM es AES-256-GCM, con clave de 32 bytes, según el formato definido en 7.1.4. El formato, rotación, custodia y recuperación concretos siguen pendientes de definición e implementación.
+
+## 5.2 Directiva del instalador — organización por pasos
+
+- Consultar y mantener `docs/desarrollo/directivas/instalador/README.md` y el archivo de cada paso al diseñar o modificar el instalador. Distinguir lo implementado de lo pendiente y conservar las demás reglas y autorizaciones aplicables.
+
+## 5.3 Directiva vigente — 2026-12-21: instalador1 e instalador2
+
+- Esta directiva prevalece sobre las especificaciones anteriores que exigían un instalador exclusivamente Laravel.
+- **instalador1** es la fase primaria: reside en `WWW/instalador1/` y consta de un único archivo `instalador.php`, escrito en PHP nativo, autónomo de Laravel, Composer y Livewire.
+- **instalador2** es la fase posterior: reside en `WWW/instalador2/` y puede tener varios archivos, todos en PHP nativo. No es una fase Laravel. El paso 1 resuelve y muestra la ruta relativa y física de `WWW` contra el DocumentRoot.
+- La compatibilidad mínima del instalador nativo es PHP 8.0; CRM se mantiene en PHP 8.4.
+- Las dos fases preservan datos y configuraciones existentes. Las operaciones sensibles requieren HTTPS, autorización y protección CSRF; no exponer secretos ni ejecutar comandos arbitrarios. Verificar ambas fases y sus fallos de forma independiente.
+- El version.json de la raíz del repositorio es maestro; el empaquetado sincroniza su contenido con el release. En ejecución se consulta exclusivamente el version.json del release activo. El modo desarrollo requiere además desarrollo.json privado válido y autenticación de recuperación. En producción las herramientas de recuperación quedan excluidas.
+- Preservar datos existentes; no recrear bases ni alterar esquema sin autorización SQL separada. Verificar ambos niveles y sus fallos independientes antes de entregar el ZIP.
+
+## 5.4 Directiva aprobada — 2026-11-30: herramientas de desarrollo y recuperación
+
+- Incorporar un indicador booleano `desarrollo` en version.json sin incrementar la versión numérica. Solo el valor booleano true habilita la posibilidad de recuperación; false, ausencia o error deniegan el acceso. Conservar las reglas de versionado.
+- Requerir adicionalmente el archivo privado `home/crm/desarrollo.json`, fuera de public_html y del repositorio, con permisos restrictivos, habilitación explícita, hash Argon2id de la clave y lista de operaciones permitidas. Nunca guardar la clave en texto plano.
+- Si no existe GLOBAL_ADMIN, el instalador debe ofrecer el procedimiento de creación protegido por ambas habilitaciones y autenticación de recuperación. Si existe, no duplicarlo: recuperar explícitamente la cuenta seleccionada, conservando identificadores, relaciones y datos. Invalidar sesiones tras restablecer contraseña.
+- Herramientas previstas: creación y recuperación de GLOBAL_ADMIN, desbloqueo, cierre de sesiones, diagnóstico de BD y Laravel, limpieza de caché, verificación de directorios, errores e instalación. Cada operación requiere habilitación específica, confirmación cuando modifica estado y auditoría sin secretos.
+- Exigir HTTPS, protección CSRF, limitación de intentos y sesiones de recuperación breves. No permitir SQL arbitrario, comandos libres ni acceso a secretos. Ante fallos de validación, denegar por defecto.
+- En producción ignorar completamente desarrollo.json y excluir código y rutas de recuperación del paquete. Verificar mediante pruebas negativas. Preservar todos los datos existentes y las restricciones SQL.
+- La implementación será gradual y deberá verificarse antes de entregar el ZIP de pruebas; no considerar estas herramientas implementadas por el mero registro documental.
+
+# 6. Arquitectura y módulos
+
+> **Nota de nomenclatura (2026-12-09):** La documentación emplea `GLO_BRANCHES` como nombre acordado. Los ejemplos y diagnósticos históricos fueron normalizados: no prueban que el código antiguo o la base instalada ya usen ese nombre. Verificar el código y el esquema reales antes de actuar.
+
+## 6.1 REGLAS DE ARQUITECTURA, RUTAS Y ESTILOS
+
+### 6.1.1 para referirnos al trabajo actual de programacion el mismo se llama "CRM".
+
+### 6.1.2 Estado y alcance vigente
+- La solución objetivo comprende CRM Ventas, CRM Service y Administración Central como tres módulos de una aplicación Laravel.
+- El código Laravel existente corresponde a CRM Service; el trabajo sobre cada módulo futuro se limita a la etapa aprobada.
+- CRM Ventas forma parte de la arquitectura objetivo y no queda excluido permanentemente; su implementación se autoriza por etapas.
+- Los servicios comunes pueden atender los tres módulos objetivo dentro de la etapa aprobada, conservando sus límites y contratos.
+- La implementación y ejecución de cambios directos en la base SQL está pausada. Las decisiones SQL pendientes deben documentarse en `dev_state\questions\` y no convertirse en migraciones o cambios del dump sin autorización posterior.
+- El archivo `database/computacioncom_crm.sql` continúa protegido y no debe modificarse durante este período.
+- El estado técnico vigente se conserva en `dev_state\snapshots\2026-10-09-crm-servicio-prioridad.md`.
+- La implementación funcional objetivo se realizará en Laravel por etapas. La decisión de no migrar lógica PHP heredada no impide clasificar y mover archivos físicos según el plan de reorganización aprobado; no reutilizar ni modificar lógica heredada sin autorización.
+- La implementación conservará la base de datos existente y sus datos de prueba, notas de desarrollo, códigos postales, usuarios, sucursales e identificadores. El archivo `database/computacioncom_crm.sql` continuará protegido y `database/cambios2.sql` documentará los cambios estructurales propuestos.
+- La arquitectura objetivo y sus servicios compartidos abarcan los tres módulos; RBAC, sesiones, auditoría, seguridad y reversión siguen las decisiones vigentes de los documentos 00–16.
+- No se crearán tablas paralelas de usuarios, roles o sucursales propias de Laravel. Laravel deberá integrarse con `SYS_USERS`, `GLO_BRANCHES`, `SYS_AUDIT_LOGS`, `SYS_ERRORLOG` y las tablas de recuperación existentes.
+- La implementación no se considerará lista para uso hasta completar pruebas de autenticación, RBAC, sucursales, sesiones, auditoría, seguridad, responsive y reversión sobre una copia de desarrollo de la base.
+
+### 6.1.3 Arquitectura objetivo Laravel y dependencias
+- La versión objetivo será **Laravel 13**, con **PHP 8.3 o superior**.
+- Se utilizará **Blade** para las vistas, **Livewire 4** para componentes reactivos con estado de servidor y **Alpine.js** para interacción local del navegador. Livewire incluye su propia instancia de Alpine; no se cargará Alpine dos veces. **Tailwind CSS** será el sistema de utilidades visuales del frontend y se integrará mediante Vite.
+- **Vite** se utilizará para compilar CSS y JavaScript en assets de producción. Tailwind CSS se ejecutará únicamente durante el desarrollo y empaquetado, generando assets compilados que se entregarán con la aplicación. Composer y npm serán herramientas de desarrollo y compilación, no requisitos para el usuario final.
+- El despliegue entregará `vendor/`, assets compilados y archivos necesarios ya preparados. El usuario final no ejecutará `composer require`, `composer install`, `npm install` ni procesos de compilación.
+- Los componentes visuales internos del proyecto se identificarán como `crm_ui`. Los componentes `crm_ui` podrán utilizar clases utilitarias de Tailwind, siempre que respeten la plantilla corporativa, las paletas aprobadas, la tipografía, la escala visual, la distribución responsive y las reglas de accesibilidad del CRM. Si se mantienen dentro del árbol PHP legado, su ubicación será `src/vendor/crm_ui/`; dentro de la aplicación Laravel se respetará la estructura nativa de Laravel y se podrá exponer el paquete interno mediante autoload de Composer.
+- La autorización no utilizará indicadores administrativos legados, `USER_ROLE` ni roles implícitos de Laravel. `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS` serán las fuentes autorizadas del rol, grupos, alcance y acciones.
+- Laravel utilizará un proveedor de usuario personalizado sobre `SYS_USERS`. `USER_DISABLED`, `SESSION_VERSION`, `REQUIERES_PSW_CHANGE`, `BRANCH_ID` y la selección de sucursal se validarán mediante middleware y servicios propios.
+- Gates, Policies y middleware solo serán capas de integración; no podrán conceder permisos que no estén declarados en `SYS_GROUP_PERMISSIONS` ni permitidos por `SYS_USERS.ROLE`.
+- La primera implementación se validará contra MySQL/MariaDB, que es el motor del dump actual. La compatibilidad PostgreSQL se tratará mediante adaptadores y pruebas separadas, sin alterar el esquema actual por suposiciones de portabilidad.
+- Las sentencias SQL nuevas deberán utilizar sintaxis y operaciones compatibles con MySQL/MariaDB y PostgreSQL siempre que sea técnicamente posible. Las funciones, tipos, operadores, índices o consultas específicas de un motor deberán aislarse mediante adaptadores o condiciones explícitas, documentarse y probarse en el motor correspondiente.
+- Las migraciones deberán ser aditivas, reversibles y conservar los datos existentes. Quedan prohibidos `DROP`, `TRUNCATE`, reemplazos masivos y `migrate:fresh` sobre la base real.
+
+## 6.2 Arquitectura, estructura y nomenclatura de módulos
 
 Las tablas se organizan mediante un prefijo de sistema y el nombre de la entidad:
 
@@ -378,7 +374,7 @@ home/crm/legacy/src/modules/sys/users/users_repository.php
 
 Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede incluir sus assets y convenciones nativas; sus módulos objetivo son Ventas, Service y Shared, con límites y contratos explícitos.
 
-#### Integridad referencial de sucursales y entidades
+### 6.2.1 Integridad referencial de sucursales y entidades
 - `BRANCH_ID` en las tablas del CRM  representa una sucursal real y debe referenciar `GLO_BRANCHES.BRANCH_ID` mediante una clave foránea.
 - Las relaciones de sucursal aplicadas incluyen GLO_CURRENCY_BCH, SERVICE_TXT_PRESUP, GLO_CONTACTS_MAIN, GLO_INVS_HEADER, SERVICE_KIND, GLO_STK_ITEMS_MAIN, SERVICE_SVC_PARTS, GLO_CONTACTS_BRANCH, SERVICE_TXT_IN, SYS_USERS, SERVICE_TXT_OBSERV, SERVICE_STATUS, GLO_STK_ITEMS_BRANCH, GLO_STK_ITEMS_MOV, SYS_AUDIT_LOGS, SYS_ERRORLOG, SERVICE_SVC_ORDERS, GLO_BRANCH_CONFIG, SERVICE_CST_PAYM_TYPE,GLO_BRANCH_TABLES, SYS_DRAFTS. 
 - STK_ID representa un item en stock en las tablas del CRM y debe referenciar  `GLO_STK_ITEMS_MAIN.STKD_ID` mediante una clave foránea.
@@ -387,17 +383,35 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 - Antes de agregar una clave foránea se deben igualar tipo, tamaño y signo de las columnas relacionadas y verificar que no existan registros huérfanos.
 - `BRANCH_ID = 0` representa únicamente la vista consolidada en sesión. No se debe persistir en columnas que referencien `GLO_BRANCHES.BRANCH_ID`.
 
-### 2.3. Archivos Protegidos (Prohibido Modificar o Sobrescribir)
-1. `home/crm/legacy/src/config/manual_config.php`
-2. `home/crm/legacy/src/config/credenciales_mysql.php`
-3. `database/computacioncom_crm.sql`
-4.  c:\Users\phhector\Documents\0_PGM\PHP\local-mysql-fullaccess.ini
-5.  c:\Users\phhector\Documents\0_PGM\PHP\computacion-mysql-fullaccess.ini
+## 6.3 Claves foráneas (aprobado 2026-10-30)
 
+- La regla general para las claves foráneas de CRM Servicio es `ON DELETE RESTRICT` y `ON UPDATE RESTRICT`.
+- Cuando el adaptador de otro motor lo requiera, `NO ACTION` será el equivalente permitido.
+- No se utilizarán `CASCADE` ni `SET NULL` para sucursales, usuarios, movimientos, órdenes, detalles, configuraciones o históricos sin una aprobación específica posterior.
+- Las relaciones `BRANCH_ID -> GLO_BRANCHES.BRANCH_ID` deberán utilizar `RESTRICT` y los identificadores de sucursal serán inmutables.
+- `SERVICE_STK_STMO.STK_ID -> SERVICE_STK_ITEMS.STK_ID`, `SERVICE_SVC_PARTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID`, `SERVICE_SVC_TEXTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID` y `GLO_STK_ITEMS_MOV.USERS_ID -> SYS_USERS.USERS_ID` deberán utilizar `RESTRICT` en eliminación y actualización.
+- `BRANCH_ID = 0` existe exclusivamente en sesión para la vista consolidada y nunca se persiste en una columna protegida por una FK de sucursal.
+- Antes de crear o corregir una FK se deben validar tipos, signo, tamaño, índices, duplicados y registros huérfanos. `database/cambios7.sql` contiene la política y las consultas de verificación; no autoriza por sí mismo la ejecución de DDL.
 
-### 2.4. BASE_URL, sucursales, cifrado y configuración dinámica
+## 6.4 Dependencias y empaquetado (aprobado 2026-10-30)
 
-#### Instrucciones de Configuración Dinámica del BASE_URL
+- Antes del empaquetado final se debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^7.4` (`>=7.4 <8.0`), PHPUnit 12 para desarrollo y los assets Vite compilados. Esta versión sustituye el requisito anterior de PHPMailer 6.x por los avisos de seguridad publicados para esa rama.
+- También deben estar disponibles `PDO`, `pdo_mysql`, `OpenSSL`, `JSON` y `mbstring`.
+- Laravel y Livewire están bloqueados actualmente en `13.48.0` y `4.4.13`; la versión exacta de PHPMailer debe quedar fijada en `composer.lock` y su clase debe poder cargarse.
+- Vite/npm quedan autorizados únicamente para desarrollo, compilación y empaquetado. El usuario final recibirá `vendor/` y assets compilados y no ejecutará Composer, npm ni Vite.
+- Alpine.js no se cargará dos veces: se utilizará la instancia integrada por Livewire.
+
+## 6.5 Directiva aprobada — 2026-12-09: documentación de funciones y procesos
+
+- Mantener los manuales de usuario y administración en `docs/manuales/` y la documentación técnica en `docs/desarrollo/`; los manuales existentes conservan sus rutas hasta una reorganización autorizada.
+- Documentar funciones y métodos propios nuevos y mantener sus fichas al cambiar su contrato, comportamiento, ubicación o estado. El índice general es `docs/desarrollo/funciones.md`; agrupar fichas en `docs/desarrollo/modulos/<tema>/funciones/` y procesos paso a paso en `procesos/`.
+- Registrar clase, espacio de nombres y visibilidad cuando corresponda; distinguir lo implementado y verificado de las propuestas y no incluir secretos. Actualizar los índices y enlaces al agregar, modificar o retirar documentación.
+
+# 7. Configuración, proxy y cifrado
+
+## 7.1 BASE_URL, sucursales, cifrado y configuración dinámica
+
+### 7.1.1 Instrucciones de Configuración Dinámica del BASE_URL
 1. Lectura y Almacenamiento Inicial (index.php):
 	• Al ejecutarse el archivo principal index.php, la aplicación debe detectar dinámicamente la URL base desde la solicitud HTTPS, incluyendo el subdirectorio donde se encuentre instalado CRM.
 	• Inmediatamente después de detectarla, debe guardarla una sola vez en la sesión de PHP inicializando session_start() y asignando el valor a $_SESSION['BASE_URL'].
@@ -408,10 +422,8 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 	• En su lugar, cada archivo debe iniciar sesión con session_start(); en su cabecera y consumir dinámicamente el valor almacenado mediante $_SESSION['BASE_URL'].
 3. Uso Obligatorio:
 	• Esta variable de sesión se debe utilizar obligatoriamente para construir todas las rutas absolutas de los enlaces HTML, la inclusión de archivos CSS, la carga de imágenes y el direccionamiento de cualquier recurso público del sistema.
-    
-    
 
-#### Instrucciones de BRANCH o sucursal
+### 7.1.2 Instrucciones de BRANCH o sucursal
     - En "CRM" vamos a utilizar BRANCHES o SUCURSALES con el identificador BRANCH_ID que es un campo de mysql en todas las tablas y su valor se debe cotejar y sacar informacion de la tabla: "GLO_BRANCHES"
     - Durante la instalación, la sucursal principal de CRM Service deberá crearse o verificarse en `GLO_BRANCHES` con `BCH_CRM = 2` y `BCH_HQ = 1`.
     - Para `BCH_CRM = 2` no puede existir más de una sucursal con `BCH_HQ = 1`.
@@ -427,7 +439,7 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
       
     - definicion de los campos y aplicacion dentro de ""
 
-#### Configuración por sucursal y selección en el login
+### 7.1.3 Configuración por sucursal y selección en el login
 - `SYS_USERS.BRANCH_ID` representa la sucursal predeterminada del usuario; no se agregará otro campo para este propósito.
 - El login debe mostrar todas las sucursales activas de `GLO_BRANCHES` en un desplegable.
 - Si la sucursal predeterminada está deshabilitada, se seleccionará la primera sucursal activa.
@@ -437,20 +449,20 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 - En vista consolidada (`BRANCH_ID = 0`) solo se permitirán operaciones `READ`, `LIST` y `UPDATE` desde los menús correspondientes. Se denegarán `CREATE`, `DELETE`, `DISABLE` y toda operación que requiera una sucursal concreta.
 - La sucursal elegida se guardará en `$_SESSION['BRANCH_ID']` y se utilizará para las consultas y operaciones de la sesión.
     - Si no existen sucursales activas, los usuarios normales no podrán ingresar. Un usuario con `SYS_USERS.ROLE = GLOBAL_ADMIN` y permisos globales activos en `SYS_GROUP_PERMISSIONS` podrá ingresar para crear o habilitar sucursales y luego deberá seleccionar una sucursal activa para operar normalmente.
-- La clave AES, el IV y la configuración SMTP se resolverán conforme al criterio de configuración vigente; la clave AES y el IV son globales y compartidos por todas las sucursales.
+- La clave AES y la configuración SMTP se resolverán conforme al criterio de configuración vigente; la clave AES es global y compartida por todas las sucursales.
 - Una sucursal con `BCH_DISABLED = 1` no podrá recibir nuevos registros ni operaciones de modificación; únicamente se permitirán consultas y listados (`READ` y `LIST`).
 - Si una sucursal activa se deshabilita durante una sesión, CRM mostrará un mensaje HTML claro, registrará el evento en `SYS_ERRORLOG`, bloqueará las operaciones de escritura y cerrará la sesión de forma segura.
 
-#### Criptografía global compartida
-- CRM utilizará una única clave AES-256 de 32 bytes y un único IV de 16 bytes, compartidos por todas las sucursales.
-- La clave se guardará en `SYS_CONFIG` con `CONFIG_ID = 'DEFAULT_PU_KEY_____1'` y el IV con `CONFIG_ID = 'DEFAULT_PU_IV______1'`, sin resolverlos por `BRANCH_ID`.
-- La clave y el IV se generarán automáticamente durante la instalación; no se generarán nuevos valores al crear una sucursal.
-- La misma clave e IV se utilizarán para los campos cifrados de todas las sucursales.
-- Durante la pantalla inicial de instalación se mostrarán temporalmente los valores generados en campos HTML editables, con una advertencia explícita de que son aleatorios y fueron generados en ese momento. El usuario podrá aceptarlos o reemplazarlos por valores válidos.
-- La pantalla podrá mostrar un comando de shell opcional para generar valores alternativos. La ejecución del comando será responsabilidad del usuario y el instalador deberá validar nuevamente los valores antes de guardarlos.
+### 7.1.4 Criptografía global compartida
+- CRM utiliza una única clave AES-256 de 32 bytes para todo el sistema. No existen claves por sucursal. Cada dato se cifra con AES-256-GCM y se guarda en su mismo campo de texto como un único valor `v1:` + Base64, que incluye todo lo necesario para descifrarlo y verificarlo. Cifrar dos veces el mismo dato debe producir resultados distintos; se prohíben los valores de inicialización fijos. Antes de guardar se comprueba la capacidad del campo y nunca se trunca el valor.
+- La clave se guardará en el directorio privado `<HOME>/.config/`, en la ruta que define el instalador, fuera del directorio público y de la base de datos. El archivo tendrá permisos restrictivos y no se regenerará ante fallos de lectura.
+- La clave se generará automáticamente durante la instalación; no se generarán nuevos valores al crear una sucursal.
+- La misma clave se utilizará para los campos cifrados de todas las sucursales.
+- Durante la pantalla inicial de instalación se mostrará temporalmente la clave generada en un campo HTML editable, con una advertencia explícita de que es aleatoria y fue generada en ese momento. El usuario podrá aceptarla o reemplazarla por un valor válido.
+- La pantalla podrá mostrar un comando de shell opcional para generar un valor alternativo. La ejecución del comando será responsabilidad del usuario y el instalador deberá validar nuevamente el valor antes de guardarlo.
 - Fuera de la pantalla temporal de instalación, las claves y los IV nunca se mostrarán. No se registrarán en logs, mensajes de error, emails, auditorías ni trazas.
 
-#### Proxies inversos
+### 7.1.5 Proxies inversos
 - CRM debe operar mediante HTTPS.
 - CRM va a funcionar en el mayoría de los casos sin proxy, durante el desarrollo, no se usa ningún tipo de proxy. *** NO CAMBIAR ESTA REGLA ***
 - CRM considerar todas las preguntas sobre proxies contestadas en esta sección hasta que lleguemos a la version de producción 1.xxxx *** NO CAMBIAR ESTA REGLA ***
@@ -459,82 +471,40 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 - No se confiará en encabezados reenviados enviados directamente por el cliente.
 - El proxy debe conservar correctamente host, puerto, subdirectorio y HTTPS.
 - Las restricciones operativas están documentadas en `docs/requisitos_proxy.md`.
-      
-#### Instrucciones de CAMBIO DE IP EN SESSION()
-    - si cambia la IP remota desde donde se conecta el usuario se debe pedir el login de nuevo.
 
-#### Instrucciones de CONFIGURACION DE ACCESO A MYSQL
+### 7.1.6 Instrucciones de CONFIGURACION DE ACCESO A MYSQL
     - Durante la instalación, el usuario ingresará temporalmente los datos MySQL mediante una pantalla HTML.
     - El instalador generará el contenido de `.htaccess` y explicará que debe guardarse conservando el punto inicial en el mismo directorio que `index.php`.
     - Durante el uso normal, el acceso se hará mediante variables de entorno definidas por `.htaccess`.
     - Estas se leen en home/crm/legacy/src/config/credenciales_mysql.php; este archivo no debe ser modificado.
     - Durante la instalación se preguntará si puede crearse una base temporal para pruebas de restauración, su nombre y si utilizará las mismas credenciales o credenciales diferentes. Las credenciales de prueba se almacenarán cifradas en `SYS_CONFIG`.
 
-#### Directorio privado de archivos
+### 7.1.7 Directorio privado de archivos
     - Durante la instalación se solicitará crear un directorio privado llamado `archivos_crm` para backups y archivos internos.
     - Se preferirá una ubicación fuera del acceso público web.
     - El instalador validará directamente que PHP pueda crear, escribir, leer y eliminar un archivo de prueba; no dependerá de conocer el nombre de usuario del servidor.
     - No se otorgarán permisos generales de lectura y escritura si pueden evitarse.
 
+## 7.2 Proxy inverso (aprobado 2026-10-30)
 
-    
-    
-### 2.4.1. Inventario, catálogo y movimientos de stock
-- `GLO_STK_ITEMS_MAIN.STK_ID` identifica el artículo y `BRANCH_ID` identifica la sucursal real.
-- `GLO_STK_ITEMS_MAIN.STK_QUANTITY` utiliza `DECIMAL(28,8) NULL DEFAULT NULL`. `NULL` significa que la cantidad inicial está pendiente de determinar; no equivale automáticamente a stock cero en las consultas de presentación.
-- En el primer ingreso, la lógica transaccional tratará un saldo `NULL` como cero, registrará el ingreso y dejará `STK_QUANTITY` con el saldo numérico resultante.
-- Todos los ingresos por compra y todos los egresos por venta deben registrarse en `GLO_STK_ITEMS_MOV`.
-- `GLO_STK_ITEMS_MOV.QUANTITY` utiliza `DECIMAL(28,8) NOT NULL` y siempre almacena una cantidad positiva. `IN_OUT` define si la cantidad se suma o se resta.
-- Los tipos permitidos son `PURCHASE`, `SALE`, `PURCHASE_RETURN`, `SALE_RETURN`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`, `TRANSFER_IN`, `TRANSFER_OUT`, `REPAIR_IN` y `REPAIR_OUT`.
-- La correspondencia de dirección es: `PURCHASE`, `SALE_RETURN`, `ADJUSTMENT_IN`, `TRANSFER_IN` y `REPAIR_IN` usan `IN_OUT = 'I'`; `SALE`, `PURCHASE_RETURN`, `ADJUSTMENT_OUT`, `TRANSFER_OUT` y `REPAIR_OUT` usan `IN_OUT = 'O'`.
-- Una transferencia siempre genera dos movimientos dentro de la misma transacción: `TRANSFER_OUT` en la sucursal origen y `TRANSFER_IN` en la sucursal destino, vinculados por el mismo `TRANSFER_ID`.
-- Las operaciones comerciales y de reparación deben conservar `REFERENCE_TYPE` y `REFERENCE_ID`. Los ajustes deben incluir una explicación no vacía en `MOV_NOTES`.
-- `MOV_REQUEST_ID` es un UUID v4 generado por el servidor, obligatorio y único. El mismo valor se guarda en `SYS_AUDIT_LOGS.AUDIT_REQUEST_ID` para correlacionar la operación y su auditoría.
-- `GLO_STK_ITEMS_MOV.USERS_ID` es obligatorio y referencia `SYS_USERS.USERS_ID` con `RESTRICT`/`NO ACTION`. Los movimientos confirmados son inmutables; las correcciones se realizan mediante nuevos movimientos compensatorios.
-- Las transferencias y cualquier actualización de saldo deben ejecutarse dentro de una transacción con bloqueo pesimista de la fila del artículo (`SELECT ... FOR UPDATE`). El INSERT del movimiento y la actualización del saldo deben confirmarse juntos o revertirse juntos.
-- El stock negativo solo se permite cuando `GLO_STK_ITEMS_MAIN.STK_NEGATIVE_ENABLED = '1'`. En cualquier otro caso, el egreso se rechaza sin insertar movimiento ni actualizar el saldo.
-- El rechazo por stock insuficiente usa el código `VALIDATION-STOCK-001`, muestra un mensaje HTML seguro con stock disponible y cantidad solicitada, y se registra exclusivamente en `SYS_AUDIT_LOGS` como `AUDIT_APP = 'SERVICE'`, `AUDIT_TYPE = 'VALIDATION'`, `AUDIT_TABLE = 'GLO_STK_ITEMS_MOV'` y `AUDIT_RESULT = 'REJECTED'`. Esta es una excepción específica a la regla general de registro en `SYS_ERRORLOG`.
-- Todo fallo inesperado posterior al inicio de una transacción ejecuta `ROLLBACK`, informa al usuario con un código seguro y registra el rollback en `SYS_ERRORLOG` mediante una conexión independiente para impedir que el registro sea revertido.
+- El wizard debe preguntar si CRM funciona detrás de un proxy y, en caso afirmativo, solicitar topología, proxies encadenados, IP/CIDR confiables IPv4/IPv6, encabezados aceptados, hosts públicos autorizados y política ante encabezados inválidos.
+- Sin proxy configurado, CRM ignora `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For` y `Forwarded`.
+- Los encabezados reenviados solo se aceptan cuando `REMOTE_ADDR` pertenece a un proxy confiable declarado.
+- La configuración será editable durante el instalador y posteriormente únicamente por `GLOBAL_ADMIN`, con validación, confirmación y auditoría.
+- El desarrollo local opera sin proxy. La topología de hosting/producción debe verificarse; no asumir HTTPS directo ni proxy activo.
 
-### 2.5. Tipografía y Escala CSS Corporativa
-- Tailwind no autoriza estilos arbitrarios que contradigan la identidad corporativa. Su configuración deberá definir tokens para colores, tipografía, tamaños, espaciados y breakpoints aprobados. Las páginas operativas, administrativas, listados, formularios y errores continuarán utilizando la plantilla corporativa.
-- **Fuente Global:** `font-family: "Helvetica LT W01 Roman", Helvetica, "Open Sans", Arial, sans-serif;`
-- **Escala de Tamaños:**
-  - `TÍTULO`: `font-size: 1.7em; font-weight: 700;`
-  - `SUBTÍTULO`: `font-size: 1.5em; font-weight: 600;`
-  - `ENCABEZADO DEL MENU`: `font-size: 0.84em; font-weight: 600;`
-  - `ITEM DEL MENU`: `font-size: 0.72em; font-weight: 500;`
-  - `TEXTO`: `font-size: 1.2em; font-weight: 500;`
+## 7.3 acceso mysql
+- Las credenciales de acceso a mysql están en: c:/Users/phhector/Documents/0_PGM/PHP/CRM_WRK/ACCESS/local-mysql-fullaccess.ini
+- Te doy acceso al archivo 
 
----
+## 7.4 Proxy y entornos
+- El desarrollo local puede ejecutarse directamente, sin proxy. No inferir por esto la topología del hosting ni de producción; ambas deben verificarse durante el diagnóstico autorizado.
+- Los requisitos futuros de proxy están en docs/requisitos_proxy.md. Solo se aceptarán encabezados reenviados desde proxies explícitamente confiables y configurados. No habilitar soporte basándose en una suposición sobre el hosting.
+- La configuración o el despliegue en un servidor requiere la autorización correspondiente y pruebas del entorno real.
 
-## 3. LÓGICA Y CONTROL DE DEPURACIÓN (DEBUG)
+# 8. Usuarios, sesiones y seguridad
 
-### 3.1. Validación del Entorno
-- La función global `sys_debug()` está definida en `manual_config.php` (no recibe parámetros y retorna un `int`).
-- La función de persistencia es `sys_save_debug()`, ubicada en `home/crm/legacy/src/libs/sys_debug.php`.
-
-### 3.2. Estructura de Llamada Limpia
-- **PROHIBIDO:** No encapsular llamadas de log en bloques condicionales `if (sys_debug())`.
-- La evaluación del nivel se realiza internamente dentro de `sys_save_debug()`. Solo persistirá el registro si `sys_debug()` es mayor o igual al parámetro `LEVEL` provisto en la función (y si `sys_debug() > 0`).
-
-### 3.3. Argumentos Obligatorios de `sys_save_debug()`
-El orden y origen de los parámetros en la llamada debe ser estrictamente:
-
-
-1. `SL_LEVEL` (Integer): Configurado manualmente (ej: 1, 2, 3).
-2. `SL_ACTION` (String): Texto descriptivo de la acción.
-3. `SL_TYPE` (String): Tipo de log.
-4. `SL_TABLE` (String): Tabla afectada o contexto operacional.
-5. `SL_USER` (String): Identificador del usuario actual en sesión.
-6. `SL_INFO` (String/JSON): Datos detallados de depuración.
-7. `BRANCH_ID` (Integer): ID de la sucursal persistente asociada al evento. No puede ser `0`; la vista consolidada solo existe en sesión.
-
-*Nota: Los campos `SL_DATE` y `SL_TIME` los autogenera internamente la función.*
-
----
-
-## 4. DIRECTIVAS DE SEGURIDAD ESTRICTA (OWASP TOP 10)
+## 8.1 DIRECTIVAS DE SEGURIDAD ESTRICTA (OWASP TOP 10)
 
 1. **Prevención de Inyecciones SQL:** Queda estrictamente prohibida la concatenación de variables en consultas. Todo acceso a la base de datos `c8220_crm` se realiza mediante PDO empleando exclusivamente **Consultas Preparadas** (Prepared Statements) con parámetros enlazados.
 2. **Prevención de XSS:** Toda información proveniente del usuario o de la base de datos debe escaparse antes de ser renderizada en el HTML usando `htmlspecialchars($dato, ENT_QUOTES, 'UTF-8')`.
@@ -574,7 +544,7 @@ El orden y origen de los parámetros en la llamada debe ser estrictamente:
    - `BACKUP_OPERATOR` solo podrá ejecutar el `Backup Global Completo`; no podrá ejecutar el `Backup de Purga`.
 - `BACKUP_OPERATOR` tendrá una interfaz exclusiva: solo podrá ver y utilizar la opción `Backup Global Completo`; no podrá ver ningún otro menú, submenú u opción del CRM.
 - La operación de `BACKUP_OPERATOR` se documenta en `docs/manual_operador_backup.md`; ese manual no amplía sus permisos y debe mantenerse alineado con estas restricciones.
-7. **Mensajes y registro de Errores:** No mostrar jamás errores internos, trazas SQL, claves, IV, contraseñas, tokens o rutas del sistema, excepto la visualización temporal de la clave AES y el IV en la pantalla inicial de instalación autorizada, según la sección de criptografía. Cuando un error impida completar una tarea se debe mostrar un mensaje claro con un código `CATEGORIA-COMPONENTE-NNN`, registrar el detalle seguro y documentar la solución en `docs/manual_mantenimiento.md`.
+7. **Mensajes y registro de Errores:** No mostrar jamás errores internos, trazas SQL, claves, IV, contraseñas, tokens o rutas del sistema, excepto la visualización temporal de la clave AES en la pantalla inicial de instalación autorizada, según la sección de criptografía. Cuando un error impida completar una tarea se debe mostrar un mensaje claro con un código `CATEGORIA-COMPONENTE-NNN`, registrar el detalle seguro y documentar la solución en `docs/manual_mantenimiento.md`.
    - Todo `ROLLBACK` ejecutado por CRM, tanto por un fallo como por una cancelación controlada, deberá registrarse obligatoriamente en `SYS_ERRORLOG` después de revertir la transacción. El registro deberá realizarse mediante una transacción o conexión independiente para impedir que también sea revertido, y deberá incluir como mínimo el usuario, la sucursal real o `NULL` para operaciones globales, la acción, el contexto o tabla, el motivo seguro, el código, la severidad, el identificador de solicitud y la fecha/hora. Nunca se registrarán SQL, credenciales, claves, IV, tokens ni trazas sensibles.
    - Después de cada `ROLLBACK`, CRM deberá informar al usuario mediante un mensaje HTML claro y seguro que la operación fue cancelada y revertida, incluyendo el código de referencia correspondiente. La notificación no deberá revelar detalles internos ni información protegida.
 8. **Tabla de errores:** Los errores se registran en `SYS_ERRORLOG`, separada de `SYS_AUDIT_LOGS`, que concentra la auditoría funcional y de seguridad. Debe incluir como mínimo identificador autoincremental, sucursal opcional, fecha/hora, código, nivel, tipo, acción, tabla, usuario, mensaje seguro, detalle técnico, identificador de solicitud, IP, URI, método HTTP y estado de resolución.
@@ -582,17 +552,38 @@ El orden y origen de los parámetros en la llamada debe ser estrictamente:
 10. **Tipos de registros:** `CONFIG`, `SECURITY`, `DATABASE`, `SESSION`, `AUTH`, `VALIDATION`, `CONCURRENCY` y `SYSTEM` corresponden a errores; `USER_CHOICE` corresponde exclusivamente a decisiones informativas del usuario y no constituye un error.
 11. Los registros `USER_CHOICE` usarán códigos separados con el formato `CHOICE-COMPONENT-NNN`, sin reutilizar códigos de error `CATEGORIA-COMPONENTE-NNN`. La decisión de no ejecutar una prueba de restauración usará `CHOICE-BACKUP-001` y nivel informativo `1`.
 
----
+## 8.2 LÓGICA Y CONTROL DE DEPURACIÓN (DEBUG)
 
-## 5. CONTROL DE SESIÓN Y AUDITORÍA DE INGRESO
+### 8.2.1 Validación del Entorno
+- La función global `sys_debug()` está definida en `manual_config.php` (no recibe parámetros y retorna un `int`).
+- La función de persistencia es `sys_save_debug()`, ubicada en `home/crm/legacy/src/libs/sys_debug.php`.
 
-### 5.1. Control de Sesión Dinámica
+### 8.2.2 Estructura de Llamada Limpia
+- **PROHIBIDO:** No encapsular llamadas de log en bloques condicionales `if (sys_debug())`.
+- La evaluación del nivel se realiza internamente dentro de `sys_save_debug()`. Solo persistirá el registro si `sys_debug()` es mayor o igual al parámetro `LEVEL` provisto en la función (y si `sys_debug() > 0`).
+
+### 8.2.3 Argumentos Obligatorios de `sys_save_debug()`
+El orden y origen de los parámetros en la llamada debe ser estrictamente:
+
+1. `SL_LEVEL` (Integer): Configurado manualmente (ej: 1, 2, 3).
+2. `SL_ACTION` (String): Texto descriptivo de la acción.
+3. `SL_TYPE` (String): Tipo de log.
+4. `SL_TABLE` (String): Tabla afectada o contexto operacional.
+5. `SL_USER` (String): Identificador del usuario actual en sesión.
+6. `SL_INFO` (String/JSON): Datos detallados de depuración.
+7. `BRANCH_ID` (Integer): ID de la sucursal persistente asociada al evento. No puede ser `0`; la vista consolidada solo existe en sesión.
+
+*Nota: Los campos `SL_DATE` y `SL_TIME` los autogenera internamente la función.*
+
+## 8.3 CONTROL DE SESIÓN Y AUDITORÍA DE INGRESO
+
+### 8.3.1 Control de Sesión Dinámica
 Cada cabecera de módulo debe validar una sesión activa. Se debe implementar una revalidación forzosa de credenciales cada **1 hora**. Este contador debe ser **dinámico**: el tiempo expira tras 1 hora de inactividad absoluta, reiniciándose desde cero con cada nueva interacción detectada del usuario.
 
-### 5.2. Auditoría automatizada de autenticación
+### 8.3.2 Auditoría automatizada de autenticación
 Cada intento de autenticación se registra en `SYS_AUDIT_LOGS`. Un login exitoso utiliza `AUDIT_ACTION = 'LOGIN_SUCCESS'`; un rechazo utiliza `AUDIT_ACTION = 'LOGIN_REJECTED'`. Se registran el usuario disponible, resultado, IP, URI, método, fecha/hora y una explicación segura. Nunca se registra la contraseña ni se revela si el `LOGIN_ID` existe.
 
-### 5.3. Notificaciones y mantenimiento de errores
+### 8.3.3 Notificaciones y mantenimiento de errores
 - Cuando un error impida completar una tarea, se informará al usuario con el código correspondiente.
 - Se notificará por email a los administradores de la sucursal afectada.
 - Los errores de severidad 3 o 4 se notificarán también a los administradores globales.
@@ -604,7 +595,7 @@ Cada intento de autenticación se registra en `SYS_AUDIT_LOGS`. Un login exitoso
 - Si un administrador inicia sesión y existen errores pendientes, se le informará y tendrá acceso a `CONFIGURACIÓN > Resolución de problemas`.
 - La pantalla de resolución permitirá consultar y marcar errores como resueltos. La sesión afectada no obtiene permisos especiales para corregir su propio error; el administrador podrá utilizar otra sesión.
 
-### 5.3.1. Recuperación de administradores globales
+### 8.3.4 Recuperación de administradores globales
 - CRM debe disponer de recuperación de emergencia para el caso en que ambos `GLOBAL_ADMIN` pierdan sus contraseñas.
 - Durante la instalación se generará un conjunto de 10 códigos aleatorios de recuperación. Los códigos originales se mostrarán una sola vez para custodia externa y nunca se almacenarán en texto plano; la base guardará únicamente sus hashes.
 - Cada código es de un solo uso. Al utilizarse se marca como usado. Al generar un conjunto nuevo, el conjunto anterior se invalida completamente.
@@ -613,7 +604,60 @@ Cada intento de autenticación se registra en `SYS_AUDIT_LOGS`. Un login exitoso
 - La recuperación no crea cuentas ocultas ni contraseñas maestras permanentes. Debe forzar el establecimiento de una contraseña nueva, incrementar `SESSION_VERSION`, invalidar sesiones anteriores y conservar el mínimo de dos `GLOBAL_ADMIN` habilitados.
 - Las tablas de soporte son `SYS_ADMIN_RECOVERY_SETS` y `SYS_ADMIN_RECOVERY_CODES`. No se deben registrar códigos originales, contraseñas, claves ni tokens en auditorías o logs.
 
-### 5.4. Retención y limpieza anual
+### 8.3.5 Instrucciones de CAMBIO DE IP EN SESSION()
+    - si cambia la IP remota desde donde se conecta el usuario se debe pedir el login de nuevo.
+
+## 8.4 DECISIONES APROBADAS DE USUARIOS, GRUPOS Y LOGIN — 2026-11-03
+
+- La autorización se resuelve exclusivamente mediante `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`.
+- Los permisos efectivos se combinan entre grupos: un `ALLOW` válido habilita la acción; un `DENY` explícito prevalece; lo no declarado queda denegado. El alcance nunca puede superar las sucursales autorizadas.
+- `SYS_USERS.BRANCH_ID` es la sucursal predeterminada. `SYS_USER_BRANCHES` determina las sucursales autorizadas para usuarios de alcance `BRANCH`. Los usuarios `GLOBAL` pueden seleccionar sucursales activas y la vista consolidada en sesión.
+- Las contraseñas vencen a los 365 días según `PASSWORD_CHANGED_AT` en UTC. `NULL` o `REQUIERES_PSW_CHANGE = '1'` obliga el cambio; cambiar la contraseña incrementa `SESSION_VERSION` e invalida sesiones.
+- El bloqueo de login es escalonado: 5 fallos bloquean 15 minutos; otros 5, 30 minutos; luego se requiere desbloqueo administrativo. Los mensajes son genéricos y los eventos se auditan.
+- Deben existir al menos dos `GLOBAL_ADMIN` habilitados con permisos globales. No se puede reducir ese conjunto. Un `GLOBAL_ADMIN` no modifica la contraseña de otro `GLOBAL_ADMIN`.
+- Solo `GLOBAL_ADMIN` administra grupos y permisos; `BRANCH_ADMIN` asigna grupos existentes dentro de sus sucursales autorizadas.
+- Las sesiones simultáneas se permiten siempre a `GLOBAL_ADMIN` y a usuarios con el permiso específico `SESSION_CONCURRENT_LOGIN`. La notificación se configura por usuario en `SYS_USER_SESSION_POLICY` y puede incluir `SESSION_CONCURRENT_LOGIN_NOTIFY`; si no hay destinatarios explícitos se avisa a los `GLOBAL_ADMIN` habilitados.
+- Sin permiso de sesiones simultáneas, si existe una sesión activa se pregunta si se desean cerrar todas las sesiones anteriores. La operación exige doble confirmación; si se acepta se invalidan todas y se crea la nueva, y si se rechaza se conserva la anterior y se deniega el nuevo login.
+- Una sesión activa es la que tuvo actividad durante la última hora. La búsqueda de sesiones debe completarse antes de deshabilitar usuarios o grupos; se muestra el listado y se exige una segunda confirmación para cerrar todas. Si la búsqueda falla, la operación se bloquea.
+- Los emails de todos los usuarios son obligatorios, deben cumplir el formato `usuario@dominio`, son únicos sin distinguir mayúsculas/minúsculas y no requieren verificación mediante correo. Solo administradores pueden modificarlos: `GLOBAL_ADMIN` para cualquiera y `BRANCH_ADMIN` dentro de su alcance.
+- Los eventos de login, reemplazo de sesiones y notificaciones se auditan con request ID. El email se envía después de completar la operación y es independiente del resultado del CRM.
+- Los usuarios y grupos no se eliminan físicamente. Al deshabilitar un usuario se antepone `DEL-` a `LOGIN_ID`; al deshabilitar un grupo se antepone `DEL-` a `GROUP_CODE`. `GROUP_ID` es técnico, autoincremental e inmutable. Al rehabilitar se retira el prefijo y se valida unicidad; si hay conflicto, permanece deshabilitado.
+- `GROUP_CODE` es obligatorio y único sin distinguir mayúsculas/minúsculas; `GROUP_NAME` es descriptivo. `GLOBAL_ADMIN` puede modificar `GROUP_CODE` mientras el grupo esté habilitado; `BRANCH_ADMIN` no puede hacerlo. Se valida formato y unicidad, se conservan las relaciones por `GROUP_ID` y se audita la operación.
+- `LOGIN_ID` debe tener entre 8 y 32 caracteres alfanuméricos. `GROUP_CODE` debe tener entre 3 y 60 caracteres y solo puede utilizar letras, números, guion y guion bajo. No se admiten espacios iniciales/finales ni el prefijo reservado `DEL-` en altas nuevas. La comparación es case-insensitive.
+- No se implementará migración automática desde modelos antiguos de autorización ni desde `USER_BRANCHS`. Cualquier conversión futura será una herramienta separada, autorizada y precedida por diagnóstico.
+- `SYS_USER_SESSION_POLICY` debe incluir como mínimo `USERS_ID`, habilitación de sesiones simultáneas, habilitación de notificaciones, estado, administrador que configura, fechas de creación/actualización y relación con `SYS_USER_SESSION_POLICY_RECIPIENTS`. Esta estructura requiere validación de esquema antes de nuevas instalaciones.
+- `SESSION_CONCURRENT_LOGIN` será una acción normalizada de `SYS_GROUP_PERMISSIONS` para el recurso `SYS_SESSIONS`; `GLOBAL_ADMIN` queda exceptuado porque siempre puede mantener sesiones simultáneas.
+- Los destinatarios específicos se almacenan en `SYS_USER_SESSION_POLICY_RECIPIENTS`, uno por registro, con referencias a la política y a `SYS_USERS.USERS_ID`, índice único por política/administrador y validación de administrador habilitado con email válido.
+- Las notificaciones se registran primero en `SYS_EMAILS_LOG` y se envían después de completar el login o reemplazo de sesiones. Un fallo de email no bloquea ni revierte la operación.
+- Todo email automático originado en login, usuarios o grupos debe crear o vincular una tarea en `SYS_USER_TASKS` y un registro por destinatario/intento en `SYS_USER_TASK_EMAILS`. `SYS_EMAILS_LOG` conserva el registro técnico del envío. CRM será el creador (`CREATOR_TYPE = 'SYSTEM'`) cuando no exista un usuario creador directo.
+- El listado de sesiones activas solo mostrará identificador parcial, IP, agente resumido, última actividad y dispositivo/navegador inferido; nunca payload, tokens, cookies ni datos internos.
+
+## 8.5 Fecha de cambio y vencimiento de contraseñas (aprobado 2026-10-30)
+
+- La propuesta aprobada para el campo persistente es `SYS_USERS.PASSWORD_CHANGED_AT DATETIME(6) NULL DEFAULT NULL`, almacenado en UTC.
+- El vencimiento se calcula como 365 días desde `PASSWORD_CHANGED_AT`; no se agregará un campo redundante de vencimiento salvo decisión posterior.
+- Los usuarios existentes cuyo valor sea `NULL` deberán cambiar la contraseña después de validar la actual; no se inferirá la fecha desde logs.
+- Las nuevas contraseñas, temporales y de recuperación deben actualizar `PASSWORD_CHANGED_AT` dentro de la misma operación que actualiza el hash, `REQUIERES_PSW_CHANGE` y `SESSION_VERSION`.
+- Esta ampliación todavía requiere validación del esquema conservado y autorización específica antes de ejecutarse.
+
+## 8.6 Decisiones consolidadas de sesión — 2026-11-12
+
+- La plantilla corporativa persistente se utiliza únicamente después de un login correcto, una sesión válida, autorización efectiva y selección válida de sucursal o vista consolidada.
+- Login, logout, errores, bloqueos, falta de sucursales y demás pantallas sin sesión válida utilizarán una interfaz moderna, simple y responsive que muestre `CRM SERVICIOS` y la imagen del CRM.
+- El login mostrará usuario, contraseña oculta, nombre e imagen del CRM. Ante credenciales inválidas mostrará un mensaje genérico y un código numérico de cinco dígitos; su significado se documentará en el manual administrativo.
+- El mensaje aprobado para ausencia de sucursales activas es: `Error 0002, indique este error al administrador del sistema`.
+- Para credenciales inválidas el código visible aprobado es `00001`. El código `0002` conserva el formato aprobado de cuatro dígitos como excepción específica para ausencia de sucursales activas. Los demás códigos se resolverán en el catálogo antes de implementarse.
+- La política de contraseñas exige entre 12 y 128 caracteres, mayúscula, minúscula, número y carácter especial, sin datos identificables ni contraseñas comunes. No se reutilizarán las últimas cinco contraseñas cuando exista una estructura de historial validada.
+- En CRM Servicio Laravel las contraseñas nuevas usan Argon2id; la verificación mantiene compatibilidad con hashes previos mediante `password_verify()`. El historial de las últimas cinco contraseñas sigue condicionado a validar una estructura existente, sin cambios SQL durante esta etapa.
+- El cambio de IP invalida la sesión y exige reautenticación de la identidad vinculada a esa sesión. Si falla, se pausa hasta revisión manual únicamente a la cuenta original cuando su rol es `GLOBAL_ADMIN` o `BRANCH_ADMIN`, y se crea una tarea con registro de email pendiente para cada `GLOBAL_ADMIN` habilitado con dirección válida. El envío depende del procesador de email.
+- Si no hay sucursales activas, solo `GLOBAL_ADMIN` con alcance global puede entrar al modo de recuperación. `BACKUP_OPERATOR` conserva el acceso a Backup Global Completo.
+- Los usuarios no podrán cambiar de sucursal sin cerrar sesión. La vista consolidada usa `BRANCH_ID = 0` solo en sesión y cada tabla/módulo deberá definir explícitamente si puede mostrarse, qué columnas expone y qué acciones admite.
+- `SYS_DISABLED_BEHAVIOR` se encuentra incorporada en el dump actualizado con 18 configuraciones iniciales. Sus estados son: `0` autorización normal, `1` bloqueo para todos y `2` administración exclusiva de `GLOBAL_ADMIN`, siempre con confirmación y auditoría. La aplicación todavía no implementa este comportamiento.
+- La creación o modificación de código funcional, dependencias, migraciones y ejecución de SQL continúa requiriendo autorización separada. El snapshot y los documentos no constituyen autorización de implementación.
+
+# 9. Backups y purga
+
+## 9.1 Retención y limpieza anual
 - `SYS_ERRORLOG`, `SYS_AUDIT_LOGS`, `SERVICE_STK_STMO`, `SERVICE_INVS_RECORDS`, `SALES_INVS_ITEMS` y `SALES_STK_STMO` se conservarán durante 12 meses, según la política de purga vigente.
 - Desde el 1 de marzo, el sistema recordará la limpieza pendiente en cada login administrativo, pero permitirá continuar usando CRM normalmente.
 - Todos los backups y purgas serán globales. Se prohíbe segmentar, filtrar o parcializar por sucursal, región u otra subdivisión.
@@ -649,24 +693,22 @@ Cada intento de autenticación se registra en `SYS_AUDIT_LOGS`. Un login exitoso
 - La tarea será idempotente y registrará el año de ejecución para impedir duplicados.
 - La limpieza se ejecutará desde el menú `Configuración`, mediante submenús protegidos.
 
----
+# 10. Concurrencia e interfaz
 
-## 6. PROTOCOLO DE CONCURRENCIA Y BLOQUEO ("LOCK_RECORD")
+## 10.1 PROTOCOLO DE CONCURRENCIA Y BLOQUEO ("LOCK_RECORD")
 
 Para todo formulario o flujo crítico de edición, se implementará control concurrente mediante la tabla `SYS__LOCK`:
 - **Variables Clave:** `LOCK_KEY` (identificador del registro) mapeado al campo `LOCK_ID`.
 - **Campos de Control:** `RLOCK` ("1" activo, "0" libre) y `TSTAMP` (marca de tiempo exacta del bloqueo).
 
-### Lógica de Control Temporal (Expiración de 1 Hora):
+### 10.1.1 Lógica de Control Temporal (Expiración de 1 Hora):
 1. **Bloqueo Expirado ($\ge$ 1 hora):** Si `RLOCK = '1'` pero la diferencia con `TSTAMP` es igual o mayor a una hora, el sistema lo considerará libre de forma automática, liberando el bloqueo anterior y asignando el control al nuevo usuario sin intermediar consulta.
 2. **Bloqueo Activo (< 1 hora):** Si otro usuario retiene el registro activamente, se denegará el acceso directo de edición y se desplegará una pantalla/modal con la consulta explícita: *"El registro está siendo editado por otro usuario. ¿Desea continuar y tomar el control o cancelar?"*.
 3. **Resolución:** Si el usuario elige continuar, se actualiza el registro de bloqueo con sus datos y un nuevo `TSTAMP`. Si cancela, se efectúa una redirección segura al menú anterior.
 
----
+## 10.2 DISEÑO DE INTERFAZ Y VISOR CONSTANTE ("FRONT END")
 
-## 7. DISEÑO DE INTERFAZ Y VISOR CONSTANTE ("FRONT END")
-
-### 7.1. Comportamiento Responsivo e index.php
+### 10.2.1 Comportamiento Responsivo e index.php
 - El archivo `index.php` actúa como el **único punto público de entrada** ubicado en la raíz del sistema web.
 - Si no hay sesión válida, la ruta pública de entrada renderiza directamente el login (está **prohibido** redireccionar a sí misma para evitar bucles infinitos). Si la sesión es válida, redirige al dashboard Laravel mediante una ruta nombrada.
 - La pantalla de login puede utilizar un diseño visual propio, independiente del Front End corporativo. Debe mantener HTTPS, CSRF, mensajes genéricos de autenticación, sesión segura, validación de `SYS_USERS.ROLE`, grupos activos y permisos normalizados, además de las demás reglas de seguridad.
@@ -675,7 +717,7 @@ Para todo formulario o flujo crítico de edición, se implementará control conc
 - **Distribución de Ancho en Modo PC:** El Renglón 1 y el Renglón 2 ocuparán el **90% del ancho visible**, alineados a la izquierda, dejando un 10% vacío a la derecha. En pantallas menores o iguales a `900px`, el ancho se expande automáticamente al **100%**.
 - Todos los usuarios, excepto `BACKUP_OPERATOR` y la rutina inicial de instalación de ejecución única, utilizarán el Front End corporativo completo con sus zonas definidas. `BACKUP_OPERATOR` solo verá la interfaz exclusiva de `Backup Global Completo`; la rutina inicial de instalación tendrá una interfaz libre e independiente. Las fases posteriores de configuración sí utilizarán el Front End corporativo.
 
-### 7.2. Arquitectura de Zonas del Front End
+### 10.2.2 Arquitectura de Zonas del Front End
 El Front End corporativo debe permanecer visible e inmutable durante la navegación, estructurando los módulos en un contenedor dinámico unificado bajo la siguiente distribución:
 
 - **RENGLÓN 1 (Cabecera Superior):**
@@ -686,7 +728,7 @@ El Front End corporativo debe permanecer visible e inmutable durante la navegaci
   - *Derecha:* Menú principal desplegable estructurado.
 - **ÁREA DE CONTENIDO UNIFICADA:** Contenedor central dinámico donde se inyecta la lógica y pantallas de los submódulos.
 
-### 7.3. Estructura de Opciones del Menú Principal
+### 10.2.3 Estructura de Opciones del Menú Principal
 Construido diferenciando visualmente "Encabezados" e "Ítems":
 
 1. **ÓRDENES** (Encabezado)
@@ -733,18 +775,18 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 	• Verificación de restauración $\rightarrow$ RESTORE_VERIFICATION
 	• Limpieza anual $\rightarrow$ ANNUAL_PURGE
 	• Resolución de problemas $\rightarrow$ RESOLVE_PROBLEMS
-8. PROTOCOLO DE CONTROL DE CAMBIOS DE DIRECTIVAS
-• Queda estrictamente PROHIBIDO alterar, reescribir o modificar los archivos base de directivas (AGENTS.md) de forma autónoma.
-• Para cualquier propuesta de cambio detectada, se debe presentar una lista comparativa detallada (Antes / Después) al usuario y detener de inmediato la ejecución.
-• Solo se procesará la modificación si el usuario autoriza de manera explícita escribiendo exactamente la frase en mayúsculas: CAMBIAR DIRECTIVAS.
 
-9. AVISO DE CONTEXTO DISPONIBLE
-• Cuando el agente detecte que queda aproximadamente un 5% del contexto o de los tokens disponibles, deberá avisarlo claramente al usuario.
-• El porcentaje será considerado estimado, ya que el agente no siempre dispone de un medidor exacto y fiable del contexto restante.
-• Al emitir el aviso, el agente deberá resumir el estado actual de CRM, los archivos afectados, las decisiones tomadas y los pendientes necesarios para continuar sin perder contexto.
+## 10.3 Tipografía y Escala CSS Corporativa
+- Tailwind no autoriza estilos arbitrarios que contradigan la identidad corporativa. Su configuración deberá definir tokens para colores, tipografía, tamaños, espaciados y breakpoints aprobados. Las páginas operativas, administrativas, listados, formularios y errores continuarán utilizando la plantilla corporativa.
+- **Fuente Global:** `font-family: "Helvetica LT W01 Roman", Helvetica, "Open Sans", Arial, sans-serif;`
+- **Escala de Tamaños:**
+  - `TÍTULO`: `font-size: 1.7em; font-weight: 700;`
+  - `SUBTÍTULO`: `font-size: 1.5em; font-weight: 600;`
+  - `ENCABEZADO DEL MENU`: `font-size: 0.84em; font-weight: 600;`
+  - `ITEM DEL MENU`: `font-size: 0.72em; font-weight: 500;`
+  - `TEXTO`: `font-size: 1.2em; font-weight: 500;`
 
-// eof
-## 10. Imagen corporativa y paletas de colores — actualización 2026-10-28
+## 10.4 Imagen corporativa y paletas de colores — actualización 2026-10-28
 
 - Toda página HTML emitida por CRM Servicio utilizará la plantilla corporativa, incluidos listados, formularios, respuestas y pantallas de error.
 - Las páginas creadas específicamente para impresión quedan exceptuadas; podrán utilizar o no el futuro membrete corporativo según cada caso. Los PDF tendrán diseño propio definido por documento.
@@ -754,77 +796,65 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - El texto principal y el texto sobre fondo claro se representan con `#000000` en todas las paletas. Los colores secundarios se conservan según la definición aprobada de cada paleta.
 - La ampliación de capacidad de `SYS_CONFIG.CONTENT` fue confirmada por el usuario. Cualquier cambio posterior sobre esa capacidad requiere revisión y autorización separada conforme a las reglas SQL.
 
-## 11. Decisiones consolidadas aprobadas — 2026-10-30
+# 11. Stock
 
-### 11.1 Claves foráneas
+## 11.1 Inventario, catálogo y movimientos de stock
+- `GLO_STK_ITEMS_MAIN.STK_ID` identifica el artículo y `BRANCH_ID` identifica la sucursal real.
+- `GLO_STK_ITEMS_MAIN.STK_QUANTITY` utiliza `DECIMAL(28,8) NULL DEFAULT NULL`. `NULL` significa que la cantidad inicial está pendiente de determinar; no equivale automáticamente a stock cero en las consultas de presentación.
+- En el primer ingreso, la lógica transaccional tratará un saldo `NULL` como cero, registrará el ingreso y dejará `STK_QUANTITY` con el saldo numérico resultante.
+- Todos los ingresos por compra y todos los egresos por venta deben registrarse en `GLO_STK_ITEMS_MOV`.
+- `GLO_STK_ITEMS_MOV.QUANTITY` utiliza `DECIMAL(28,8) NOT NULL` y siempre almacena una cantidad positiva. `IN_OUT` define si la cantidad se suma o se resta.
+- Los tipos permitidos son `PURCHASE`, `SALE`, `PURCHASE_RETURN`, `SALE_RETURN`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`, `TRANSFER_IN`, `TRANSFER_OUT`, `REPAIR_IN` y `REPAIR_OUT`.
+- La correspondencia de dirección es: `PURCHASE`, `SALE_RETURN`, `ADJUSTMENT_IN`, `TRANSFER_IN` y `REPAIR_IN` usan `IN_OUT = 'I'`; `SALE`, `PURCHASE_RETURN`, `ADJUSTMENT_OUT`, `TRANSFER_OUT` y `REPAIR_OUT` usan `IN_OUT = 'O'`.
+- Una transferencia siempre genera dos movimientos dentro de la misma transacción: `TRANSFER_OUT` en la sucursal origen y `TRANSFER_IN` en la sucursal destino, vinculados por el mismo `TRANSFER_ID`.
+- Las operaciones comerciales y de reparación deben conservar `REFERENCE_TYPE` y `REFERENCE_ID`. Los ajustes deben incluir una explicación no vacía en `MOV_NOTES`.
+- `MOV_REQUEST_ID` es un UUID v4 generado por el servidor, obligatorio y único. El mismo valor se guarda en `SYS_AUDIT_LOGS.AUDIT_REQUEST_ID` para correlacionar la operación y su auditoría.
+- `GLO_STK_ITEMS_MOV.USERS_ID` es obligatorio y referencia `SYS_USERS.USERS_ID` con `RESTRICT`/`NO ACTION`. Los movimientos confirmados son inmutables; las correcciones se realizan mediante nuevos movimientos compensatorios.
+- Las transferencias y cualquier actualización de saldo deben ejecutarse dentro de una transacción con bloqueo pesimista de la fila del artículo (`SELECT ... FOR UPDATE`). El INSERT del movimiento y la actualización del saldo deben confirmarse juntos o revertirse juntos.
+- El stock negativo solo se permite cuando `GLO_STK_ITEMS_MAIN.STK_NEGATIVE_ENABLED = '1'`. En cualquier otro caso, el egreso se rechaza sin insertar movimiento ni actualizar el saldo.
+- El rechazo por stock insuficiente usa el código `VALIDATION-STOCK-001`, muestra un mensaje HTML seguro con stock disponible y cantidad solicitada, y se registra exclusivamente en `SYS_AUDIT_LOGS` como `AUDIT_APP = 'SERVICE'`, `AUDIT_TYPE = 'VALIDATION'`, `AUDIT_TABLE = 'GLO_STK_ITEMS_MOV'` y `AUDIT_RESULT = 'REJECTED'`. Esta es una excepción específica a la regla general de registro en `SYS_ERRORLOG`.
+- Todo fallo inesperado posterior al inicio de una transacción ejecuta `ROLLBACK`, informa al usuario con un código seguro y registra el rollback en `SYS_ERRORLOG` mediante una conexión independiente para impedir que el registro sea revertido.
 
-- La regla general para las claves foráneas de CRM Servicio es `ON DELETE RESTRICT` y `ON UPDATE RESTRICT`.
-- Cuando el adaptador de otro motor lo requiera, `NO ACTION` será el equivalente permitido.
-- No se utilizarán `CASCADE` ni `SET NULL` para sucursales, usuarios, movimientos, órdenes, detalles, configuraciones o históricos sin una aprobación específica posterior.
-- Las relaciones `BRANCH_ID -> GLO_BRANCHES.BRANCH_ID` deberán utilizar `RESTRICT` y los identificadores de sucursal serán inmutables.
-- `SERVICE_STK_STMO.STK_ID -> SERVICE_STK_ITEMS.STK_ID`, `SERVICE_SVC_PARTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID`, `SERVICE_SVC_TEXTS.ORDER_ID -> SERVICE_SVC_ORDERS.ORDER_ID` y `GLO_STK_ITEMS_MOV.USERS_ID -> SYS_USERS.USERS_ID` deberán utilizar `RESTRICT` en eliminación y actualización.
-- `BRANCH_ID = 0` existe exclusivamente en sesión para la vista consolidada y nunca se persiste en una columna protegida por una FK de sucursal.
-- Antes de crear o corregir una FK se deben validar tipos, signo, tamaño, índices, duplicados y registros huérfanos. `database/cambios7.sql` contiene la política y las consultas de verificación; no autoriza por sí mismo la ejecución de DDL.
+## 11.2 Reingeniería de stock — 2026-11-20
 
-### 11.2 Fecha de cambio y vencimiento de contraseñas
+- La propuesta de inventario multidepósito se implementará en una etapa futura de Stock. Las decisiones, el mapeo propuesto y sus dependencias se conservan en `agents/stock_multideposito.md`; la implementación y ejecución SQL requieren su autorización específica.
+- Cada división tiene un catálogo propio y los artículos se definen primero en su sucursal principal. Las demás sucursales pueden administrar existencias, ubicaciones, precios, disponibilidad, impuestos y parámetros locales autorizados.
+- El nombre objetivo de la tabla de sucursales es `GLO_BRANCHES`; el dump revisado conserva el nombre anterior de la tabla de sucursales. Antes de usar el nombre objetivo, verificar el estado instalado y revisar el renombrado y sus referencias. `DIVISION_ID` identifica la división y `BCH_HQ` la sucursal principal dentro de ella.
+- Una sucursal puede tener varios depósitos con ubicaciones internas. Lotes y series, cuando correspondan, se conservan por ubicación en movimientos, reservas y entregas. El disponible excluye las reservas; el total incluye el asignado. Vencidos y `SCRAP` permanecen separados del disponible y del total.
+- Las listas de precios pueden ser comunes por división o locales por sucursal. El precio base se define por sucursal; cada artículo de una lista puede tener precio fijo o descuento sobre esa base. Los costos se administran centralmente en el HQ de la división.
+- El stock negativo requiere habilitar tanto la configuración global por sucursal `STK___NEGATIVE_STOCK` de `GLO_BRANCH_CONFIG` como `STK_NEGATIVE_ENABLED` del artículo. Los agrupamientos de caja, palé y similares son descriptivos, en JSON, sin convertir unidades.
+- Las decisiones pendientes para ajustes de pedidos, permisos, devoluciones y la relación entre vencidos y `SCRAP` se conservan en `dev_state/questions/2026-10-26-pendientes-inventario-usuarios.md`.
 
-- La propuesta aprobada para el campo persistente es `SYS_USERS.PASSWORD_CHANGED_AT DATETIME(6) NULL DEFAULT NULL`, almacenado en UTC.
-- El vencimiento se calcula como 365 días desde `PASSWORD_CHANGED_AT`; no se agregará un campo redundante de vencimiento salvo decisión posterior.
-- Los usuarios existentes cuyo valor sea `NULL` deberán cambiar la contraseña después de validar la actual; no se inferirá la fecha desde logs.
-- Las nuevas contraseñas, temporales y de recuperación deben actualizar `PASSWORD_CHANGED_AT` dentro de la misma operación que actualiza el hash, `REQUIERES_PSW_CHANGE` y `SESSION_VERSION`.
-- Esta ampliación todavía requiere validación del esquema conservado y autorización específica antes de ejecutarse.
+# 12. SQLite y Drive
 
-### 11.3 Proxy inverso
+## 12.1 Directiva aprobada — 2026-11-30: almacenamiento auxiliar Google Drive
 
-- El wizard debe preguntar si CRM funciona detrás de un proxy y, en caso afirmativo, solicitar topología, proxies encadenados, IP/CIDR confiables IPv4/IPv6, encabezados aceptados, hosts públicos autorizados y política ante encabezados inválidos.
-- Sin proxy configurado, CRM ignora `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For` y `Forwarded`.
-- Los encabezados reenviados solo se aceptan cuando `REMOTE_ADDR` pertenece a un proxy confiable declarado.
-- La configuración será editable durante el instalador y posteriormente únicamente por `GLOBAL_ADMIN`, con validación, confirmación y auditoría.
-- El desarrollo local opera sin proxy. La topología de hosting/producción debe verificarse; no asumir HTTPS directo ni proxy activo.
+- Ubicación oficial: CHATGPT/PROYECTOS/CRM, https://drive.google.com/drive/folders/1ffU-GfJXWa8ZNklVb7plgupbgcyq0drp . Las 13 bases auxiliares residen en sqlite/; backups/, snapshots/, exports/ y manifests/ conservan respaldos, continuidad, exportaciones y huellas SHA-256.
+- GitHub conserva código, esquemas y directivas. Consultar el agente agents/coordinador_sqlite.md. Recuperar copias locales, comprobar SHA-256, integrity_check y foreign_key_check antes y después de trabajar. No abrir SQLite directamente sobre Drive. Un único escritor; comprobar revisión remota antes de publicar, conservar respaldo previo y no sobrescribir cambios concurrentes. Si no hay actualización binaria segura, publicar una copia versionada y registrar el manifiesto; no asumir sincronización automática.
+- Las 13 bases iniciales se subieron y recuperaron; la igualdad SHA-256 e integridad fueron reportadas en la sesión anterior y deben verificarse nuevamente con evidencia reproducible. La carga histórica sigue parcial; inventario y esquema MariaDB pendientes. Sin secretos ni datos operativos; excluir auxiliares del despliegue. Esta directiva amplía de nueve a trece bases sin autorizar cambios de aplicación o MariaDB.
 
-### 11.4 Dependencias y empaquetado
+## 12.2 Operación SQLite auxiliar
 
-- Antes del empaquetado final se debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^7.4` (`>=7.4 <8.0`), PHPUnit 12 para desarrollo y los assets Vite compilados. Esta versión sustituye el requisito anterior de PHPMailer 6.x por los avisos de seguridad publicados para esa rama.
-- También deben estar disponibles `PDO`, `pdo_mysql`, `OpenSSL`, `JSON` y `mbstring`.
-- Laravel y Livewire están bloqueados actualmente en `13.48.0` y `4.4.13`; la versión exacta de PHPMailer debe quedar fijada en `composer.lock` y su clase debe poder cargarse.
-- Vite/npm quedan autorizados únicamente para desarrollo, compilación y empaquetado. El usuario final recibirá `vendor/` y assets compilados y no ejecutará Composer, npm ni Vite.
-- Alpine.js no se cargará dos veces: se utilizará la instancia integrada por Livewire.
+Consultar `dev_state/sqlite/OPERACION.md` al iniciar tareas. Usar las trece bases según su finalidad; el inicializador versionado aún cubre nueve esquemas; contrastar hashes y decisiones con GitHub. No considerar un inventario de metadatos como revisión de contenido. No registrar PASS sin evidencia. Si SQLite no está disponible, continuar con fuentes oficiales y registrar la limitación; no inventar resultados. Excluir auxiliares del despliegue.
 
+## 12.3 Directiva aprobada — 2026-11-30: SQLite auxiliar
 
-## 13. DECISIONES APROBADAS DE USUARIOS, GRUPOS Y LOGIN — 2026-11-03
+SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y continuidad según `dev_state/sqlite/README.md`. MariaDB sigue siendo el motor operativo. Sin secretos ni datos reales; excluir bases de desarrollo del ZIP; exigir evidencia de pruebas. No amplía permisos de código o SQL de cada tarea.
 
-- La autorización se resuelve exclusivamente mediante `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`.
-- Los permisos efectivos se combinan entre grupos: un `ALLOW` válido habilita la acción; un `DENY` explícito prevalece; lo no declarado queda denegado. El alcance nunca puede superar las sucursales autorizadas.
-- `SYS_USERS.BRANCH_ID` es la sucursal predeterminada. `SYS_USER_BRANCHES` determina las sucursales autorizadas para usuarios de alcance `BRANCH`. Los usuarios `GLOBAL` pueden seleccionar sucursales activas y la vista consolidada en sesión.
-- Las contraseñas vencen a los 365 días según `PASSWORD_CHANGED_AT` en UTC. `NULL` o `REQUIERES_PSW_CHANGE = '1'` obliga el cambio; cambiar la contraseña incrementa `SESSION_VERSION` e invalida sesiones.
-- El bloqueo de login es escalonado: 5 fallos bloquean 15 minutos; otros 5, 30 minutos; luego se requiere desbloqueo administrativo. Los mensajes son genéricos y los eventos se auditan.
-- Deben existir al menos dos `GLOBAL_ADMIN` habilitados con permisos globales. No se puede reducir ese conjunto. Un `GLOBAL_ADMIN` no modifica la contraseña de otro `GLOBAL_ADMIN`.
-- Solo `GLOBAL_ADMIN` administra grupos y permisos; `BRANCH_ADMIN` asigna grupos existentes dentro de sus sucursales autorizadas.
-- Las sesiones simultáneas se permiten siempre a `GLOBAL_ADMIN` y a usuarios con el permiso específico `SESSION_CONCURRENT_LOGIN`. La notificación se configura por usuario en `SYS_USER_SESSION_POLICY` y puede incluir `SESSION_CONCURRENT_LOGIN_NOTIFY`; si no hay destinatarios explícitos se avisa a los `GLOBAL_ADMIN` habilitados.
-- Sin permiso de sesiones simultáneas, si existe una sesión activa se pregunta si se desean cerrar todas las sesiones anteriores. La operación exige doble confirmación; si se acepta se invalidan todas y se crea la nueva, y si se rechaza se conserva la anterior y se deniega el nuevo login.
-- Una sesión activa es la que tuvo actividad durante la última hora. La búsqueda de sesiones debe completarse antes de deshabilitar usuarios o grupos; se muestra el listado y se exige una segunda confirmación para cerrar todas. Si la búsqueda falla, la operación se bloquea.
-- Los emails de todos los usuarios son obligatorios, deben cumplir el formato `usuario@dominio`, son únicos sin distinguir mayúsculas/minúsculas y no requieren verificación mediante correo. Solo administradores pueden modificarlos: `GLOBAL_ADMIN` para cualquiera y `BRANCH_ADMIN` dentro de su alcance.
-- Los eventos de login, reemplazo de sesiones y notificaciones se auditan con request ID. El email se envía después de completar la operación y es independiente del resultado del CRM.
-- Los usuarios y grupos no se eliminan físicamente. Al deshabilitar un usuario se antepone `DEL-` a `LOGIN_ID`; al deshabilitar un grupo se antepone `DEL-` a `GROUP_CODE`. `GROUP_ID` es técnico, autoincremental e inmutable. Al rehabilitar se retira el prefijo y se valida unicidad; si hay conflicto, permanece deshabilitado.
-- `GROUP_CODE` es obligatorio y único sin distinguir mayúsculas/minúsculas; `GROUP_NAME` es descriptivo. `GLOBAL_ADMIN` puede modificar `GROUP_CODE` mientras el grupo esté habilitado; `BRANCH_ADMIN` no puede hacerlo. Se valida formato y unicidad, se conservan las relaciones por `GROUP_ID` y se audita la operación.
-- `LOGIN_ID` debe tener entre 8 y 32 caracteres alfanuméricos. `GROUP_CODE` debe tener entre 3 y 60 caracteres y solo puede utilizar letras, números, guion y guion bajo. No se admiten espacios iniciales/finales ni el prefijo reservado `DEL-` en altas nuevas. La comparación es case-insensitive.
-- No se implementará migración automática desde modelos antiguos de autorización ni desde `USER_BRANCHS`. Cualquier conversión futura será una herramienta separada, autorizada y precedida por diagnóstico.
-- `SYS_USER_SESSION_POLICY` debe incluir como mínimo `USERS_ID`, habilitación de sesiones simultáneas, habilitación de notificaciones, estado, administrador que configura, fechas de creación/actualización y relación con `SYS_USER_SESSION_POLICY_RECIPIENTS`. Esta estructura requiere validación de esquema antes de nuevas instalaciones.
-- `SESSION_CONCURRENT_LOGIN` será una acción normalizada de `SYS_GROUP_PERMISSIONS` para el recurso `SYS_SESSIONS`; `GLOBAL_ADMIN` queda exceptuado porque siempre puede mantener sesiones simultáneas.
-- Los destinatarios específicos se almacenan en `SYS_USER_SESSION_POLICY_RECIPIENTS`, uno por registro, con referencias a la política y a `SYS_USERS.USERS_ID`, índice único por política/administrador y validación de administrador habilitado con email válido.
-- Las notificaciones se registran primero en `SYS_EMAILS_LOG` y se envían después de completar el login o reemplazo de sesiones. Un fallo de email no bloquea ni revierte la operación.
-- Todo email automático originado en login, usuarios o grupos debe crear o vincular una tarea en `SYS_USER_TASKS` y un registro por destinatario/intento en `SYS_USER_TASK_EMAILS`. `SYS_EMAILS_LOG` conserva el registro técnico del envío. CRM será el creador (`CREATOR_TYPE = 'SYSTEM'`) cuando no exista un usuario creador directo.
-- El listado de sesiones activas solo mostrará identificador parcial, IP, agente resumido, última actividad y dispositivo/navegador inferido; nunca payload, tokens, cookies ni datos internos.
+# 13. Historial de estado
 
-### 12.1 acceso mysql
-- Las credenciales de acceso a mysql están en: c:/Users/phhector/Documents/0_PGM/PHP/CRM_WRK/ACCESS/local-mysql-fullaccess.ini
-- Te doy acceso al archivo 
+## 13.1 Estado técnico verificado al 2026-11-10
+- El espacio aislado `src/laravel/` ya contiene una aplicación Laravel mínima y reversible, sin mover ni sobrescribir la aplicación PHP heredada.
+- Se instalaron Laravel `13.39.0` y Livewire `4.4.8` mediante Composer y se generó `src/laravel/composer.lock`.
+- `php artisan about`, `php artisan route:list`, `php artisan package:discover` y la validación de sintaxis PHP fueron correctos.
+- La aplicación Laravel contiene el proveedor `SYS_USERS`, login, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica. La primera versión del login está disponible en el release activo; su estado y cobertura de pruebas se actualizan en la sección 13.11. La aceptación manual, cobertura integral y validación de producción siguen pendientes.
+- Vite/npm están autorizados para configurarse en desarrollo y generar assets finales preempaquetados. Al 2026-10-30 su configuración y validación final siguen pendientes; el usuario final no ejecutará npm ni Vite.
+- `SYS_SESSIONS` y `SYS_DRAFTS` forman parte del estado técnico confirmado y cualquier cambio posterior requiere revisión y autorización separada conforme a las reglas SQL.
+- La regla de nombres minúsculos se mantiene para rutas, módulos y archivos de la aplicación CRM. Las clases Laravel deberán resolver explícitamente la tensión entre PSR-4, sensibilidad de mayúsculas del sistema de archivos y la nomenclatura histórica antes del empaquetado final.
+- La batería de pruebas se organizará en `src/laravel/tests/unit/`, `feature/`, `integration/`, `livewire/`, `security/`, `fixtures/` y `support/`. Los reportes temporales se conservarán en `src/laravel/storage/testing/` y no contendrán secretos.
+- Las pruebas funcionales e integración utilizarán una copia de desarrollo de MySQL/MariaDB. No se ejecutarán `DROP`, `TRUNCATE`, `migrate:fresh`, reemplazos masivos ni migraciones sobre la base real.
 
-### 13.1 Proxy y entornos
-- El desarrollo local puede ejecutarse directamente, sin proxy. No inferir por esto la topología del hosting ni de producción; ambas deben verificarse durante el diagnóstico autorizado.
-- Los requisitos futuros de proxy están en docs/requisitos_proxy.md. Solo se aceptarán encabezados reenviados desde proxies explícitamente confiables y configurados. No habilitar soporte basándose en una suposición sobre el hosting.
-- La configuración o el despliegue en un servidor requiere la autorización correspondiente y pruebas del entorno real.
-## 14. Estado técnico verificado al 2026-11-10
+## 13.2 Estado técnico verificado al 2026-11-10
 
 - La aplicación Laravel aislada contiene autenticación directa sobre `SYS_USERS`, autorización normalizada, cambio obligatorio de contraseña, selección de sucursal, administración básica de usuarios, grupos y permisos, y auditoría funcional inicial.
 - La autorización vigente consulta `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`; no se debe volver a utilizar `SYS_USERS.PRIVILEGES` como fuente de autorización.
@@ -836,7 +866,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - Las sesiones simultáneas, la implementación de instalador1 e instalador2, SMTP, backups, purgas, restauración, plantilla corporativa final y verificación de rollback continúan pendientes.
 - El snapshot vigente de esta sesión es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_10_FIN.md`.
 
-## 15. Estado técnico verificado al 2026-11-11
+## 13.3 Estado técnico verificado al 2026-11-11
 
 - La batería inicial de CRM Servicio se ejecuta contra MySQL/MariaDB de desarrollo mediante `DB_DATABASE=crm_service_test`.
 - Las pruebas con acceso a CRM usan transacciones y rollback; no crean tablas ni ejecutan `DROP`, `TRUNCATE` o `migrate:fresh`.
@@ -847,29 +877,14 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - La decisión de modificar código funcional de `src/` y actualizar dependencias queda pendiente de autorización específica.
 - El snapshot vigente de esta sesión es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_11_FIN.md`.
 
-## 16. Decisiones consolidadas de sesión — 2026-11-12
-
-- La plantilla corporativa persistente se utiliza únicamente después de un login correcto, una sesión válida, autorización efectiva y selección válida de sucursal o vista consolidada.
-- Login, logout, errores, bloqueos, falta de sucursales y demás pantallas sin sesión válida utilizarán una interfaz moderna, simple y responsive que muestre `CRM SERVICIOS` y la imagen del CRM.
-- El login mostrará usuario, contraseña oculta, nombre e imagen del CRM. Ante credenciales inválidas mostrará un mensaje genérico y un código numérico de cinco dígitos; su significado se documentará en el manual administrativo.
-- El mensaje aprobado para ausencia de sucursales activas es: `Error 0002, indique este error al administrador del sistema`.
-- Para credenciales inválidas el código visible aprobado es `00001`. El código `0002` conserva el formato aprobado de cuatro dígitos como excepción específica para ausencia de sucursales activas. Los demás códigos se resolverán en el catálogo antes de implementarse.
-- La política de contraseñas exige entre 12 y 128 caracteres, mayúscula, minúscula, número y carácter especial, sin datos identificables ni contraseñas comunes. No se reutilizarán las últimas cinco contraseñas cuando exista una estructura de historial validada.
-- En CRM Servicio Laravel las contraseñas nuevas usan Argon2id; la verificación mantiene compatibilidad con hashes previos mediante `password_verify()`. El historial de las últimas cinco contraseñas sigue condicionado a validar una estructura existente, sin cambios SQL durante esta etapa.
-- El cambio de IP invalida la sesión y exige reautenticación de la identidad vinculada a esa sesión. Si falla, se pausa hasta revisión manual únicamente a la cuenta original cuando su rol es `GLOBAL_ADMIN` o `BRANCH_ADMIN`, y se crea una tarea con registro de email pendiente para cada `GLOBAL_ADMIN` habilitado con dirección válida. El envío depende del procesador de email.
-- Si no hay sucursales activas, solo `GLOBAL_ADMIN` con alcance global puede entrar al modo de recuperación. `BACKUP_OPERATOR` conserva el acceso a Backup Global Completo.
-- Los usuarios no podrán cambiar de sucursal sin cerrar sesión. La vista consolidada usa `BRANCH_ID = 0` solo en sesión y cada tabla/módulo deberá definir explícitamente si puede mostrarse, qué columnas expone y qué acciones admite.
-- `SYS_DISABLED_BEHAVIOR` se encuentra incorporada en el dump actualizado con 18 configuraciones iniciales. Sus estados son: `0` autorización normal, `1` bloqueo para todos y `2` administración exclusiva de `GLOBAL_ADMIN`, siempre con confirmación y auditoría. La aplicación todavía no implementa este comportamiento.
-- La creación o modificación de código funcional, dependencias, migraciones y ejecución de SQL continúa requiriendo autorización separada. El snapshot y los documentos no constituyen autorización de implementación.
-
-## 17. Estado técnico verificado al 2026-11-12
+## 13.4 Estado técnico verificado al 2026-11-12
 
 - Se revisó `specs/plantilla_corporativa.html` como referencia visual. La plantilla contiene barra superior, cabecera corporativa de tres renglones, área de contenido y pie, con ancho del 90% en escritorio y 100% hasta 900px.
 - `database/computacioncom_crm.sql` contiene `SYS_DISABLED_BEHAVIOR`, sus índices y 18 filas iniciales. El dump conserva cambios adicionales realizados por el usuario para preparar tablas futuras; no se revierten ni se interpretan como módulos implementados.
 - No se modificó código funcional de `src/`, `vendor/`, dependencias ni configuraciones protegidas durante esta actualización documental.
 - El snapshot vigente de esta sesión es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_12a.md`.
 
-## 18. Estado técnico verificado al 2026-11-13
+## 13.5 Estado técnico verificado al 2026-11-13
 
 - Registro histórico: esa tarea se limitó a CRM Servicio. La arquitectura objetivo vigente abarca CRM Ventas, CRM Servicio y Administración Central; cada etapa conserva autorización propia.
 - El cambio obligatorio de contraseña quedó validado mediante la ruta Livewire real. `EnsureCrmContext` permite el update firmado del componente `PasswordChange` en la ruta prevista, con cero o una llamada `save`; rechaza otros componentes, métodos y llamadas múltiples.
@@ -881,8 +896,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - No se modificó SQL ni el dump protegido; la aceptación para uso continúa pendiente.
 - El snapshot vigente es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`.
 
-
-## 19. Directiva y estado al 2026-11-17
+## 13.6 Directiva y estado al 2026-11-17
 
 - La documentación vigente y el plan de reorganización se actualizaron; el plan de movimientos sigue pendiente de aprobación explícita.
 - Se actualizó la documentación de alcance, autenticación común Ventas/Service, estructura objetivo y topología de proxy no verificada.
@@ -890,7 +904,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - El inventario de src/ y composer.json se hizo en modo de solo lectura. Los cambios de código/dependencias requieren autorización separada y alcance concreto.
 - El snapshot de esta actualización se guarda en snapshots/snapshot_contexto_tecnico_2026_11_17_FIN.md.
 
-## 20. Reorganización física local ejecutada — 2026-11-18
+## 13.7 Reorganización física local ejecutada — 2026-11-18
 
 - La raíz Git continúa siendo `CRM_GITHUB/`; las áreas de asistencia, aplicación privada y entrada HTTP permanecen dentro del mismo repositorio. Se conservan versionados `.env` y `.env_prod` conforme a la instrucción explícita del usuario; nunca se publican bajo la raíz HTTP.
 - El PHP legado está en `home/crm/legacy/src/`. Sus entradas, configuración y dependencias permanecen privadas. No se publica el flujo legado.
@@ -899,19 +913,7 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - `home/public_html/crm/` contiene el front controller Laravel y recursos HTTP de CRM. La raíz `home/public_html/` permanece disponible para otros usos y no redirige a CRM. El front controller apunta a `home/crm/current/`, que no existe en el checkout Windows: el symlink se creará durante el despliegue después de verificar el hosting. DocumentRoot y permisos de producción siguen pendientes.
 - No se hicieron cambios SQL, pruebas de aplicación, commits ni operaciones en GitHub remoto, hosting o producción. La reorganización quedó preparada en el índice local de Git, sin commit.
 
-
-## 21. Reingeniería de stock — 2026-11-20
-
-- La propuesta de inventario multidepósito se implementará en una etapa futura de Stock. Las decisiones, el mapeo propuesto y sus dependencias se conservan en `agents/stock_multideposito.md`; la implementación y ejecución SQL requieren su autorización específica.
-- Cada división tiene un catálogo propio y los artículos se definen primero en su sucursal principal. Las demás sucursales pueden administrar existencias, ubicaciones, precios, disponibilidad, impuestos y parámetros locales autorizados.
-- El nombre objetivo de la tabla de sucursales es `GLO_BRANCHES`; el dump revisado conserva el nombre anterior de la tabla de sucursales. Antes de usar el nombre objetivo, verificar el estado instalado y revisar el renombrado y sus referencias. `DIVISION_ID` identifica la división y `BCH_HQ` la sucursal principal dentro de ella.
-- Una sucursal puede tener varios depósitos con ubicaciones internas. Lotes y series, cuando correspondan, se conservan por ubicación en movimientos, reservas y entregas. El disponible excluye las reservas; el total incluye el asignado. Vencidos y `SCRAP` permanecen separados del disponible y del total.
-- Las listas de precios pueden ser comunes por división o locales por sucursal. El precio base se define por sucursal; cada artículo de una lista puede tener precio fijo o descuento sobre esa base. Los costos se administran centralmente en el HQ de la división.
-- El stock negativo requiere habilitar tanto la configuración global por sucursal `STK___NEGATIVE_STOCK` de `GLO_BRANCH_CONFIG` como `STK_NEGATIVE_ENABLED` del artículo. Los agrupamientos de caja, palé y similares son descriptivos, en JSON, sin convertir unidades.
-- Las decisiones pendientes para ajustes de pedidos, permisos, devoluciones y la relación entre vencidos y `SCRAP` se conservan en `dev_state/questions/2026-10-26-pendientes-inventario-usuarios.md`.
-
-
-## 22. Cierre documental — 2026-11-20
+## 13.8 Cierre documental — 2026-11-20
 
 - El dump revisado contiene el campo DIVISION_ID en la tabla de sucursales con su nombre anterior y BCH_HQ. Las referencias históricas a BCH_CRM no describen ese dump; GLO_BRANCHES es el nombre objetivo y el estado efectivo del renombrado requiere verificación.
 - La reingeniería de Stock se implementará en una etapa futura. El detalle se conserva en agents/stock_multideposito.md; las preguntas pendientes están en dev_state/questions/2026-11-20-pendientes-stock.md.
@@ -919,24 +921,25 @@ Construido diferenciando visualmente "Encabezados" e "Ítems":
 - La revisión documental de cierre no autoriza modificar código, dependencias, SQL instalado ni archivos protegidos. La ubicación actual del legado y Laravel es home/crm/legacy/src/ y home/crm/releases/0.0.1/.
 - El snapshot de esta sesión es snapshots/snapshot_contexto_tecnico_2026_11_20_FIN.md.
 
-
-## 23. Diagnóstico de código — 2026-11-20
+## 13.9 Diagnóstico de código — 2026-11-20
 
 - La revisión de solo lectura identificó referencias activas de Laravel a GLO_BRANCHES y BCH_CRM en autorización, sesión, selección de sucursal y administración; el dump revisado utiliza DIVISION_ID. El cambio de nombre de tabla también afecta recursos RBAC y pruebas.
 - El inventario de archivos, riesgos y plan propuesto se conserva en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. No se ejecutaron pruebas ni se confirmó el estado remoto.
 - Antes de implementar, verificar el esquema instalado y definir compatibilidad de sesión, permisos y auditoría. La revisión de lectura no autoriza cambios de código, SQL o dependencias.
 
-## 24. Reorganización bajo home/crm — 2026-11-24
+## 13.10 Reorganización bajo home/crm — 2026-11-24
 
 - La estructura local vigente agrupa módulos fuente, legado, releases y datos compartidos bajo `home/crm/`; la entrada web permanece en `home/public_html/crm/`.
 - En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`. El front controller carga Laravel mediante esa ruta.
 - El symlink de producción, DocumentRoot y permisos siguen pendientes de verificar con el hosting. La junction local no cambia el hosting ni la base de datos.
-- En la reorganización de directorios no se ejecutaron pruebas; la verificación posterior del login queda registrada en la sección 25.
+- En la reorganización de directorios no se ejecutaron pruebas; la verificación posterior del login queda registrada en la sección 13.11.
 
-## 25. Estado de login y pruebas — 2026-11-24
+## 13.11 Estado de login y pruebas — 2026-11-24
 
 - El release activo es `home/crm/releases/0.0.2/`, alcanzado localmente mediante la junction `home/crm/current`.
 - La vista del login ofrece mostrar/ocultar contraseña y deshabilita el envío durante la autenticación. `bootstrap/app.php` apunta los assets públicos a `home/public_html/crm/`; el front controller carga Laravel por `home/crm/current/`.
 - Las pruebas focalizadas de autenticación y acceso Livewire pasaron con 14 tests y 214 assertions en `crm_service_test`. `php -l` pasó para `bootstrap/app.php` y `app/Livewire/Auth/Login.php`.
 - La prueba manual del navegador, la suite integral y la validación de hosting/producción siguen pendientes. No se modificó SQL ni se hizo despliegue.
 - El snapshot vigente es `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.
+
+// eof

@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 // Shared native gate; never returns configuration or credentials to HTTP clients.
 function crm_development_read(string $path, bool $private): ?array
 {

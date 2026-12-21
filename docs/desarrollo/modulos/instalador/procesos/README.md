@@ -1,5 +1,6 @@
 # Procesos: Instalador
 
+- [Validación de instalación previa](../../../directivas/instalador/validacion_instalacion_previa.md)
 - [Diagnóstico preliminar](diagnostico_preliminar.md)
 
-El acceso por código y la configuración del instalador completo requieren documentación tras integrar y verificar cada proceso.
+El gate de instalador1 está documentado; el acceso por código y la configuración del instalador completo requieren integración y verificación adicionales.
