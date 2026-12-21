@@ -1,6 +1,6 @@
 # Seguimiento de integración de los pasos 2 y 3
 
-**Actualizado: 2026-12-19.** Este documento recoge el contenido útil de la rama `desarrollo/instalador-pasos-2-3` y lo alinea con las directivas vigentes. No acredita que el instalador esté implementado ni probado.
+**Actualizado: 2026-12-19.** Este documento consolida las decisiones y pendientes del instalador conforme a las directivas vigentes. No acredita que el instalador esté implementado ni probado.
 
 ## Referencia vigente
 

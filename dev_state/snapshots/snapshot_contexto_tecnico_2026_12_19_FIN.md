@@ -1,8 +1,10 @@
 # Snapshot de continuidad CRM — 2026-12-19
 
+> Actualización 2026-12-21: se generalizaron las menciones a la rama revisada por solicitud del usuario. El usuario indicó que prevé borrarla; esta actualización no ejecuta el borrado.
+
 ## Motivo
 
-Continuidad de la revisión e integración de la rama `desarrollo/instalador-pasos-2-3` en `main`, conforme al flujo vigente del instalador y a la instrucción del usuario de conservar las ramas hasta terminar la integración de todas. Luego se debe pedir autorización antes de borrar ramas.
+Continuidad de la revisión e integración de una rama de trabajo del instalador en `main`, conforme al flujo vigente en ese momento y a la instrucción entonces vigente de conservar las ramas hasta terminar la integración de todas. Luego se debía pedir autorización antes de borrar ramas.
 
 ## Fuentes consultadas
 
@@ -13,7 +15,7 @@ Continuidad de la revisión e integración de la rama `desarrollo/instalador-pas
 - `docs/desarrollo/directivas/instalador/03_crypto.md`.
 - `docs/estructura_directorios_crm.md`.
 - `docs/manual_instalacion.md` y `docs/manual_proyecto.md`.
-- Comparación remota entre `main` y `desarrollo/instalador-pasos-2-3`.
+- Comparación remota entre `main` y la rama de trabajo del instalador.
 
 ## Directivas vigentes relevantes
 
@@ -60,8 +62,8 @@ La integración realizada es por contenido adaptado. Los 15 commits originales s
 - Definir e implementar, con las autorizaciones aplicables, el formato y recuperación de `.crypto`, límites de uso y rotación.
 - Verificar la carga efectiva de `.env` por Laravel y la ruta dinámica en código; preservar cualquier configuración existente y planificar transiciones sin sobrescritura.
 - Probar el instalador y verificar ubicaciones/permisos en el entorno autorizado. La documentación actual no acredita esas pruebas.
-- Al terminar la integración de todas las ramas, pedir autorización explícita antes de borrar `desarrollo/instalador-pasos-2-3`.
+- Al terminar la integración de todas las ramas, pedir autorización explícita antes de borrar la rama de trabajo del instalador.
 
 ## Próximo punto de continuidad
 
-Continuar con la siguiente rama acordada. Mantener `desarrollo/instalador-pasos-2-3` disponible hasta cerrar la integración de todas las ramas y obtener autorización para borrarla.
+Continuar con la siguiente rama acordada. Mantener disponible la rama de trabajo del instalador hasta cerrar la integración de todas las ramas y obtener autorización para borrarla.
