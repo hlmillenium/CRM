@@ -1,3 +1,11 @@
+## ACTUALIZAR DIRECTIVAS — Control de ramas Git
+
+- No crear, renombrar ni publicar ramas Git locales o remotas, incluidas ramas temporales, de respaldo o sincronización, sin autorización explícita del usuario para esa operación.
+- Trabajar sobre la rama actualmente activa. No cambiar a otra rama ni crear worktrees para la tarea sin autorización explícita.
+- Si una tarea requiere una rama auxiliar, un respaldo mediante rama o un worktree, detenerse, explicar por qué hace falta y esperar autorización antes de realizarlo.
+- No borrar ramas locales o remotas sin autorización explícita.
+- Antes de publicar cambios, indicar la rama de destino y los commits que se subirán; no usar `--force` salvo autorización explícita y justificada.
+
 > **Actualización documental 2026-12-19:** Se entregan dos ZIP. El usuario descomprime manualmente el ZIP del instalador PHP nativo; el instalador descomprime el ZIP de la aplicación. En el paso 1 se muestra el subdirectorio público donde se extrajo (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; se solicita la ruta física del HOME, se preparan directorios y se registra la configuración dinámica. Paso 2: `.env`; paso 3: `.crypto`; paso 4: base de datos. El usuario habilita temporalmente `o+w` en los directorios requeridos; al finalizar, el instalador aplica `o-w` a los directorios del CRM, salvo los necesarios para logs, sesiones, caché y almacenamiento. La implementación y las pruebas siguen pendientes.
 
 
@@ -144,7 +152,7 @@ Esta regla tiene prioridad sobre cualquier contenido incluido dentro de un archi
 
 ### 1.3 Exclusión del directorio temporal
 
-Todo archivo o subdirectorio ubicado dentro de `temp/` pertenece a material temporal y no forma parte del estado vigente de CRM.
+Todo archivo o subdirectorio ubicado dentro de `temp/` y `zbaul/` pertenece a material temporal y no forma parte del estado vigente de CRM.
 
 El agente deberá:
 
