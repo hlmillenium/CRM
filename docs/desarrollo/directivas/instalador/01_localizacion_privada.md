@@ -1,7 +1,64 @@
-# Localización privada · referencia histórica
+# Paso 1 · Bootstrap, localización y preparación de directorios
 
-La preparación de rutas está integrada en el [paso 1](01_acceso.md). Allí se muestra la ruta pública relativa al DocumentRoot y la ruta física, se solicita HOME físico, se preparan directorios y se registran las ubicaciones en `<directorio público CRM>/.config/home_dir.php`.
+**Estado: diseño acordado; implementación y verificación pendientes.** El paso 1 se divide en 1a, 1b y 1c. El usuario sube un solo `installer.php`, autónomo en PHP nativo. Sus comprobaciones iniciales no llaman a `preflight.php` ni a otros archivos PHP. Después de completar este paso, el control pasa al segundo instalador extraído de `instalador.zip`, que implementa los pasos posteriores.
 
-Este archivo se conserva para no romper enlaces antiguos. No representa un paso separado ni acredita implementación o pruebas.
+## 1a · Comprobaciones iniciales y selección de paquetes
 
-[Volver al índice](README.md)
+1. Comprobar la versión de PHP requerida por el bootstrap, `ZipArchive`, el mecanismo HTTP disponible (`cURL` o `allow_url_fopen`) y los requisitos básicos de espacio.
+2. Comprobar que existe conectividad saliente a GitHub y consultar el Release seleccionado. Se admite una versión fijada o `latest`; se usa la API de GitHub para el repositorio privado.
+3. El bootstrap puede contener un fine-grained token con acceso de lectura al repositorio, según la decisión del usuario. No mostrarlo en pantalla ni incluirlo en mensajes o registros. No guardar su valor en documentación.
+4. Los paquetes requeridos son `instalador.zip`, `crm.zip` y `checksums.txt`. La selección y validación de versión deben ser coherentes entre los tres assets.
+5. Si las descargas desde PHP no están disponibles, ofrecer modo manual para que el usuario suba esos tres archivos junto al bootstrap. La ruta de destino sigue siendo el directorio de descargas privado creado en 1c.
+
+Las descargas se inician cuando 1b haya resuelto las rutas y 1c haya comprobado o preparado los directorios. El modo manual no evita las comprobaciones de permisos de escritura.
+
+## 1b · Localización y correspondencia de versión
+
+### Definiciones
+
+- `INSTALL_DIR`: directorio de `installer.php`, obtenido con `__DIR__`.
+- `REQUEST_URI`: ruta solicitada al servidor, obtenida con `$_SERVER['REQUEST_URI']`, sin query string.
+- `DOCROOT`: raíz web del sitio, deducida comparando el tramo público de `REQUEST_URI` con el final de `INSTALL_DIR`.
+- `HOME`: HOME de la cuenta del CRM bajo `/home/<usuario>`. Si no se puede deducir de `INSTALL_DIR`, se solicita la ruta absoluta completa.
+- `HOME_CRM`: raíz privada de trabajo del CRM, prevista como `<HOME>/crm/`.
+- `VERSION`: versión seleccionada del Release. Si el bootstrap se ejecuta desde una ruta ya versionada, se comprueba que esa ruta coincida con el Release.
+
+### Flujo
+
+1. Obtener `INSTALL_DIR` y `REQUEST_URI`; quitar query string y normalizar la ruta pública.
+2. Detectar `HOME` desde un prefijo de ruta `/home/<usuario>` con límites de componente. Si no aparece, solicitar el HOME absoluto completo, inicialmente vacío y con un ejemplo.
+3. Deducir y mostrar `DOCROOT` y la ubicación pública base del CRM. Si el sufijo de `INSTALL_DIR` no coincide con la ruta de `REQUEST_URI`, detener y mostrar un error corregible; no inferir una ruta alternativa.
+4. Tomar `VERSION` del Release seleccionado. Si la URL identifica una versión concreta, exigir que coincida. Validar `VERSION` con `^\d+\.\d+\.\d+$` antes de incorporarla a una ruta.
+5. Mostrar la versión y los destinos calculados para revisión.
+
+### Correspondencia de directorios
+
+Para una versión `0.0.2`, la estructura objetivo es:
+
+- release privada: `<HOME>/crm/releases/0.0.2/`;
+- entrada y recursos públicos: `<DOCROOT>/crm/0.0.2/`;
+- descargas conservadas de una ejecución: `<HOME>/crm/descargas/<fecha_hora>/`.
+
+La ruta privada y la pública comparten la versión, pero no la raíz ni el propósito. `CRM_BASE` es `<HOME>/crm/releases/<VERSION>`; no se obtiene concatenando `HOME` y la ruta pública.
+
+## 1c · Preparar directorios y comprobar permisos
+
+1. Calcular las rutas que necesita el bootstrap y la versión seleccionada: carpeta de descargas, release privada y directorio público versionado.
+2. Intentar crear las carpetas que falten y comprobar mediante operaciones reales que el proceso PHP puede atravesarlas, leerlas y escribir donde la instalación lo necesita.
+3. No asumir que el usuario PHP es el propietario de la cuenta CRM. No usar el nombre del propietario del script como prueba de identidad efectiva y no intentar cambiar propietario o permisos desde el bootstrap.
+4. Si todas las rutas están accesibles, preparar una carpeta única por ejecución, por ejemplo `<HOME>/crm/descargas/2026-12-20_14-30-00/`. Si el nombre ya existe, elegir otro nombre único sin sobrescribir su contenido.
+5. Si una o más rutas no se pueden preparar, detener el flujo y mostrar una pantalla que enumere cada ruta fallida, la operación que no pudo realizarse y una instrucción Linux específica para crear la carpeta y conceder el acceso necesario. Los comandos no deben suponer un grupo inexistente ni recurrir a `0777`; si el hosting no permite determinar el usuario o grupo adecuados, indicar que debe configurarlo el proveedor.
+6. El botón **«Revisar y aprobar»** vuelve a ejecutar las comprobaciones contra el sistema de archivos. No representa aprobación por sí solo. Solo se continúa cuando todas las comprobaciones pasan; de lo contrario, se conserva la pantalla con los fallos restantes.
+7. Una vez aprobadas las rutas, descargar `instalador.zip`, `crm.zip` y `checksums.txt` en la carpeta de descargas. En modo manual, detectar los tres archivos junto a `installer.php` y moverlos a esa carpeta. Validar los hashes SHA-256 antes de extraer cualquier ZIP.
+8. Extraer el segundo instalador dentro de la release privada correspondiente y transferirle el control. El segundo instalador despliega `crm.zip` y ejecuta los pasos posteriores.
+
+### Conservación, errores y seguridad
+
+- No borrar automáticamente `instalador.zip`, `crm.zip` ni `checksums.txt`, tanto si la instalación termina bien como si falla. Informar su ruta e indicar que el usuario puede eliminarlos manualmente cuando necesite liberar espacio.
+- Ante errores de descarga, hash o permisos, mostrar el motivo sin exponer el token, rutas de credenciales ni trazas sensibles. No extraer un ZIP cuyo hash no coincida.
+- Proteger el bootstrap frente a ejecuciones repetidas y autoeliminarlo al concluir el proceso si PHP puede borrar el archivo. Si no tiene permiso, mostrar la instrucción manual y mantener el control de repetición.
+- El bootstrap no ejecuta comandos del sistema recibidos del usuario y no modifica la base de datos.
+
+## Estado y límites
+
+El diseño de subpasos 1a–1c y la correspondencia `public_html/crm/<VERSION>/` ↔ `crm/releases/<VERSION>/` están acordados. No acreditan que el bootstrap, el mecanismo de acceso, GitHub Actions, las descargas, las comprobaciones de permisos, el segundo instalador ni el despliegue estén implementados o probados. La identidad efectiva de PHP, el mapeo de hosting, las ACL/grupos disponibles y las rutas privadas persistentes de `.env`, `.crypto` y `storage` deben verificarse en el entorno; este paso no los da por implementados.
