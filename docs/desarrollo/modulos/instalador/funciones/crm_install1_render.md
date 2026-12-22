@@ -13,8 +13,9 @@ crm_install1_render(
     string $csrf,
     ?string $error = null,
     array $checks = [],
-    ?array $homeForm = null
+    ?array $homeForm = null,
+    array $diagnostics = []
 ): void
 ```
 
-Emite una respuesta HTML mínima y segura. Cuando recibe comprobaciones, las presenta en una tabla con las columnas «Requisito» y «Resultado». Cuando recibe un nombre de clave presenta el formulario de confirmación y la ruta lógica bajo `HOME/crm/.config/install/`. Cuando recibe datos de `homeForm`, presenta el formulario CSRF protegido para confirmar HOME. Nunca muestra la clave ni errores internos y termina la ejecución.
+Emite una respuesta HTML segura y termina la ejecución. Presenta las comprobaciones generales en una tabla de requisitos y, si recibe diagnósticos, agrega una tabla de operación/resultado con los fallos en rojo antes del mensaje de error. Escapa rutas y resultados antes de renderizarlos. Si recibe un nombre de clave, presenta el formulario de confirmación e indica su ubicación bajo `HOME/.config/install/`; si recibe `homeForm`, presenta el formulario CSRF para confirmar la ruta HOME literal ingresada.
