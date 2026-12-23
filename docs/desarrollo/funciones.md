@@ -9,6 +9,11 @@ Cada ficha identifica la función, ubicación, contrato, comportamiento y límit
 | [crm_install1_private_home](modulos/instalador/funciones/crm_install1_private_home.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_read_home_file](modulos/instalador/funciones/crm_install1_read_home_file.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_save_home_file](modulos/instalador/funciones/crm_install1_save_home_file.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_validate_home_path](modulos/instalador/funciones/crm_install1_validate_home_path.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_prepare_install_directory](modulos/instalador/funciones/crm_install1_prepare_install_directory.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_php_requirements](modulos/instalador/funciones/crm_install1_php_requirements.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_status_directory](modulos/instalador/funciones/crm_install1_status_directory.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_status_checks](modulos/instalador/funciones/crm_install1_status_checks.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_prepare_key_directory](modulos/instalador/funciones/crm_install1_prepare_key_directory.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_issue_confirmation](modulos/instalador/funciones/crm_install1_issue_confirmation.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_has_existing_state](modulos/instalador/funciones/crm_install1_has_existing_state.md) | Instalador | `WWW/instalador1/instalador.php` |

@@ -2,7 +2,7 @@
 
 Secuencia solicitada el 2026-12-10. Los pasos describen objetivos; su documentación no acredita implementación o pruebas. Se conservan nombres históricos de archivos para no romper enlaces.
 
-1. [Bootstrap, localización y preparación de directorios](01_localizacion_privada.md) — subpasos 1a, 1b y 1c; gate, comprobaciones básicas de 1a y registro de HOME de 1b implementados, selección de paquetes, revisión completa de rutas y paso 1c pendientes.
+1. [Bootstrap, localización y preparación de directorios](01_localizacion_privada.md) — subpasos 1a, 1b y 1c; gate, comprobaciones básicas de 1a, captura de HOME de 1b y creación manual/verificación del directorio implementados localmente; selección de paquetes, descargas, revisión completa de rutas y verificación en hosting pendientes.
 2. [Acceso al instalador](01_acceso.md) — transferencia de sesión protegida implementada localmente; wizard e integración completa pendientes.
 3. [Archivo .env y APP_KEY](02_env.md) — pendiente de integración.
 4. [Claves propias y .crypto](03_crypto.md) — pendiente; ubicación exacta por definir.
@@ -22,10 +22,10 @@ El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y 
 - Las URL sí usan las rutas públicas acordadas para cada fase: `BASE_URL . '/instalador1/instalador.php'` y `BASE_URL . '/instalador2/'`. `BASE_URL` se resuelve dinámicamente para el dominio y subdirectorio efectivo del sitio; no se fija en código.
 - `__DIR__` es la ruta física del directorio que contiene el PHP actualmente ejecutado. Para instalador1, `__DIR__/.config/` queda junto a `WWW/instalador1/instalador.php`.
 - El punto **1a** comprueba el entorno y selecciona paquetes; no pide HOME.
-- El punto **1b** resuelve HOME, intenta deducirlo de la ubicación efectiva y lo solicita si no puede determinarse de forma fiable. Después lo registra en `__DIR__/.config/home_dir.php`.
+- El punto **1b** solicita la ruta física absoluta del directorio HOME privado del CRM, sin prellenar con el home del usuario. Luego muestra instrucciones para que el usuario cree manualmente la carpeta y asigne permisos `777` temporales (terminal Linux o cPanel) y, al pulsar «Comprobar home y crear archivo de configuración del mismo», valida el directorio y lo registra en `__DIR__/.config/home_dir.php`. El archivo incluye `home`, `remote_ip`, `created_at` y `routes`, además de la marca `CRM_INSTALL_HOME_V1`.
 - En una instalación previa, instalador1 obtiene de ese archivo la ruta física de HOME. Antes de autorizar solo utiliza esa ruta para localizar el archivo de confirmación; no carga ni muestra el resto de la configuración.
 
-[Estado de directorios](../../../estructura_directorios_crm.md) · [Dudas pendientes](../../../../dev_state/questions/2026-12-10-instalador-rutas.md).
+[Estado de directorios](../../../estructura_directorios_crm.md) · [Estado de configuración y verificación de instalador1](estado_configuracion_instalador1.md) · [Dudas pendientes](../../../../dev_state/questions/2026-12-10-instalador-rutas.md).
 
 [Validación de instalación previa](validacion_instalacion_previa.md).
 
@@ -40,9 +40,9 @@ El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y 
 
 ## Validación de instalación previa
 
-La señal acordada es la existencia de `__DIR__/.config/home_dir.php` o de cualquier entrada dentro de `__DIR__/.config/`. La detección inicial solo comprueba entradas; cuando hay una instalación previa, se lee de forma validada únicamente el valor HOME de `home_dir.php` para ubicar la clave. Si no hay estado, se continúa sin autorización previa; si hay estado y HOME no puede resolverse con seguridad, el proceso se detiene sin inferir una ruta. La clave se guarda en `<HOME>/crm/.config/install/` y debe validarse antes de permitir el acceso a instalador2. Véase [validacion_instalacion_previa.md](validacion_instalacion_previa.md).
+La señal acordada es la existencia de `__DIR__/.config/home_dir.php` o de cualquier entrada dentro de `__DIR__/.config/`. La detección inicial solo comprueba entradas; cuando hay una instalación previa, se lee de forma validada únicamente el valor HOME de `home_dir.php` para ubicar la clave. Si no hay estado, se continúa sin autorización previa; si hay estado y HOME no puede resolverse con seguridad, el proceso se detiene sin inferir una ruta. La clave se guarda en `<HOME ingresado>/.config/install/` (el HOME registrado es directamente la raíz privada del CRM; no se agrega `crm`) y debe validarse antes de permitir el acceso a instalador2. Véase [validacion_instalacion_previa.md](validacion_instalacion_previa.md).
 
-**Estado local:** el gate y la estructura inicial de releases de instalador2 están implementados. El wizard posterior completo y la validación en hosting siguen pendientes.
+**Estado local:** el gate, la pantalla de estado con tabla completa, la emisión y validación de la clave y la estructura inicial de releases de instalador2 están implementados. La exigencia unificada de la clave con `handoff` vigente, el Paso 2 de verificación, el wizard posterior completo y la validación en hosting siguen pendientes. Véase [estado_configuracion_instalador1.md](estado_configuracion_instalador1.md).
 
 
 ## detectar instalación previa
@@ -65,8 +65,9 @@ La señal acordada es la existencia de `__DIR__/.config/home_dir.php` o de cualq
 - Resolver HOME leyendo de forma validada únicamente su valor en `home_dir.php`;
   no cargar ni mostrar otras configuraciones. Luego generar 32 bytes aleatorios,
   guardarlos como hexadecimal en un archivo exclusivo bajo
-  `<HOME>/crm/.config/install/confirm_YYYYMMDD_HHMMSS_<sufijo>.key` y pedir al
-  usuario que ingrese el contenido leído desde ese archivo privado.
+  `<HOME ingresado>/.config/install/confirm_YYYYMMDD_HHMMSS_<sufijo>.key` y pedir
+  al usuario que ingrese el contenido leído desde ese archivo privado. El HOME
+  registrado es directamente la raíz privada del CRM; no se agrega otro `crm`.
 - Si hay estado en `__DIR__/.config/` pero falta `home_dir.php` o su valor no es
   válido, detenerse de forma segura; no adivinar HOME ni emitir una clave en otra ruta.
 - El formulario no muestra la clave. Se valida mediante comparación de tiempo
