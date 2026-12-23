@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: localhost:3306
--- Tiempo de generación: 08-12-2026 a las 16:04:51
+-- Tiempo de generación: 23-12-2026 a las 08:45:51
 -- Versión del servidor: 10.6.28-MariaDB
--- Versión de PHP: 8.4.28
+-- Versión de PHP: 8.4.29
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -31,7 +31,7 @@ CREATE TABLE `cache` (
   `key` varchar(255) NOT NULL,
   `value` mediumtext NOT NULL,
   `expiration` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -43,7 +43,7 @@ CREATE TABLE `cache_locks` (
   `key` varchar(255) NOT NULL,
   `owner` varchar(255) NOT NULL,
   `expiration` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -58,37 +58,37 @@ CREATE TABLE `GLO_ACCT_AR_PLEDGER_ACCT_TYPE` (
   `LONG_DESCRIPTION` varchar(60) DEFAULT NULL,
   `NOTES` varchar(60) DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
-  `DISABLED_AT` date NOT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='TIPOS DE GASTOS EN LAS COMPRAS';
+  `DISABLED_AT` date DEFAULT NULL,
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='TIPOS DE GASTOS EN LAS COMPRAS';
 
 --
 -- Volcado de datos para la tabla `GLO_ACCT_AR_PLEDGER_ACCT_TYPE`
 --
 
 INSERT INTO `GLO_ACCT_AR_PLEDGER_ACCT_TYPE` (`PLEDGER_ACCT_TYPE_ID`, `CATEGORY_ID`, `SHORT_DESCRIPTION`, `LONG_DESCRIPTION`, `NOTES`, `DISABLED`, `DISABLED_AT`, `CREATED_AT`, `UPDATED_AT`) VALUES
-(1, '10', 'MERCAD.P/REVENTA', 'COMPRA DE MERCADERIAS PARA LA REVENTA', 'MERCADERIAS QUE SE COMERCIALIZAN EN LA EMPRESA (INCL.LIBROS)', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(2, '15', 'GS POR COMPRAS', 'GASTOS RELACIONADOS CON COMPRAS DE MERCADERIAS', NULL, '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(3, '20', 'PUBLICIDAD/MAIL', 'PUBLICIDAD/MAILING COMERCIAL', 'GTOS X AVISOS PUBLICITARIOS(MEDIO GRAFICO/RADIAL/TELEVISIVO)', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(4, '30', 'LIBR/PAP/CORRESP', 'LIBRERIA, PAPELERIA Y CORRESPONDENCIA', 'COMPRAS ART. LIBRERIA/PAPELERIA GRAL P/USO INTERNO+ENVIO DOC', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(5, '40', 'GTOS DISTRIB.', 'GASTOS DE DISTRIBUCION - VTAS CONTRAREEMBOLSO', 'GASTOS X ENVIOS A INTERIOR Y COMISIONES X GIROS', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(6, '45', 'GTOS RODADOS', 'GASTOS RODADOS', 'GTOS X COMBUSTIBLES/ACEITES/PATENTES/GARAGE/REPARAC. MENORES', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(7, '50', 'BIENES DE USO', 'BIENES DE USO', 'COMPRAS DE BIENES DURABLES P/USO DE LA EMPRESA+GTOS S/LOCAL', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(8, '55', 'GS MANT Y REPAR', 'GASTOS MANTENIMIENTO Y REPARACIONES', 'REPARACIONES EN GRAL, PINTURA, REFACCIONES, ETC.', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(9, '58', 'INVERSIONES', 'INVERSIONES', NULL, '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(10, '60', 'GASTOS GENERALES', 'GASTOS GENERALES', 'GTOS NO INCLUIDOS EN ALGUN ITEM ESPECIF-REMISES/COMIDA/PEAJE', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(11, '65', 'MERCADOLIBRE', NULL, NULL, '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(12, '70', 'SERVICIOS VARIOS', 'SERVICIOS VARIOS Y TASAS', 'GAS/ENERGIA ELECTRICA/ABL/DCHOS X USO CARTELES/OTROS GCBA', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(13, '71', 'INT./COMIS. BCO', 'INTERESES Y COMISIONES BANCARIAS', 'GASTOS QUE SURGEN DE LOS RESUMENES BANCARIOS', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(14, '75', 'SERV. COMUNICAC.', 'SERVICIOS DE COMUNICACIONES', 'TELEFONO/TELEF. CELULAR/USO DE REDES/ETC.', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(15, '80', 'ALQUILERES', 'ALQUILERES', 'FACTURAS X ALQUILERES/GTOS X HONORARIOS ESCR/COMIS/INMOB.', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(16, '85', 'HON. PROFESIONAL', 'HONORARIOS PROFESIONALES', 'HONORARIOS X SERV.PROFESIONALES/CERTIF.FIRMAS/GTOS CAUSIDIC.', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(17, '90', 'EXPENSAS', 'EXPENSAS', 'GASTOS X EXPENSAS', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(18, '91', 'SEGUROS', 'SEGUROS', 'GTOS X POLIZAS: EMPLEADOS/RODADOS/PROTECCION LOCAL/BS CAMBIO', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(19, '93', 'RET.SUF. X VTAS.', 'RETENCIONES SUFRIDAS POR VENTAS', 'CODIGO PARA EL REGISTRO DE CERTIF.DE RETENC.SUFRIDAS X VTAS', '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(20, '95', 'EXP.AGROPECUARIA', NULL, NULL, '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
-(21, '99', 'ING.EXTRAORDINAR', NULL, NULL, '0', '0000-00-00', '2026-11-18 14:43:50', '2026-11-18 14:43:50');
+(1, '10', 'MERCAD.P/REVENTA', 'COMPRA DE MERCADERIAS PARA LA REVENTA', 'MERCADERIAS QUE SE COMERCIALIZAN EN LA EMPRESA (INCL.LIBROS)', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(2, '15', 'GS POR COMPRAS', 'GASTOS RELACIONADOS CON COMPRAS DE MERCADERIAS', NULL, '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(3, '20', 'PUBLICIDAD/MAIL', 'PUBLICIDAD/MAILING COMERCIAL', 'GTOS X AVISOS PUBLICITARIOS(MEDIO GRAFICO/RADIAL/TELEVISIVO)', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(4, '30', 'LIBR/PAP/CORRESP', 'LIBRERIA, PAPELERIA Y CORRESPONDENCIA', 'COMPRAS ART. LIBRERIA/PAPELERIA GRAL P/USO INTERNO+ENVIO DOC', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(5, '40', 'GTOS DISTRIB.', 'GASTOS DE DISTRIBUCION - VTAS CONTRAREEMBOLSO', 'GASTOS X ENVIOS A INTERIOR Y COMISIONES X GIROS', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(6, '45', 'GTOS RODADOS', 'GASTOS RODADOS', 'GTOS X COMBUSTIBLES/ACEITES/PATENTES/GARAGE/REPARAC. MENORES', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(7, '50', 'BIENES DE USO', 'BIENES DE USO', 'COMPRAS DE BIENES DURABLES P/USO DE LA EMPRESA+GTOS S/LOCAL', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(8, '55', 'GS MANT Y REPAR', 'GASTOS MANTENIMIENTO Y REPARACIONES', 'REPARACIONES EN GRAL, PINTURA, REFACCIONES, ETC.', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(9, '58', 'INVERSIONES', 'INVERSIONES', NULL, '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(10, '60', 'GASTOS GENERALES', 'GASTOS GENERALES', 'GTOS NO INCLUIDOS EN ALGUN ITEM ESPECIF-REMISES/COMIDA/PEAJE', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(11, '65', 'MERCADOLIBRE', NULL, NULL, '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(12, '70', 'SERVICIOS VARIOS', 'SERVICIOS VARIOS Y TASAS', 'GAS/ENERGIA ELECTRICA/ABL/DCHOS X USO CARTELES/OTROS GCBA', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(13, '71', 'INT./COMIS. BCO', 'INTERESES Y COMISIONES BANCARIAS', 'GASTOS QUE SURGEN DE LOS RESUMENES BANCARIOS', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(14, '75', 'SERV. COMUNICAC.', 'SERVICIOS DE COMUNICACIONES', 'TELEFONO/TELEF. CELULAR/USO DE REDES/ETC.', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(15, '80', 'ALQUILERES', 'ALQUILERES', 'FACTURAS X ALQUILERES/GTOS X HONORARIOS ESCR/COMIS/INMOB.', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(16, '85', 'HON. PROFESIONAL', 'HONORARIOS PROFESIONALES', 'HONORARIOS X SERV.PROFESIONALES/CERTIF.FIRMAS/GTOS CAUSIDIC.', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(17, '90', 'EXPENSAS', 'EXPENSAS', 'GASTOS X EXPENSAS', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(18, '91', 'SEGUROS', 'SEGUROS', 'GTOS X POLIZAS: EMPLEADOS/RODADOS/PROTECCION LOCAL/BS CAMBIO', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(19, '93', 'RET.SUF. X VTAS.', 'RETENCIONES SUFRIDAS POR VENTAS', 'CODIGO PARA EL REGISTRO DE CERTIF.DE RETENC.SUFRIDAS X VTAS', '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(20, '95', 'EXP.AGROPECUARIA', NULL, NULL, '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50'),
+(21, '99', 'ING.EXTRAORDINAR', NULL, NULL, '0', NULL, '2026-11-18 14:43:50', '2026-11-18 14:43:50');
 
 -- --------------------------------------------------------
 
@@ -125,9 +125,9 @@ CREATE TABLE `GLO_ACCT_AR_PURCHASE_LEDGER` (
   `ISSUED_DOC_ACCT_TYPE` char(2) NOT NULL COMMENT 'TIPO DE CUENTA O GASTO',
   `AR_PROV_SHORT` char(1) NOT NULL,
   `NOTES` varchar(255) DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='LIBRO DE IVA COMPRAS ENCABEZADO';
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='LIBRO DE IVA COMPRAS ENCABEZADO';
 
 -- --------------------------------------------------------
 
@@ -148,7 +148,7 @@ CREATE TABLE `GLO_ACCT_AR_PURCHASE_LEDGER_TAXES` (
   `TAX_AUTHORITY_CODE` varchar(20) NOT NULL COMMENT 'OperacionCondicionIV ',
   `TAX_AUTHORITY_OTHER_CODE` varchar(20) NOT NULL COMMENT 'Tabla otros_Tributos- Afip - Arca',
   `NOTES` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='LIBRO DE IVA COMPRAS IMPUESTOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='LIBRO DE IVA COMPRAS IMPUESTOS';
 
 -- --------------------------------------------------------
 
@@ -160,7 +160,7 @@ CREATE TABLE `GLO_ACCT_AR_SALES_AUTH_CODE2` (
   `AR_CODE` char(2) NOT NULL,
   `AR_DESC` varchar(60) NOT NULL,
   `AR_NOTES` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='TABLA DE OTROS TRIBUTOS DE FACTURA ELECTRONICA otros_Tributo';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='TABLA DE OTROS TRIBUTOS DE FACTURA ELECTRONICA otros_Tributo';
 
 --
 -- Volcado de datos para la tabla `GLO_ACCT_AR_SALES_AUTH_CODE2`
@@ -198,7 +198,7 @@ CREATE TABLE `GLO_ACCT_AR_SALES_INVS_CONCEPTS_INC` (
   `AR_CONC_INC_DISABLED` char(1) DEFAULT NULL,
   `AR_CONC_INC_DIS_DT` date DEFAULT NULL,
   `AR_CONC_NOTES` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='AGRUPAR POR ESTOS CONCEPTOS EL LIBRO DE IVA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='AGRUPAR POR ESTOS CONCEPTOS EL LIBRO DE IVA';
 
 --
 -- Volcado de datos para la tabla `GLO_ACCT_AR_SALES_INVS_CONCEPTS_INC`
@@ -257,8 +257,8 @@ CREATE TABLE `GLO_ACCT_AR_SALES_LEDGER` (
   `INVS_COLLECTED_RECEIP` varchar(20) DEFAULT NULL,
   `INVS_COLLECTED_INFO` varchar(40) DEFAULT NULL,
   `AR_PROV_SHORT` char(1) NOT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Libro IVA Ventas - Cabecera de comprobantes emitidos';
 
 -- --------------------------------------------------------
@@ -280,7 +280,7 @@ CREATE TABLE `GLO_ACCT_AR_SALES_LEDGER_TAXES` (
   `TAX_AUTHORITY_CODE` varchar(20) NOT NULL COMMENT '''OperacionCondicionIV ',
   `TAX_AUTHORITY_OTHER_CODE` varchar(20) NOT NULL COMMENT 'Tabla otros_Tributos- Afip - Arca',
   `NOTES` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='LIBRO DE IVA VENTAS IMPUESTOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='LIBRO DE IVA VENTAS IMPUESTOS';
 
 -- --------------------------------------------------------
 
@@ -293,7 +293,7 @@ CREATE TABLE `GLO_ACCT_AR_SALES_RECEIPTS_CODES` (
   `RCPTS_LETTER` char(1) NOT NULL,
   `RCPTS_DESC` varchar(100) NOT NULL,
   `RCPTS_NOTES` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='CODIGOS DE FACTURAS, ETC PARA FACTURA ELECTRONICA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CODIGOS DE FACTURAS, ETC PARA FACTURA ELECTRONICA';
 
 --
 -- Volcado de datos para la tabla `GLO_ACCT_AR_SALES_RECEIPTS_CODES`
@@ -426,7 +426,7 @@ CREATE TABLE `GLO_ACCT_AR_TAX_DEF` (
   `TAX_INFO` tinytext DEFAULT NULL,
   `TAX_DIS_DATE` date DEFAULT NULL,
   `TAX_DISABLED` char(1) NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='DEFINICION DE IMPUESTOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='DEFINICION DE IMPUESTOS';
 
 --
 -- Volcado de datos para la tabla `GLO_ACCT_AR_TAX_DEF`
@@ -459,7 +459,7 @@ CREATE TABLE `GLO_ACCT_AR_TAX_PAYER_TYPE` (
   `PT_INFO` text NOT NULL,
   `PT_DISABLED` char(1) NOT NULL,
   `PT_DIS_DATE` date NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='POSICION IMPOSITIVA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='POSICION IMPOSITIVA';
 
 --
 -- Volcado de datos para la tabla `GLO_ACCT_AR_TAX_PAYER_TYPE`
@@ -508,8 +508,8 @@ CREATE TABLE `GLO_ACCT_BANK_ACCOUNTS` (
   `DISABLED` char(1) NOT NULL DEFAULT '0' COMMENT '0=Activo; 1=Deshabilitado',
   `DISABLE_DT` date DEFAULT NULL COMMENT 'Fecha de deshabilitación',
   `NOTES` text DEFAULT NULL COMMENT 'Observaciones',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación',
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación',
   `COMPANY_ID` bigint(20) UNSIGNED DEFAULT NULL COMMENT 'Empresa / razón social; FK pendiente de verificar',
   `CHECK_ISSUE_MODE` varchar(15) NOT NULL DEFAULT 'MANUAL',
   `RECONCILIATION_MODE` varchar(15) NOT NULL DEFAULT 'MANUAL',
@@ -531,8 +531,8 @@ CREATE TABLE `GLO_ACCT_BANK_ACCOUNT_BRANCHES` (
   `CAN_DEPOSIT_CHECKS` char(1) NOT NULL DEFAULT '0',
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Sucursales habilitadas por cuenta';
 
 -- --------------------------------------------------------
@@ -574,8 +574,8 @@ CREATE TABLE `GLO_ACCT_BANK_ACCOUNT_LIMITS` (
   `VALID_TO` date DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Limites globales y por sucursal/operacion';
 
 -- --------------------------------------------------------
@@ -593,8 +593,8 @@ CREATE TABLE `GLO_ACCT_BANK_ACCOUNT_PERMISSIONS` (
   `IS_ALLOWED` char(1) NOT NULL DEFAULT '1',
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Permisos de operacion por cuenta sucursal y usuario';
 
 -- --------------------------------------------------------
@@ -616,8 +616,8 @@ CREATE TABLE `GLO_ACCT_BANK_AUDIT_EVENTS` (
   `CORRELATION_ID` char(36) DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Auditoria funcional y trazabilidad';
 
 -- --------------------------------------------------------
@@ -635,8 +635,8 @@ CREATE TABLE `GLO_ACCT_BANK_AUTH_DECISIONS` (
   `REASON` varchar(500) DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Historial de aprobaciones y rechazos';
 
 -- --------------------------------------------------------
@@ -657,8 +657,8 @@ CREATE TABLE `GLO_ACCT_BANK_AUTH_REQUESTS` (
   `REQUESTED_AT` datetime NOT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Solicitudes de aprobacion';
 
 -- --------------------------------------------------------
@@ -678,8 +678,8 @@ CREATE TABLE `GLO_ACCT_BANK_AUTH_RULES` (
   `APPROVALS_REQUIRED` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Reglas de autorizacion por cuenta y operacion';
 
 -- --------------------------------------------------------
@@ -697,8 +697,8 @@ CREATE TABLE `GLO_ACCT_BANK_BANKS` (
   `DISABLED` char(1) NOT NULL DEFAULT '0' COMMENT '0=Activo; 1=Deshabilitado',
   `DISABLE_DT` date DEFAULT NULL COMMENT 'Fecha de deshabilitación',
   `NOTES` text DEFAULT NULL COMMENT 'Observaciones',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Catálogo de entidades bancarias';
 
 -- --------------------------------------------------------
@@ -731,8 +731,8 @@ CREATE TABLE `GLO_ACCT_BANK_CHECKS` (
   `CLEARED_AT` date DEFAULT NULL COMMENT 'Fecha de acreditación o cobro',
   `CANCELLED_AT` datetime DEFAULT NULL COMMENT 'Fecha y hora de anulación',
   `NOTES` text DEFAULT NULL COMMENT 'Observaciones',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación',
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación',
   `CURRENT_BRANCH_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `ECHEQ_EXTERNAL_ID` varchar(120) DEFAULT NULL,
   `CHEQUEBOOK_ID` bigint(20) UNSIGNED DEFAULT NULL
@@ -754,7 +754,7 @@ CREATE TABLE `GLO_ACCT_BANK_CHECK_BATCHES` (
   `STATUS` varchar(20) NOT NULL COMMENT 'Estado del lote',
   `CREATED_BY` bigint(20) UNSIGNED NOT NULL COMMENT 'Usuario creador',
   `NOTES` text DEFAULT NULL COMMENT 'Observaciones',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha de creación',
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha de creación',
   `BRANCH_ID` bigint(20) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Cabecera de lotes de depósito de cheques';
 
@@ -790,8 +790,8 @@ CREATE TABLE `GLO_ACCT_BANK_CHECK_CUSTODY` (
   `NOTES` text DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Historial de custodia de cheques';
 
 -- --------------------------------------------------------
@@ -809,8 +809,8 @@ CREATE TABLE `GLO_ACCT_BANK_CHECK_ENDORSEMENTS` (
   `CREATED_BY` bigint(20) UNSIGNED NOT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Endosos de cheques';
 
 -- --------------------------------------------------------
@@ -832,7 +832,7 @@ CREATE TABLE `GLO_ACCT_BANK_CHECK_EVENTS` (
   `REFERENCE_NUMBER` varchar(60) DEFAULT NULL COMMENT 'Referencia de comprobante',
   `DESCRIPTION` text DEFAULT NULL COMMENT 'Detalle del evento',
   `USER_ID` bigint(20) UNSIGNED NOT NULL COMMENT 'Usuario que registra el evento',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha de registro'
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha de registro'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Historial de eventos y cambios de estado de cheques';
 
 -- --------------------------------------------------------
@@ -854,8 +854,8 @@ CREATE TABLE `GLO_ACCT_BANK_CHECK_REJECTIONS` (
   `RESOLVED_AT` datetime DEFAULT NULL COMMENT 'Fecha de resolución',
   `RESOLUTION_TYPE` varchar(30) DEFAULT NULL COMMENT 'Tipo de resolución',
   `RESPONSIBLE_USER_ID` bigint(20) UNSIGNED DEFAULT NULL COMMENT 'Usuario responsable',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Rechazos de cheques y gestión administrativa';
 
 -- --------------------------------------------------------
@@ -874,8 +874,8 @@ CREATE TABLE `GLO_ACCT_BANK_CHEQUEBOOKS` (
   `STATUS` varchar(20) NOT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chequeras para emision controlada';
 
 -- --------------------------------------------------------
@@ -898,8 +898,8 @@ CREATE TABLE `GLO_ACCT_BANK_CLOSES` (
   `CLOSED_AT` datetime NOT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Cierres diarios y mensuales';
 
 -- --------------------------------------------------------
@@ -919,8 +919,8 @@ CREATE TABLE `GLO_ACCT_BANK_CRM_LINKS` (
   `CREATED_BY` bigint(20) UNSIGNED NOT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Vinculos polimorficos CRM sujetos a contratos reales';
 
 -- --------------------------------------------------------
@@ -939,8 +939,8 @@ CREATE TABLE `GLO_ACCT_BANK_ECHEQ_EVENTS` (
   `CREATED_BY` bigint(20) UNSIGNED DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Eventos especificos ECHEQ';
 
 -- --------------------------------------------------------
@@ -962,8 +962,8 @@ CREATE TABLE `GLO_ACCT_BANK_IMPORTS` (
   `ERRORS_JSON` longtext DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Lotes de importacion XLS XLSX ODS';
 
 -- --------------------------------------------------------
@@ -988,8 +988,8 @@ CREATE TABLE `GLO_ACCT_BANK_IMPORT_ITEMS` (
   `FINGERPRINT` char(64) DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Filas normalizadas de extractos estandar';
 
 -- --------------------------------------------------------
@@ -1011,8 +1011,8 @@ CREATE TABLE `GLO_ACCT_BANK_INVESTMENT_INSTRUMENTS` (
   `TERMS_JSON` longtext DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Especies y series de obligaciones negociables';
 
 -- --------------------------------------------------------
@@ -1028,8 +1028,8 @@ CREATE TABLE `GLO_ACCT_BANK_INVESTMENT_ISSUERS` (
   `TAX_ID` varchar(30) DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Emisores de obligaciones negociables';
 
 -- --------------------------------------------------------
@@ -1055,8 +1055,8 @@ CREATE TABLE `GLO_ACCT_BANK_INVESTMENT_OPERATIONS` (
   `MOVEMENT_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Compras ventas amortizaciones e intereses ON';
 
 -- --------------------------------------------------------
@@ -1077,8 +1077,8 @@ CREATE TABLE `GLO_ACCT_BANK_INVESTMENT_VALUATIONS` (
   `SOURCE` varchar(120) DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Valuaciones historicas de tenencias';
 
 -- --------------------------------------------------------
@@ -1116,8 +1116,8 @@ CREATE TABLE `GLO_ACCT_BANK_LIMIT_CALENDAR` (
   `DISABLED` char(1) NOT NULL DEFAULT '0' COMMENT '0=Activo; 1=Deshabilitado',
   `DISABLE_DT` date DEFAULT NULL COMMENT 'Fecha de deshabilitación',
   `REASON` varchar(255) DEFAULT NULL COMMENT 'Motivo de la excepción',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Excepciones mensuales de límites por año calendario';
 
 -- --------------------------------------------------------
@@ -1147,8 +1147,8 @@ CREATE TABLE `GLO_ACCT_BANK_MOVEMENTS` (
   `APPROVED_BY` bigint(20) UNSIGNED DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Libro de movimientos y contramovimientos inmutables';
 
 -- --------------------------------------------------------
@@ -1191,8 +1191,8 @@ CREATE TABLE `GLO_ACCT_BANK_PRINT_TEMPLATES` (
   `TXT_LINE_ENDING` varchar(10) DEFAULT NULL COMMENT 'Separador de líneas TXT',
   `DISABLED` char(1) NOT NULL DEFAULT '0' COMMENT '0=Activo; 1=Deshabilitado',
   `DISABLE_DT` date DEFAULT NULL COMMENT 'Fecha de deshabilitación',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Fecha y hora de alta',
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Fecha y hora de última modificación'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Plantillas de impresión PDF y exportación TXT';
 
 -- --------------------------------------------------------
@@ -1213,8 +1213,8 @@ CREATE TABLE `GLO_ACCT_BANK_RECONCILIATIONS` (
   `CONFIRMED_AT` datetime DEFAULT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Conciliaciones N a N manuales o sugeridas';
 
 -- --------------------------------------------------------
@@ -1233,8 +1233,8 @@ CREATE TABLE `GLO_ACCT_BANK_TRANSFERS` (
   `CREATED_BY` bigint(20) UNSIGNED NOT NULL,
   `DISABLED` char(1) NOT NULL DEFAULT '0',
   `DISABLE_DT` date DEFAULT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Transferencias vinculadas de dos patas';
 
 -- --------------------------------------------------------
@@ -1250,7 +1250,7 @@ CREATE TABLE `GLO_ACCT_FISCAL_YEARS` (
   `START_DATE` date NOT NULL,
   `END_DATE` date NOT NULL,
   `CLOSED_YEAR` char(1) NOT NULL DEFAULT '0' COMMENT '0=AÑO ABIERTO, 1=AÑO CERRADO'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='CONTABILIDAD AÑO FISCAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CONTABILIDAD AÑO FISCAL';
 
 -- --------------------------------------------------------
 
@@ -1270,7 +1270,7 @@ CREATE TABLE `GLO_ACCT_PERIODS` (
   `TAX_VAT_DATE` date DEFAULT NULL COMMENT 'Presentación del Libro IVA Digital / DDJJ',
   `CLOSED_TAX_VAT` char(1) NOT NULL DEFAULT '0' COMMENT '0=ABIERTO 1= CERRADO\r\nEstado del libro de IVA',
   `NOTES` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='CONTABILIDAD PERIODO FISCAL = MES AÑO';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CONTABILIDAD PERIODO FISCAL = MES AÑO';
 
 -- --------------------------------------------------------
 
@@ -1291,7 +1291,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_ACCOUNT` (
   `RECEIPT_ENABLED` tinyint(1) NOT NULL DEFAULT 0,
   `ACTIVE` tinyint(1) NOT NULL DEFAULT 1,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
-  `UPDATED_AT` datetime(6) DEFAULT NULL
+  `UPDATED_AT` datetime(6) DEFAULT NULL ON UPDATE current_timestamp(6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1329,7 +1329,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_AUDIT` (
   `REASON` text DEFAULT NULL,
   `OCCURRED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
   `REQUEST_ID` varchar(100) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1363,7 +1363,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_AUTH_POLICY` (
   `MODALITY` enum('LOCAL','REMOTE','BOTH') NOT NULL DEFAULT 'BOTH',
   `REQUIRED_APPROVALS` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
   `ENABLED` tinyint(1) NOT NULL DEFAULT 1
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1413,7 +1413,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_BALANCE` (
   `PAYMENT_METHOD_ID` bigint(20) UNSIGNED NOT NULL,
   `AMOUNT` decimal(22,6) NOT NULL DEFAULT 0.000000,
   `VERSION` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1462,7 +1462,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_CONFIG` (
   `BRANCH_ID` bigint(20) UNSIGNED NOT NULL,
   `MODE` enum('MANUAL','AUTO_ON_RECEIPT') NOT NULL DEFAULT 'MANUAL',
   `UPDATED_BY` bigint(20) UNSIGNED DEFAULT NULL,
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1553,7 +1553,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_LEDGER_ENTRY` (
   `PAYMENT_METHOD_ID` bigint(20) UNSIGNED NOT NULL,
   `SIGNED_AMOUNT` decimal(22,6) NOT NULL,
   `POSTED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1628,7 +1628,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_OPERATION_DETAIL` (
   `PAYMENT_METHOD_ID` bigint(20) UNSIGNED NOT NULL,
   `AMOUNT` decimal(22,6) NOT NULL,
   `NOTE` varchar(255) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1641,7 +1641,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_OPERATION_LINK` (
   `SOURCE_OPERATION_ID` bigint(20) UNSIGNED NOT NULL,
   `TARGET_OPERATION_ID` bigint(20) UNSIGNED NOT NULL,
   `LINK_KIND` enum('REVERSAL','ADJUSTMENT','RELATED','OPENING_FUND','CLOSING_TRANSFER') NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1678,7 +1678,7 @@ CREATE TABLE `GLO_ACCT_PMT_CLR_TRANSFER` (
   `STATUS` enum('PREPARING','AWAITING_CONFIRMATION','CONFIRMED','CANCELLED') NOT NULL DEFAULT 'PREPARING',
   `CONFIRMED_BY` bigint(20) UNSIGNED DEFAULT NULL,
   `CONFIRMED_AT` datetime(6) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1709,7 +1709,7 @@ CREATE TABLE `GLO_AR_COUNTRIES` (
   `CTRY_0TAX_AUTHORITY_CODE` varchar(20) DEFAULT NULL COMMENT 'FE-paises.xlsx Código tipo de sujeto 0',
   `CTRY_1TAX_AUTHORITY_CODE` varchar(20) DEFAULT NULL COMMENT 'FE-paises.xlsx Código tipo de sujeto 1',
   `CTRY_2TAX_AUTHORITY_CODE` varchar(20) DEFAULT NULL COMMENT 'FE-paises.xlsx Código tipo de sujeto 2'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='CODIGOS DE PAISES Y AFIP-ARCA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CODIGOS DE PAISES Y AFIP-ARCA';
 
 --
 -- Volcado de datos para la tabla `GLO_AR_COUNTRIES`
@@ -1995,11 +1995,11 @@ CREATE TABLE `GLO_AR_NON_TAXES_DOCS_HEADER` (
   `DOCS_COLLECTED_RECEIP` varchar(80) DEFAULT NULL,
   `DOCS_COLLECTED_INFO` int(11) DEFAULT NULL,
   `DOCS_SEND_BY_EMAIL` char(1) DEFAULT NULL,
-  `DOCS_SEND_BY_EMAIL_DT` timestamp NULL DEFAULT NULL,
+  `DOCS_SEND_BY_EMAIL_DT` datetime DEFAULT NULL,
   `DOCS_SEND_BY_EMAIL_TO` varchar(80) NOT NULL,
   `DOCS_DISABLED` char(1) DEFAULT NULL,
   `DOCS_DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='ENCABEZADO DE DOCUMENTOS NO FISCALES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ENCABEZADO DE DOCUMENTOS NO FISCALES';
 
 -- --------------------------------------------------------
 
@@ -2012,7 +2012,7 @@ CREATE TABLE `GLO_AR_NON_TAXES_DOCS_MORE` (
   `DOCSM_FULL_DATA` text NOT NULL,
   `DOCSM_TAX_INFO` text NOT NULL,
   `DOCSM_NOTES` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='DATOS AUXILIARES FACTURAS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='DATOS AUXILIARES FACTURAS';
 
 -- --------------------------------------------------------
 
@@ -2024,7 +2024,7 @@ CREATE TABLE `GLO_AR_PROVINCES` (
   `AR_PROV_SHORT` char(1) NOT NULL,
   `AR_PROV_DESC` varchar(35) NOT NULL,
   `AR_PROV_TAX_AUTHORITY_CODE` char(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='LISTADO DE PROVINCIAS PARA LOS LIBROS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='LISTADO DE PROVINCIAS PARA LOS LIBROS';
 
 --
 -- Volcado de datos para la tabla `GLO_AR_PROVINCES`
@@ -2069,7 +2069,7 @@ CREATE TABLE `GLO_AR_TIN` (
   `TIN_AUTHORITY_CODE` varchar(60) NOT NULL COMMENT 'CODIGO AFIP',
   `TIN_DISABLED` char(1) NOT NULL DEFAULT '0',
   `TIN_DIS_DATE` date DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='NRO DE CUIT/DOCUMENTO';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='NRO DE CUIT/DOCUMENTO';
 
 --
 -- Volcado de datos para la tabla `GLO_AR_TIN`
@@ -2138,9 +2138,9 @@ CREATE TABLE `GLO_BRANCHES` (
   `BCH_AR_DISTRICT` varchar(60) DEFAULT NULL COMMENT 'Localidad ',
   `BCH_CONTACT` text NOT NULL COMMENT 'CONTACTO',
   `BCH_TAX_INFO` text NOT NULL COMMENT 'INFO IMPUESTOS',
-  `BCH_CREATION_DT` timestamp NULL DEFAULT current_timestamp() COMMENT 'FECHA CREACION',
+  `BCH_CREATION_DT` datetime DEFAULT current_timestamp() COMMENT 'FECHA CREACION',
   `BCH_DISABLED` char(1) NOT NULL DEFAULT '0' COMMENT 'DESABILITADA',
-  `BCH_DISABLED_DT` timestamp NULL DEFAULT NULL COMMENT 'DESAB FECHA',
+  `BCH_DISABLED_DT` datetime DEFAULT NULL COMMENT 'DESAB FECHA',
   `BCH_TIMEZONE` varchar(64) NOT NULL DEFAULT 'America/Argentina/Buenos_Aires' COMMENT 'Zona horaria IANA de la sucursal',
   `BCH_DEF_STK_ITEMS` bigint(20) UNSIGNED DEFAULT NULL,
   `BCH_DEF_STK_IT_MODE` char(1) DEFAULT '0' COMMENT '0 USE CURRENT BCH, 1 USE PREVIUS BRANCH',
@@ -2153,7 +2153,7 @@ CREATE TABLE `GLO_BRANCHES` (
   `BCH_DEF_CURRENCY` bigint(20) UNSIGNED NOT NULL,
   `BCH_DEF_CURRENCY_MODE` char(1) NOT NULL COMMENT '0 USE CURRENT BCH, 1 USE PREVIUS BRANCH',
   `BCH_NOTES` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SUCURSALES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SUCURSALES';
 
 --
 -- Volcado de datos para la tabla `GLO_BRANCHES`
@@ -2175,7 +2175,7 @@ CREATE TABLE `GLO_BRANCH_CONFIG` (
   `CONTENT` varchar(256) NOT NULL COMMENT 'CONTENIDO',
   `BRANCH_ID` bigint(20) UNSIGNED NOT NULL,
   `NOTES` tinytext DEFAULT NULL COMMENT 'NOTAS'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='CONFIGURACION DE CADA SUCURSAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CONFIGURACION DE CADA SUCURSAL';
 
 --
 -- Volcado de datos para la tabla `GLO_BRANCH_CONFIG`
@@ -2222,7 +2222,7 @@ CREATE TABLE `GLO_BRANCH_TABLES` (
   `NOTES` tinytext DEFAULT NULL COMMENT 'NOTAS',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='TABLAS DE CADA SUCURSAL VER SI LA USAMOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='TABLAS DE CADA SUCURSAL VER SI LA USAMOS';
 
 -- --------------------------------------------------------
 
@@ -2237,7 +2237,7 @@ CREATE TABLE `GLO_CONTACTS_BRANCH` (
   `CTCBR_BALANCE_CURRENCY` bigint(20) UNSIGNED NOT NULL,
   `CTCBR_BALANCE_AMOUNT` decimal(30,0) NOT NULL,
   `CTCBR_BALANCE_DATE` datetime NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='CLIENTES, PROV, ETC: DATOS POR SUCURSAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CLIENTES, PROV, ETC: DATOS POR SUCURSAL';
 
 -- --------------------------------------------------------
 
@@ -2261,14 +2261,14 @@ CREATE TABLE `GLO_CONTACTS_MAIN` (
   `CTC_PAYER_AR_TYPE_ID` bigint(20) UNSIGNED DEFAULT NULL COMMENT 'GLO_AR_TAX_PAYER_TYPE',
   `CTC_FREE_TAX_ZONE` char(1) NOT NULL DEFAULT '0' COMMENT '0 DISABLED, 1 -> TAX=0',
   `CTC_FREE_TAX_ZONE_INFO` varchar(60) DEFAULT NULL,
-  `CTC_CREATED` timestamp NULL DEFAULT NULL COMMENT 'CREADO',
-  `CTC_UPDATED` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'ACTUALIZADO',
+  `CTC_CREATED` datetime DEFAULT NULL COMMENT 'CREADO',
+  `CTC_UPDATED` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'ACTUALIZADO',
   `CTC_DEBTOR` char(1) NOT NULL DEFAULT '0' COMMENT 'DEUDOR/ACREEDOR',
   `CTC_SALES_MAN_NO_COMMISSIONS` char(1) NOT NULL DEFAULT '0',
   `CTC_COLLECTOR_NO_COMMISSIONS` char(1) NOT NULL DEFAULT '0',
   `CTC_DISABLED` char(1) NOT NULL,
   `CTC_DISABLED_DT` datetime NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='CLIENTES, PROV, ETC: LISTADO PRINCIPAL ';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CLIENTES, PROV, ETC: LISTADO PRINCIPAL ';
 
 -- --------------------------------------------------------
 
@@ -2290,7 +2290,7 @@ CREATE TABLE `GLO_CONTACTS_MORE` (
   `CTCM_TREES` text DEFAULT NULL COMMENT 'ARBOLES',
   `CTC_HUMAN_DATA` text DEFAULT NULL COMMENT 'DATOS SI ES HUMANO',
   `CTC_STATISTICS` text DEFAULT NULL COMMENT 'ESTADISTICAS'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='CLIENTES, PROV, ETC: TEXTOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CLIENTES, PROV, ETC: TEXTOS';
 
 -- --------------------------------------------------------
 
@@ -2312,7 +2312,7 @@ CREATE TABLE `GLO_CURRENCY` (
   `CCY_COUNTRY_ISO3166` char(2) NOT NULL,
   `CCY_DISABLED` char(1) DEFAULT NULL,
   `CCY_DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='LISTADO DE MONEDAS GENERAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='LISTADO DE MONEDAS GENERAL';
 
 --
 -- Volcado de datos para la tabla `GLO_CURRENCY`
@@ -2384,7 +2384,7 @@ CREATE TABLE `GLO_CURRENCY_BCH` (
   `DATE_TIME` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'FECHA',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='PRECIO DE LA MONEDA EN CADA SUCURSAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='PRECIO DE LA MONEDA EN CADA SUCURSAL';
 
 -- --------------------------------------------------------
 
@@ -2399,15 +2399,15 @@ CREATE TABLE `GLO_DIVISIONS` (
   `NOTES` text DEFAULT NULL,
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` date DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='DIVISION DE LA EMPRESA VENTAS, SERVICE, SEGUROS, ETC';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='DIVISION DE LA EMPRESA VENTAS, SERVICE, SEGUROS, ETC';
 
 --
 -- Volcado de datos para la tabla `GLO_DIVISIONS`
 --
 
 INSERT INTO `GLO_DIVISIONS` (`DIVISION_ID`, `DESCRIPTION`, `ADDRESS`, `NOTES`, `DISABLED`, `DISABLED_DT`) VALUES
-(1, 'VENTAS', '{\r\n    \"calle\": \"Av. Corrientes\",\r\n    \"altura\": 1234,\r\n    \"piso\": \"5\",\r\n    \"departamento\": \"B\",\r\n    \"codigo_postal\": \"C1043AAZ\",\r\n    \"cpa\": \"C1043AAZ\",\r\n    \"barrio\": \"San Nicolás\",\r\n    \"localidad\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"partido_o_departamento\": \"Comuna 1\",\r\n    \"provincia\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"pais\": \"Argentina\",\r\n    \"codigo_pais\": \"AR\",\r\n    \"coordenadas\": {\r\n      \"latitud\": -34.603722,\r\n      \"longitud\": -58.381592\r\n    }\r\n\r\n}', '', '0', '0000-00-00'),
-(2, 'SEVICE', '{\r\n    \"calle\": \"Av. Corrientes\",\r\n    \"altura\": 1234,\r\n    \"piso\": \"5\",\r\n    \"departamento\": \"B\",\r\n    \"codigo_postal\": \"C1043AAZ\",\r\n    \"cpa\": \"C1043AAZ\",\r\n    \"barrio\": \"San Nicolás\",\r\n    \"localidad\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"partido_o_departamento\": \"Comuna 1\",\r\n    \"provincia\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"pais\": \"Argentina\",\r\n    \"codigo_pais\": \"AR\",\r\n    \"coordenadas\": {\r\n      \"latitud\": -34.603722,\r\n      \"longitud\": -58.381592\r\n    }\r\n\r\n}', 'TEXTO', '0', '0000-00-00');
+(1, 'VENTAS', '{\r\n    \"calle\": \"Av. Corrientes\",\r\n    \"altura\": 1234,\r\n    \"piso\": \"5\",\r\n    \"departamento\": \"B\",\r\n    \"codigo_postal\": \"C1043AAZ\",\r\n    \"cpa\": \"C1043AAZ\",\r\n    \"barrio\": \"San Nicolás\",\r\n    \"localidad\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"partido_o_departamento\": \"Comuna 1\",\r\n    \"provincia\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"pais\": \"Argentina\",\r\n    \"codigo_pais\": \"AR\",\r\n    \"coordenadas\": {\r\n      \"latitud\": -34.603722,\r\n      \"longitud\": -58.381592\r\n    }\r\n\r\n}', '', '0', NULL),
+(2, 'SEVICE', '{\r\n    \"calle\": \"Av. Corrientes\",\r\n    \"altura\": 1234,\r\n    \"piso\": \"5\",\r\n    \"departamento\": \"B\",\r\n    \"codigo_postal\": \"C1043AAZ\",\r\n    \"cpa\": \"C1043AAZ\",\r\n    \"barrio\": \"San Nicolás\",\r\n    \"localidad\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"partido_o_departamento\": \"Comuna 1\",\r\n    \"provincia\": \"Ciudad Autónoma de Buenos Aires\",\r\n    \"pais\": \"Argentina\",\r\n    \"codigo_pais\": \"AR\",\r\n    \"coordenadas\": {\r\n      \"latitud\": -34.603722,\r\n      \"longitud\": -58.381592\r\n    }\r\n\r\n}', 'TEXTO', '0', NULL);
 
 -- --------------------------------------------------------
 
@@ -2424,7 +2424,7 @@ CREATE TABLE `GLO_MEASURE_UNITS` (
   `UOM_AR_AUTHORITY_CODE` char(2) DEFAULT NULL,
   `UOM_DISABLED` char(1) DEFAULT NULL,
   `UOM_DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='UNIDADES DE MEDIDA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='UNIDADES DE MEDIDA';
 
 --
 -- Volcado de datos para la tabla `GLO_MEASURE_UNITS`
@@ -2509,7 +2509,7 @@ CREATE TABLE `GLO_POSTAL_CODE` (
   `AR_DISTRICT` varchar(60) DEFAULT NULL COMMENT 'AR LOCALIDAD',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='CODIGOS POSTALES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CODIGOS POSTALES';
 
 --
 -- Volcado de datos para la tabla `GLO_POSTAL_CODE`
@@ -5704,8 +5704,8 @@ CREATE TABLE `GLO_STK_BRANCH_BASE_PRICES` (
   `BASE_PRICE` decimal(25,5) NOT NULL DEFAULT 0.00000,
   `PRICE_CURRENCY` bigint(20) UNSIGNED DEFAULT NULL,
   `PRICE_CUR_CPI` decimal(30,10) DEFAULT NULL,
-  `PRICE_UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `PRICE_UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5721,10 +5721,10 @@ CREATE TABLE `GLO_STK_BRANCH_ITEM_POLICIES` (
   `STKBR_MIN` decimal(30,8) DEFAULT NULL,
   `STKBR_OPTIMAL` decimal(30,8) DEFAULT NULL,
   `STKBR_RESTOCK_LIMIT` decimal(30,8) DEFAULT NULL,
-  `STKBR_RESTOCK_LIM_DATE` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `STKBR_STOCKS_DATE` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
+  `STKBR_RESTOCK_LIM_DATE` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `STKBR_STOCKS_DATE` datetime DEFAULT NULL,
   `REPLENISHMENT_TARGET` varchar(10) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5738,7 +5738,7 @@ CREATE TABLE `GLO_STK_BRANCH_TAX_OVERRIDES` (
   `TAX_ID` bigint(20) UNSIGNED NOT NULL,
   `TAX_KIND` char(2) NOT NULL,
   `OVERRIDE_ACTION` varchar(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5750,7 +5750,7 @@ CREATE TABLE `GLO_STK_DIVISION_ITEM_COSTS` (
   `STK_ID` bigint(20) UNSIGNED NOT NULL,
   `STKBR_COST_PRICE_FREE_TAX` decimal(30,5) DEFAULT NULL,
   `STKBR_COST_PRICE_TAX_INCLUDED` decimal(30,5) DEFAULT NULL,
-  `STKBR_COST_PRICE_DATE` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `STKBR_COST_PRICE_DATE` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `STKBR_COST_PRICE_CURRENCY` bigint(20) UNSIGNED DEFAULT NULL,
   `STKBR_COST_PRICE_CUR_CPI` decimal(30,10) DEFAULT NULL,
   `STKBR_COST_PRICE_NOTES` varchar(50) DEFAULT NULL,
@@ -5760,7 +5760,7 @@ CREATE TABLE `GLO_STK_DIVISION_ITEM_COSTS` (
   `STKBR_LAST_PURCHASE_PRICE_TAX_INCLUDED` decimal(30,0) NOT NULL DEFAULT 0,
   `STKBR_LAST_PURCHASE_PRICE_DATE` date DEFAULT NULL,
   `STKBR_SUPPLIERS` varchar(4000) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5777,7 +5777,7 @@ CREATE TABLE `GLO_STK_LOCATIONS` (
   `LOCATION_NAME` varchar(100) NOT NULL,
   `LOCATION_TYPE` varchar(30) NOT NULL,
   `LOCATION_ACTIVE` char(1) NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5795,9 +5795,9 @@ CREATE TABLE `GLO_STK_LOCATION_BALANCES` (
   `STKBR_AVAILABLE` decimal(30,8) NOT NULL DEFAULT 0.00000000,
   `STKBR_SCRAP` decimal(30,8) NOT NULL DEFAULT 0.00000000,
   `EXPIRED_QUANTITY` decimal(30,8) NOT NULL DEFAULT 0.00000000,
-  `STKBR_DATE_AVAILABLE` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `STKBR_DATE_SCRAP` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `STKBR_DATE_AVAILABLE` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `STKBR_DATE_SCRAP` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5818,12 +5818,12 @@ CREATE TABLE `GLO_STK_MOVEMENTS` (
   `REFERENCE_TYPE` varchar(30) DEFAULT NULL,
   `REFERENCE_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `TRANSFER_ID` bigint(20) UNSIGNED DEFAULT NULL,
-  `MOV_DATE` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `MOV_DATE` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `USER_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `MOV_NOTES` varchar(255) DEFAULT NULL,
   `MOV_REQUEST_ID` char(36) NOT NULL,
   `USERS_ID` bigint(20) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5839,7 +5839,7 @@ CREATE TABLE `GLO_STK_PRICE_LISTS` (
   `PRICE_LIST_NAME` varchar(100) NOT NULL,
   `PRICE_LIST_SCOPE` varchar(10) NOT NULL,
   `PRICE_LIST_ACTIVE` char(1) NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5856,13 +5856,13 @@ CREATE TABLE `GLO_STK_PRICE_LIST_ITEMS` (
   `FIXED_PRICE` decimal(25,5) DEFAULT NULL,
   `DISCOUNT_VALUE` decimal(25,5) DEFAULT NULL,
   `DISCOUNT_KIND` varchar(10) DEFAULT NULL,
-  `PRICE_DATE` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `PRICE_DATE` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `PRICE_CURRENCY` bigint(20) UNSIGNED DEFAULT NULL,
   `PRICE_CUR_CPI` decimal(30,10) DEFAULT NULL,
   `PRICE_NOTES` varchar(50) DEFAULT NULL,
   `PRICE_ENABLED` char(1) DEFAULT NULL,
-  `PRICE_EXPIRE_DATE` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `PRICE_EXPIRE_DATE` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5896,7 +5896,7 @@ CREATE TABLE `GLO_STK_PRODUCTS` (
   `STK_ENABLED_PRICE_EDIT` char(1) NOT NULL DEFAULT '0',
   `STK_TRACKING_MODE` varchar(12) NOT NULL DEFAULT 'NONE',
   `STK_PACK_GROUPS_JSON` varchar(4000) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5906,20 +5906,20 @@ CREATE TABLE `GLO_STK_PRODUCTS` (
 
 CREATE TABLE `GLO_STK_PRODUCT_DETAILS` (
   `STK_ID` bigint(20) UNSIGNED NOT NULL,
-  `STKM_DIMENSIONS` varchar(4000) NOT NULL,
+  `STKM_DIMENSIONS` text NOT NULL,
   `STKM_TOTAL_WETIGHT` decimal(25,5) DEFAULT NULL,
   `STKM_TOTAL_WETIGHT_UOM` bigint(20) UNSIGNED NOT NULL,
   `STKM_PACKAGE_TOTAL_WETIGHT` decimal(25,5) NOT NULL,
   `STKM_PACKAGE_TOTAL_WETIGHT_UOM` bigint(20) UNSIGNED DEFAULT NULL,
-  `STKM_SUPPLIERS` varchar(4000) DEFAULT NULL,
+  `STKM_SUPPLIERS` text DEFAULT NULL,
   `STKM_CUSTOMS` varchar(20) DEFAULT NULL,
   `STKM_DISPATCH_NUMBER` varchar(20) DEFAULT NULL,
   `STKM_DISPATCH_NUMBER_DATE` date DEFAULT NULL,
   `STKM_SEAL_NUMBER` varchar(20) DEFAULT NULL,
-  `STKM_WARRANTY` varchar(4000) NOT NULL,
-  `STK_AUDIT_INFO` varchar(4000) DEFAULT NULL,
-  `STK_ITEM_SOURCE` varchar(4000) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `STKM_WARRANTY` text NOT NULL,
+  `STK_AUDIT_INFO` text DEFAULT NULL,
+  `STK_ITEM_SOURCE` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5934,7 +5934,7 @@ CREATE TABLE `GLO_STK_PRODUCT_LOTS` (
   `EXPIRY_DATE` date DEFAULT NULL,
   `RECEIVED_DATE` date DEFAULT NULL,
   `LOT_STATUS` varchar(20) NOT NULL DEFAULT 'ACTIVE'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5946,7 +5946,7 @@ CREATE TABLE `GLO_STK_PRODUCT_RELATIONS` (
   `STK_ID` bigint(20) UNSIGNED NOT NULL,
   `RELATED_STK_ID` bigint(20) UNSIGNED NOT NULL,
   `RELATION_TYPE` varchar(30) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5959,7 +5959,7 @@ CREATE TABLE `GLO_STK_PRODUCT_SERIALS` (
   `STK_ID` bigint(20) UNSIGNED NOT NULL,
   `SERIAL_CODE` varchar(100) NOT NULL,
   `SERIAL_STATUS` varchar(20) NOT NULL DEFAULT 'ACTIVE'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5972,7 +5972,7 @@ CREATE TABLE `GLO_STK_PRODUCT_TAXES` (
   `STK_ID` bigint(20) UNSIGNED NOT NULL,
   `TAX_ID` bigint(20) UNSIGNED NOT NULL,
   `TAX_KIND` char(2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -5982,23 +5982,23 @@ CREATE TABLE `GLO_STK_PRODUCT_TAXES` (
 
 CREATE TABLE `GLO_STK_PRODUCT_WEB` (
   `STK_ID` bigint(20) UNSIGNED NOT NULL,
-  `STKW_MARKETPLACE_CODES` varchar(4000) NOT NULL,
+  `STKW_MARKETPLACE_CODES` text NOT NULL,
   `STKW_HOME_PAGE` char(1) DEFAULT NULL,
-  `STKW_NEW` varchar(4000) DEFAULT NULL,
-  `STKW_OFFER` varchar(4000) DEFAULT NULL,
+  `STKW_NEW` text DEFAULT NULL,
+  `STKW_OFFER` text DEFAULT NULL,
   `STKW_WEB_WEIGHT` int(11) DEFAULT NULL,
   `STKW_KEYWORDS` varchar(150) DEFAULT NULL,
   `STKW_DESCRIPTION` varchar(150) DEFAULT NULL,
-  `STKW_PAGE` varchar(4000) DEFAULT NULL,
-  `STKW_SHORT_INFO` varchar(4000) DEFAULT NULL,
-  `STKW_PHOTOS` varchar(4000) DEFAULT NULL,
-  `STKW_SEO` varchar(4000) DEFAULT NULL,
-  `STKW_GOOGLE` varchar(4000) DEFAULT NULL,
-  `STKW_SALES_INFO` varchar(4000) NOT NULL,
+  `STKW_PAGE` text DEFAULT NULL,
+  `STKW_SHORT_INFO` text DEFAULT NULL,
+  `STKW_PHOTOS` text DEFAULT NULL,
+  `STKW_SEO` text DEFAULT NULL,
+  `STKW_GOOGLE` text DEFAULT NULL,
+  `STKW_SALES_INFO` text NOT NULL,
   `STKW_POST_ONLINE` char(1) DEFAULT NULL,
   `STKW_CONTACT_SALES_IF_ZERO` char(1) DEFAULT NULL,
   `STKW_POST_ONLINE_IF_ZERO` char(1) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -6018,9 +6018,9 @@ CREATE TABLE `GLO_STK_RESERVATIONS` (
   `RESERVED_QUANTITY` decimal(28,8) NOT NULL,
   `DELIVERED_QUANTITY` decimal(28,8) NOT NULL DEFAULT 0.00000000,
   `RESERVATION_STATUS` varchar(20) NOT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -6035,7 +6035,7 @@ CREATE TABLE `GLO_STK_WAREHOUSES` (
   `WAREHOUSE_NAME` varchar(100) NOT NULL,
   `WAREHOUSE_TYPE` varchar(30) NOT NULL,
   `WAREHOUSE_ACTIVE` char(1) NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -6051,7 +6051,7 @@ CREATE TABLE `GLO_TABLES` (
   `CONTENT` text NOT NULL COMMENT 'CONTENIDO',
   `ADITIONAL_DATA` text DEFAULT NULL COMMENT 'INFO ADICIONAL',
   `NOTES` tinytext DEFAULT NULL COMMENT 'NOTAS'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='TABLAS DE SISTEMA, VER SI LA VAMOS A UTIILZAR';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='TABLAS DE SISTEMA, VER SI LA VAMOS A UTIILZAR';
 
 -- --------------------------------------------------------
 
@@ -6067,8 +6067,8 @@ CREATE TABLE `GLO_TREES` (
   `STK_TREE_DESC` varchar(100) NOT NULL COMMENT 'DESCRIP.',
   `STK_TREE_ABR` varchar(10) NOT NULL COMMENT 'ABREVIATURA.',
   `STK_TREE_DISABLED` char(1) NOT NULL DEFAULT '0' COMMENT 'DESAB.',
-  `STK_TREE__UPD_DATE` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'FECHA'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='ARBOLES DEL SISTEMA, CONTACTS, STOCK, CHART OF ACCOUNTS COA';
+  `STK_TREE__UPD_DATE` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'FECHA'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ARBOLES DEL SISTEMA, CONTACTS, STOCK, CHART OF ACCOUNTS COA';
 
 -- --------------------------------------------------------
 
@@ -6084,7 +6084,7 @@ CREATE TABLE `SERVICE_CST_PAYM_TYPE` (
   `NOTES` text DEFAULT NULL COMMENT 'NOTAS',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: FORMA DE PAGO';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: FORMA DE PAGO';
 
 --
 -- Volcado de datos para la tabla `SERVICE_CST_PAYM_TYPE`
@@ -6109,7 +6109,7 @@ CREATE TABLE `SERVICE_KIND` (
   `NOTES` text DEFAULT NULL COMMENT 'NOTAS',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: GARANTIA, PRESP, ETC';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: GARANTIA, PRESP, ETC';
 
 --
 -- Volcado de datos para la tabla `SERVICE_KIND`
@@ -6138,7 +6138,7 @@ CREATE TABLE `SERVICE_STATUS` (
   `NOTES` text DEFAULT NULL COMMENT 'NOTAS',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: ENREP, ENPRESP, ETC';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: ENREP, ENPRESP, ETC';
 
 --
 -- Volcado de datos para la tabla `SERVICE_STATUS`
@@ -6166,7 +6166,7 @@ CREATE TABLE `SERVICE_SVC_NOTES` (
   `SVCN_CREATION_DATE` datetime NOT NULL,
   `SVCN_UPDATE_DATE` datetime NOT NULL,
   `SVCN_NOTE` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='SERVICE ORDENES: TEXTOS DE LAS ORDENES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: TEXTOS DE LAS ORDENES';
 
 -- --------------------------------------------------------
 
@@ -6190,21 +6190,21 @@ CREATE TABLE `SERVICE_SVC_ORDERS` (
   `SVC_BUDGET_DATE` date DEFAULT NULL COMMENT 'FECHA PRESUP',
   `SVC_BUDGET_AMOUNT` decimal(19,2) NOT NULL DEFAULT 0.00 COMMENT 'IMPORTE',
   `AMOUNT_DOES_NOT_INCLUYE_TAX` char(1) NOT NULL DEFAULT '0' COMMENT 'NO INCLUYE IMPUESTOS',
-  `SVC_SEND_BUDGET_BY_EMAIL` timestamp NULL DEFAULT NULL COMMENT 'EMAIL PRESUP',
+  `SVC_SEND_BUDGET_BY_EMAIL` datetime DEFAULT NULL COMMENT 'EMAIL PRESUP',
   `SVC_BUDGET_CURRENCY` bigint(20) UNSIGNED DEFAULT NULL COMMENT 'MONEDA',
   `SVC_BUDGET_CURRENCY_CPI` decimal(24,11) DEFAULT NULL COMMENT 'VALOR AJUSTE CER',
   `SVC_STATUS_KIND` bigint(20) UNSIGNED DEFAULT NULL COMMENT 'TIPO DE ESTADO',
   `SVC_REP_NO_ANSWER` char(1) NOT NULL DEFAULT '0' COMMENT 'SIN RESPUESTA',
-  `SVC_REP_NO_ANSWER_DT` timestamp NULL DEFAULT NULL,
+  `SVC_REP_NO_ANSWER_DT` datetime DEFAULT NULL,
   `SVC_REP_ACCEPTED` char(1) NOT NULL DEFAULT '0' COMMENT 'ACEPTADA',
-  `SVC_REP_ACCEPTED_DT` timestamp NULL DEFAULT NULL,
+  `SVC_REP_ACCEPTED_DT` datetime DEFAULT NULL,
   `SVC_REP_COMPLETED` char(1) NOT NULL DEFAULT '0' COMMENT 'TERMINADA',
-  `SVC_REP_COMPLETED_DT` timestamp NULL DEFAULT NULL COMMENT 'FECHA REP.',
-  `SVC_SEND_COMPLETED_BY_EMAIL` timestamp NULL DEFAULT NULL COMMENT 'EMAIL TERM.',
+  `SVC_REP_COMPLETED_DT` datetime DEFAULT NULL COMMENT 'FECHA REP.',
+  `SVC_SEND_COMPLETED_BY_EMAIL` datetime DEFAULT NULL COMMENT 'EMAIL TERM.',
   `SVC_REP_PICKUP_READY` char(1) DEFAULT '0' COMMENT 'LISTA RERIRAR',
-  `SVC_REP_PICKUP_READY_DT` timestamp NULL DEFAULT NULL COMMENT 'FECHA LISTA RETIRAR',
+  `SVC_REP_PICKUP_READY_DT` datetime DEFAULT NULL COMMENT 'FECHA LISTA RETIRAR',
   `SVC_REP_REJECTED` char(1) NOT NULL DEFAULT '0' COMMENT 'RECHAZADA',
-  `SVC_REP_REJECTED_DT` timestamp NULL DEFAULT NULL COMMENT 'FECHA RECHAZO',
+  `SVC_REP_REJECTED_DT` datetime DEFAULT NULL COMMENT 'FECHA RECHAZO',
   `SVC_REP_CONTACT` varchar(100) DEFAULT NULL COMMENT 'INFO CONTACTO',
   `SVC_OUT_USER` char(20) DEFAULT NULL COMMENT 'USUARIO EGRESO',
   `SVC_OUT_DATE` date DEFAULT NULL COMMENT 'FECHA EGRESO',
@@ -6213,16 +6213,16 @@ CREATE TABLE `SERVICE_SVC_ORDERS` (
   `SVC_NUM_PARTS` int(11) DEFAULT NULL COMMENT 'CANT.REPU.',
   `SVC_TOTAL_PARTS` decimal(19,0) NOT NULL DEFAULT 0 COMMENT 'IMPORTE DE LAS PARTES',
   `SVC_SCRAP_COMPLETED` char(1) NOT NULL DEFAULT '0' COMMENT 'SCRAP OK',
-  `SVC_SCRAP_COMPLETED_DT` timestamp NULL DEFAULT NULL COMMENT 'SCRAP OK FECHA',
+  `SVC_SCRAP_COMPLETED_DT` datetime DEFAULT NULL COMMENT 'SCRAP OK FECHA',
   `SVC_SCRAP_RECEIP` varchar(20) DEFAULT NULL,
   `SVC_TECHNICIAN` bigint(20) UNSIGNED DEFAULT NULL COMMENT 'TÈCNICO',
   `SVC_WORKING_PERIOD` date DEFAULT NULL,
   `SVC_WORKING_PERIOD_PAYED` char(1) DEFAULT NULL COMMENT 'PAGO TEC APROB',
   `SVC_WORKING_PERIOD_PAYED_RECEIP` varchar(60) DEFAULT NULL,
-  `SVC_WORKING_PERIOD_PAYED_DATE` timestamp NULL DEFAULT NULL COMMENT 'PAG.TECN HECHO',
+  `SVC_WORKING_PERIOD_PAYED_DATE` datetime DEFAULT NULL COMMENT 'PAG.TECN HECHO',
   `SVC_INVOICED_DONE` char(1) DEFAULT NULL COMMENT 'FACTURADA',
   `SVC_INVOICED_RECEIP` varchar(60) DEFAULT NULL,
-  `SVC_INVOICED_DATETIME` timestamp NULL DEFAULT NULL COMMENT 'FECHA FACTURA',
+  `SVC_INVOICED_DATETIME` datetime DEFAULT NULL COMMENT 'FECHA FACTURA',
   `SVC_INVOICED_CURRENCY` bigint(20) DEFAULT NULL,
   `SVC_INVS_COLLECTED` char(1) DEFAULT NULL,
   `SVC_INVS_COLLECTED_DATE` date DEFAULT NULL,
@@ -6253,7 +6253,7 @@ CREATE TABLE `SERVICE_SVC_ORDERS` (
   `SVC_WHERE_IS_DATE` date DEFAULT NULL,
   `SVC_DISABLED` char(1) NOT NULL DEFAULT '0' COMMENT 'DESHABLITADA',
   `SVC_DISABLED_DT` datetime DEFAULT NULL COMMENT 'DESABILITADA FECHA'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: DATOS PRINCIPALES DE LAS ORDENES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: DATOS PRINCIPALES DE LAS ORDENES';
 
 -- --------------------------------------------------------
 
@@ -6267,15 +6267,15 @@ CREATE TABLE `SERVICE_SVC_PARTS` (
   `SVCP_STK_ID` bigint(20) UNSIGNED NOT NULL COMMENT 'CÓDIGO DE STOCK',
   `SVCP_BRANCH_ID` bigint(20) UNSIGNED NOT NULL COMMENT 'ID SUCURSAL',
   `SVCP_QUANTITY` decimal(19,0) NOT NULL DEFAULT 0 COMMENT 'CANTIDAD',
-  `SVCP_DATE` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'FECHA',
+  `SVCP_DATE` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'FECHA',
   `SVCP_OUT_OF_STOCK` char(1) NOT NULL DEFAULT '0' COMMENT 'FALTANTE',
   `SVCP_OUT_OF_STOCK_DT` date DEFAULT NULL,
   `SVCP_COMPLETED` char(1) NOT NULL DEFAULT '0' COMMENT 'COMPLETADA',
-  `SVCP_COMPLETED_DT` timestamp NULL DEFAULT NULL COMMENT 'COMP. FECHA',
+  `SVCP_COMPLETED_DT` datetime DEFAULT NULL COMMENT 'COMP. FECHA',
   `SVCP_SCRAP_OK` char(1) NOT NULL DEFAULT '0' COMMENT 'SCRAP OK',
-  `SVCP_SCRAP_DT` timestamp NULL DEFAULT NULL COMMENT 'SCRAP FECHA',
+  `SVCP_SCRAP_DT` datetime DEFAULT NULL COMMENT 'SCRAP FECHA',
   `SVCP_SCRAP_RECEIP` varchar(20) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: PARTES UTILIZADAS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: PARTES UTILIZADAS';
 
 -- --------------------------------------------------------
 
@@ -6291,7 +6291,7 @@ CREATE TABLE `SERVICE_SVC_TEXTS` (
   `SVCT_BUDGET_TEXT` text DEFAULT NULL COMMENT 'PRESUPUESTO',
   `SVCT_SCRAP_INFO` tinytext DEFAULT NULL COMMENT 'SCRAP INFO',
   `SVCT_CUSTOMER_COMMENTS` text DEFAULT NULL COMMENT 'COMENTARIOS AL CLIENTE'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: TEXTOS DE LAS ORDENES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: TEXTOS DE LAS ORDENES';
 
 -- --------------------------------------------------------
 
@@ -6307,7 +6307,7 @@ CREATE TABLE `SERVICE_TXT_IN` (
   `NOTES` text DEFAULT NULL COMMENT 'NOTAS',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: TEXTOS DE INGRESO';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: TEXTOS DE INGRESO';
 
 --
 -- Volcado de datos para la tabla `SERVICE_TXT_IN`
@@ -6332,7 +6332,7 @@ CREATE TABLE `SERVICE_TXT_OBSERV` (
   `NOTES` text DEFAULT NULL COMMENT 'NOTAS',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: TEXTOS DE OBSERVACIONES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: TEXTOS DE OBSERVACIONES';
 
 --
 -- Volcado de datos para la tabla `SERVICE_TXT_OBSERV`
@@ -6361,7 +6361,7 @@ CREATE TABLE `SERVICE_TXT_PRESUP` (
   `NOTES` text DEFAULT NULL COMMENT 'NOTAS',
   `DISABLED` char(1) DEFAULT NULL,
   `DISABLED_DT` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='SERVICE ORDENES: TEXTOS DE PRESUPUESTOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SERVICE ORDENES: TEXTOS DE PRESUPUESTOS';
 
 --
 -- Volcado de datos para la tabla `SERVICE_TXT_PRESUP`
@@ -6384,10 +6384,10 @@ CREATE TABLE `SYS_ADMIN_RECOVERY_CODES` (
   `RECOVERY_CODE_ID` bigint(20) UNSIGNED NOT NULL,
   `SET_ID` bigint(20) UNSIGNED NOT NULL,
   `CODE_HASH` varchar(255) NOT NULL,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `USED_AT` timestamp NULL DEFAULT NULL,
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `USED_AT` datetime DEFAULT NULL,
   `USED_FOR_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='CODIGOS DE RECUPERACION DE CLAVE DE GLOBAL ADMIN';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CODIGOS DE RECUPERACION DE CLAVE DE GLOBAL ADMIN';
 
 -- --------------------------------------------------------
 
@@ -6398,11 +6398,11 @@ CREATE TABLE `SYS_ADMIN_RECOVERY_CODES` (
 CREATE TABLE `SYS_ADMIN_RECOVERY_SETS` (
   `SET_ID` bigint(20) UNSIGNED NOT NULL,
   `SET_STATUS` char(1) NOT NULL DEFAULT 'A' COMMENT 'A activo, I invalidado, U utilizado',
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
   `CREATED_BY_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `CONFIRMED_BY_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL,
-  `INVALIDATED_AT` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='CODIGOS DE RECUPERACION DE CLAVE DE GLOBAL ADMIN';
+  `INVALIDATED_AT` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CODIGOS DE RECUPERACION DE CLAVE DE GLOBAL ADMIN';
 
 -- --------------------------------------------------------
 
@@ -6413,7 +6413,7 @@ CREATE TABLE `SYS_ADMIN_RECOVERY_SETS` (
 CREATE TABLE `SYS_AUDIT_LOGS` (
   `AUDIT_ID` bigint(20) UNSIGNED NOT NULL,
   `BRANCH_ID` bigint(20) UNSIGNED NOT NULL COMMENT 'Sucursal afectada',
-  `AUDIT_DT` timestamp NOT NULL DEFAULT current_timestamp(),
+  `AUDIT_DT` datetime NOT NULL DEFAULT current_timestamp(),
   `AUDIT_APP` varchar(10) NOT NULL COMMENT 'COMMON, SERVICE o SALES',
   `AUDIT_ACTION` varchar(80) NOT NULL,
   `AUDIT_TYPE` varchar(30) NOT NULL,
@@ -6426,7 +6426,7 @@ CREATE TABLE `SYS_AUDIT_LOGS` (
   `AUDIT_IP` varchar(45) DEFAULT NULL,
   `AUDIT_URI` varchar(255) DEFAULT NULL,
   `AUDIT_METHOD` varchar(10) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='REGISTROS DE AUDITORIA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='REGISTROS DE AUDITORIA';
 
 -- --------------------------------------------------------
 
@@ -6438,7 +6438,7 @@ CREATE TABLE `SYS_CONFIG` (
   `CONFIG_ID` char(40) NOT NULL COMMENT 'IDENTIFICADOR',
   `CONTENT` text NOT NULL COMMENT 'CONTENIDO',
   `NOTES` tinytext DEFAULT NULL COMMENT 'NOTAS'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='CONFIGURACION DEL SISTEMA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CONFIGURACION DEL SISTEMA';
 
 --
 -- Volcado de datos para la tabla `SYS_CONFIG`
@@ -6494,6 +6494,26 @@ INSERT INTO `SYS_CONFIG` (`CONFIG_ID`, `CONTENT`, `NOTES`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `SYS_DATABASE_VERSIONS`
+--
+
+CREATE TABLE `SYS_DATABASE_VERSIONS` (
+  `RECORD_ID` bigint(12) UNSIGNED NOT NULL,
+  `VERSION` varchar(12) NOT NULL,
+  `DATE_TIME` datetime NOT NULL,
+  `CHANGES` longtext NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `SYS_DATABASE_VERSIONS`
+--
+
+INSERT INTO `SYS_DATABASE_VERSIONS` (`RECORD_ID`, `VERSION`, `DATE_TIME`, `CHANGES`) VALUES
+(1, '2026 12 09', '2026-12-09 09:02:28', 'INICIAL');
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `SYS_DISABLED_BEHAVIOR`
 --
 
@@ -6508,8 +6528,8 @@ CREATE TABLE `SYS_DISABLED_BEHAVIOR` (
   `IS_ACTIVE` char(1) NOT NULL DEFAULT '1' COMMENT '1 = regla activa, 0 = regla inactiva',
   `NOTES` varchar(255) DEFAULT NULL,
   `CREATED_AT` datetime(6) DEFAULT NULL,
-  `UPDATED_AT` datetime(6) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='Comportamiento centralizado de estados DISABLED';
+  `UPDATED_AT` datetime(6) DEFAULT NULL ON UPDATE current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Comportamiento centralizado de estados DISABLED';
 
 --
 -- Volcado de datos para la tabla `SYS_DISABLED_BEHAVIOR`
@@ -6550,10 +6570,10 @@ CREATE TABLE `SYS_DRAFTS` (
   `DRAFT_DATA` longtext NOT NULL,
   `SESSION_ID` varchar(255) DEFAULT NULL,
   `DRAFT_VERSION` bigint(20) UNSIGNED NOT NULL DEFAULT 1,
-  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
-  `EXPIRES_AT` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='BORRADORES';
+  `CREATED_AT` datetime NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `EXPIRES_AT` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='BORRADORES';
 
 -- --------------------------------------------------------
 
@@ -6571,7 +6591,7 @@ CREATE TABLE `SYS_EMAILS_LOG` (
   `EM_LOG_FORM` tinytext NOT NULL,
   `EM_LOG_SUBJECT` tinytext NOT NULL,
   `EM_LOG_BODY` longtext NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='REGISTRO DE LOS EMAILS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='REGISTRO DE LOS EMAILS';
 
 -- --------------------------------------------------------
 
@@ -6582,7 +6602,7 @@ CREATE TABLE `SYS_EMAILS_LOG` (
 CREATE TABLE `SYS_ERRORLOG` (
   `ER_ID` bigint(20) UNSIGNED NOT NULL,
   `BRANCH_ID` bigint(20) UNSIGNED NOT NULL,
-  `ER_DT` timestamp NOT NULL DEFAULT current_timestamp(),
+  `ER_DT` datetime NOT NULL DEFAULT current_timestamp(),
   `ER_CODE` varchar(30) NOT NULL,
   `ER_LEVEL` decimal(2,0) NOT NULL DEFAULT 1,
   `ER_TYPE` varchar(30) NOT NULL,
@@ -6596,10 +6616,10 @@ CREATE TABLE `SYS_ERRORLOG` (
   `ER_URI` varchar(255) DEFAULT NULL,
   `ER_METHOD` varchar(10) DEFAULT NULL,
   `ER_RESOLVED` char(1) NOT NULL DEFAULT '0',
-  `ER_RESOLVED_DT` timestamp NULL DEFAULT NULL,
+  `ER_RESOLVED_DT` datetime DEFAULT NULL,
   `ER_RESOLVED_BY` varchar(50) DEFAULT NULL,
   `ER_CRM` varchar(10) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='REGISTRO DE ERRORES DEL SISTEMA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='REGISTRO DE ERRORES DEL SISTEMA';
 
 -- --------------------------------------------------------
 
@@ -6615,9 +6635,9 @@ CREATE TABLE `SYS_GROUPS` (
   `GROUP_DISABLED` char(1) NOT NULL DEFAULT '0',
   `GROUP_VERSION` bigint(20) UNSIGNED NOT NULL DEFAULT 1,
   `CREATED_AT` datetime(6) DEFAULT NULL,
-  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL ON UPDATE current_timestamp(6),
   `GROUP_INFO` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='GRUPOS DE USUARIOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='GRUPOS DE USUARIOS';
 
 -- --------------------------------------------------------
 
@@ -6638,8 +6658,8 @@ CREATE TABLE `SYS_GROUP_PERMISSIONS` (
   `CONDITIONS_JSON` longtext DEFAULT NULL,
   `CREATED_BY_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ;
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -6654,13 +6674,14 @@ CREATE TABLE `SYS_SESSIONS` (
   `user_agent` text DEFAULT NULL,
   `payload` longtext NOT NULL,
   `last_activity` bigint(20) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='REGISTRO DE SESIONES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='REGISTRO DE SESIONES';
 
 --
 -- Volcado de datos para la tabla `SYS_SESSIONS`
 --
 
-Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoic1VVNzN1bGEyQ0F0RERWc2ZMTXFwT0dqR2FOTEp6MXlxS2F1OUthWSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzQ6Imh0dHBzOi8vd3d3LmNvbXB1dGFjaW9uLmNvbS5hci9jcm0iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1796705402),
+INSERT INTO `SYS_SESSIONS` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
+('BM5mNnwTbpQt2kGLOsBvFN0EUsHyMqkiXFJ719vn', NULL, '179.37.113.249', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoic1VVNzN1bGEyQ0F0RERWc2ZMTXFwT0dqR2FOTEp6MXlxS2F1OUthWSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzQ6Imh0dHBzOi8vd3d3LmNvbXB1dGFjaW9uLmNvbS5hci9jcm0iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1796705402),
 ('IM0yDsTpVjck7i5zzoVHUKFWz2ILFKBWK1UgB2u4', NULL, '179.37.113.249', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoidzZvNXM2OGxyNlBFUjF5Y01oS2puUzR6MUczQ3R5cFhjbVFZSmJOUSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzQ6Imh0dHBzOi8vd3d3LmNvbXB1dGFjaW9uLmNvbS5hci9jcm0iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1796705794),
 ('k1TnL6khwccgJelTdZ4Av27KpCnkR00hM0tI3Cm1', NULL, '179.37.113.249', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUkV1cmlnUGlQbE9ZenhkTkNXb1M0QXZWMm5oU0Mxd1BLcGRlZTF0dSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzQ6Imh0dHBzOi8vd3d3LmNvbXB1dGFjaW9uLmNvbS5hci9jcm0iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1796762590),
 ('PyjMYzL2ZhByEoGsD9lmxeKugAdrHmhBWKYwwME4', NULL, '179.37.113.249', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVWlYU3JyRWk0NlhKN01qWXZjWnBRUThieFB5VUJqWTBWUFZIQUo1NCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzQ6Imh0dHBzOi8vd3d3LmNvbXB1dGFjaW9uLmNvbS5hci9jcm0iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1796748581);
@@ -6689,7 +6710,7 @@ CREATE TABLE `SYS_USERS` (
   `REQUIERES_PSW_CHANGE` char(1) NOT NULL DEFAULT '0',
   `PALETTE_ACTIVE` varchar(30) DEFAULT NULL,
   `PALETTE_USER_CHANGE` char(1) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='USUARIOS DEL SISTEMA';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='USUARIOS DEL SISTEMA';
 
 -- --------------------------------------------------------
 
@@ -6706,8 +6727,8 @@ CREATE TABLE `SYS_USER_BRANCHES` (
   `VALID_UNTIL` datetime(6) DEFAULT NULL,
   `ASSIGNED_BY_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ;
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -6724,8 +6745,8 @@ CREATE TABLE `SYS_USER_GROUPS` (
   `VALID_UNTIL` datetime(6) DEFAULT NULL,
   `ASSIGNED_BY_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ;
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -6741,8 +6762,8 @@ CREATE TABLE `SYS_USER_SESSION_POLICY` (
   `POLICY_ENABLED` char(1) NOT NULL DEFAULT '1',
   `CREATED_BY_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='POLITICAS DE LAS SESIONES';
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='POLITICAS DE LAS SESIONES';
 
 -- --------------------------------------------------------
 
@@ -6755,7 +6776,7 @@ CREATE TABLE `SYS_USER_SESSION_POLICY_RECIPIENTS` (
   `POLICY_ID` bigint(20) UNSIGNED NOT NULL,
   `ADMIN_USERS_ID` bigint(20) UNSIGNED NOT NULL,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='POLITICAS DE LAS SESIONES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='POLITICAS DE LAS SESIONES';
 
 -- --------------------------------------------------------
 
@@ -6786,8 +6807,8 @@ CREATE TABLE `SYS_USER_TASKS` (
   `TASK_DATA` longtext DEFAULT NULL,
   `CREATED_BY_USERS_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='TARES (DEL SISTEMA)';
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='TARES (DEL SISTEMA)';
 
 -- --------------------------------------------------------
 
@@ -6807,8 +6828,8 @@ CREATE TABLE `SYS_USER_TASK_EMAILS` (
   `EMAIL_NEXT_ATTEMPT_AT` datetime(6) DEFAULT NULL,
   `EMAIL_SENT_AT` datetime(6) DEFAULT NULL,
   `CREATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6),
-  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='EMAILS ENVIADOS POR TAREAS';
+  `UPDATED_AT` datetime(6) NOT NULL DEFAULT current_timestamp(6) ON UPDATE current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='EMAILS ENVIADOS POR TAREAS';
 
 -- --------------------------------------------------------
 
@@ -6819,8 +6840,8 @@ CREATE TABLE `SYS_USER_TASK_EMAILS` (
 CREATE TABLE `SYS__LOCK` (
   `LOCK_ID` char(100) NOT NULL,
   `RLOCK` char(1) NOT NULL DEFAULT '0',
-  `TSTAMP` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='BASE DE BLOQUEOS DE TABLAS';
+  `TSTAMP` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='BASE DE BLOQUEOS DE TABLAS';
 
 -- --------------------------------------------------------
 
@@ -6841,7 +6862,7 @@ CREATE TABLE `Z_GLO_ACCT_PMT_CLEARING_ACCT_DEF` (
   `DISABLED` char(1) NOT NULL COMMENT '0=ENABLED, 1=DISABLED',
   `DISABLED_DATE` datetime NOT NULL,
   `NOTES` varchar(60) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='CAJAS VARIAS. EFVO, TJ DEB. TJ CRED, TRANSF, ETC. DEFINICIONES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CAJAS VARIAS. EFVO, TJ DEB. TJ CRED, TRANSF, ETC. DEFINICIONES';
 
 -- --------------------------------------------------------
 
@@ -6855,7 +6876,7 @@ CREATE TABLE `Z_GLO_ACCT_PMT_CLEARING_ACCT_ITEMS` (
   `DESCRIPTION` varchar(40) NOT NULL,
   `AMOUNT` decimal(20,0) NOT NULL DEFAULT 0,
   `DEBT` char(1) NOT NULL COMMENT '0=NOT DEBT, 1=DEBT'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='CAJAS VARIAS. EFVO, TJ DEB. TJ CRED, TRANSF, ETC. ITEMS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CAJAS VARIAS. EFVO, TJ DEB. TJ CRED, TRANSF, ETC. ITEMS';
 
 -- --------------------------------------------------------
 
@@ -6890,7 +6911,7 @@ CREATE TABLE `Z_GLO_STK_ITEMS_MAIN` (
   `STK_CAN_NOT_MOVE_STOCK` char(1) DEFAULT NULL,
   `STK_NEEDS_WRITTEN_ORDER` char(1) NOT NULL COMMENT '0 DESABILITADO 1. CON PEDIDO SIN ADELANTO, 2 CON PEDIDO Y ADELANTO',
   `STK_ENABLED_PRICE_EDIT` char(1) NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci COMMENT='STOCK: BASE PPAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='STOCK: BASE PPAL';
 
 -- --------------------------------------------------------
 
@@ -6915,7 +6936,7 @@ CREATE TABLE `Z_GLO_STK_ITEMS_MORE` (
   `STKM_WARRANTY` text NOT NULL,
   `STK_AUDIT_INFO` text DEFAULT NULL,
   `STK_ITEM_SOURCE` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='STOCK: DATOS ADICIONALES';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='STOCK: DATOS ADICIONALES';
 
 -- --------------------------------------------------------
 
@@ -6933,12 +6954,12 @@ CREATE TABLE `Z_GLO_STK_ITEMS_MOV` (
   `REFERENCE_TYPE` varchar(30) DEFAULT NULL,
   `REFERENCE_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `TRANSFER_ID` bigint(20) UNSIGNED DEFAULT NULL,
-  `MOV_DATE` timestamp NOT NULL DEFAULT current_timestamp(),
+  `MOV_DATE` datetime NOT NULL DEFAULT current_timestamp(),
   `USER_ID` bigint(20) UNSIGNED DEFAULT NULL,
   `MOV_NOTES` varchar(255) DEFAULT NULL,
   `MOV_REQUEST_ID` char(36) NOT NULL,
   `USERS_ID` bigint(20) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='STOCK:  MOVIMIENTOS DEL STOCK';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='STOCK:  MOVIMIENTOS DEL STOCK';
 
 -- --------------------------------------------------------
 
@@ -6981,7 +7002,7 @@ CREATE TABLE `Z_GLO_STK_ITEMS_PX_BRANCH` (
   `STKBR_PRICE4_NOTES` varchar(50) DEFAULT NULL,
   `STKBR_EXPIRE_PRICE4` char(1) DEFAULT NULL COMMENT 'HAB',
   `STKBR_EXPIRE_PRICE4_DATE` datetime DEFAULT NULL COMMENT 'FECHA'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='STOCK: PRECIOS POR SUCURSAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='STOCK: PRECIOS POR SUCURSAL';
 
 -- --------------------------------------------------------
 
@@ -7027,7 +7048,7 @@ CREATE TABLE `Z_GLO_STK_ITEMS_STK_BRANCH` (
   `STKBR_ON_ORDER_STOCK` decimal(30,8) DEFAULT NULL,
   `STKBR_ON_ORDER_STOCK_DATE` datetime DEFAULT NULL,
   `STKBR_WAREHOUSE` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='STOCK: DATOS POR SUCURSAL';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='STOCK: DATOS POR SUCURSAL';
 
 -- --------------------------------------------------------
 
@@ -7040,7 +7061,7 @@ CREATE TABLE `Z_GLO_STK_ITEMS_TAX` (
   `STK_ID` bigint(20) UNSIGNED NOT NULL,
   `TAX_ID` bigint(20) UNSIGNED NOT NULL,
   `TAX_KIND` char(2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='STOCK: IMPUESTOS DEFINIDOS';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='STOCK: IMPUESTOS DEFINIDOS';
 
 -- --------------------------------------------------------
 
@@ -7066,7 +7087,7 @@ CREATE TABLE `Z_GLO_STK_ITEMS_WEB` (
   `STKW_POST_ONLINE` char(1) DEFAULT NULL,
   `STKW_CONTACT_SALES_IF_ZERO` char(1) DEFAULT NULL,
   `STKW_POST_ONLINE_IF_ZERO` char(1) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='STOCK: DATOS WEB';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='STOCK: DATOS WEB';
 
 --
 -- Índices para tablas volcadas
@@ -7822,13 +7843,23 @@ ALTER TABLE `GLO_STK_DIVISION_ITEM_COSTS`
   ADD PRIMARY KEY (`STK_ID`);
 
 --
+-- Indices de la tabla `GLO_STK_LOCATIONS`
+--
+ALTER TABLE `GLO_STK_LOCATIONS`
+  ADD PRIMARY KEY (`LOCATION_ID`),
+  ADD KEY `idx_glo_stk_loc_wh` (`WAREHOUSE_ID`),
+  ADD KEY `idx_glo_stk_loc_branch` (`BRANCH_ID`),
+  ADD KEY `idx_glo_stk_loc_parent` (`PARENT_LOCATION_ID`);
+
+--
 -- Indices de la tabla `GLO_STK_LOCATION_BALANCES`
 --
 ALTER TABLE `GLO_STK_LOCATION_BALANCES`
   ADD PRIMARY KEY (`BALANCE_ID`),
   ADD KEY `FK_GLO_STK_BALANCE_PRODUCT` (`STK_ID`),
   ADD KEY `FK_GLO_STK_BALANCE_LOT` (`LOT_ID`,`STK_ID`),
-  ADD KEY `FK_GLO_STK_BALANCE_SERIAL` (`SERIAL_ID`,`STK_ID`);
+  ADD KEY `FK_GLO_STK_BALANCE_SERIAL` (`SERIAL_ID`,`STK_ID`),
+  ADD KEY `fk_glo_stk_locbal_location` (`LOCATION_ID`);
 
 --
 -- Indices de la tabla `GLO_STK_MOVEMENTS`
@@ -7838,7 +7869,8 @@ ALTER TABLE `GLO_STK_MOVEMENTS`
   ADD UNIQUE KEY `UQ_GLO_STK_MOV_REQUEST` (`MOV_REQUEST_ID`),
   ADD KEY `FK_GLO_STK_MOV_PRODUCT` (`STK_ID`),
   ADD KEY `FK_GLO_STK_MOV_LOT` (`LOT_ID`,`STK_ID`),
-  ADD KEY `FK_GLO_STK_MOV_SERIAL` (`SERIAL_ID`,`STK_ID`);
+  ADD KEY `FK_GLO_STK_MOV_SERIAL` (`SERIAL_ID`,`STK_ID`),
+  ADD KEY `fk_glo_stk_mov_location` (`LOCATION_ID`);
 
 --
 -- Indices de la tabla `GLO_STK_PRICE_LISTS`
@@ -7913,7 +7945,15 @@ ALTER TABLE `GLO_STK_RESERVATIONS`
   ADD PRIMARY KEY (`RESERVATION_ID`),
   ADD KEY `FK_GLO_STK_RES_PRODUCT` (`STK_ID`),
   ADD KEY `FK_GLO_STK_RES_LOT` (`LOT_ID`,`STK_ID`),
-  ADD KEY `FK_GLO_STK_RES_SERIAL` (`SERIAL_ID`,`STK_ID`);
+  ADD KEY `FK_GLO_STK_RES_SERIAL` (`SERIAL_ID`,`STK_ID`),
+  ADD KEY `fk_glo_stk_res_location` (`LOCATION_ID`);
+
+--
+-- Indices de la tabla `GLO_STK_WAREHOUSES`
+--
+ALTER TABLE `GLO_STK_WAREHOUSES`
+  ADD PRIMARY KEY (`WAREHOUSE_ID`),
+  ADD KEY `idx_glo_stk_wh_branch` (`BRANCH_ID`);
 
 --
 -- Indices de la tabla `GLO_TABLES`
@@ -8039,6 +8079,12 @@ ALTER TABLE `SYS_AUDIT_LOGS`
 --
 ALTER TABLE `SYS_CONFIG`
   ADD PRIMARY KEY (`CONFIG_ID`);
+
+--
+-- Indices de la tabla `SYS_DATABASE_VERSIONS`
+--
+ALTER TABLE `SYS_DATABASE_VERSIONS`
+  ADD PRIMARY KEY (`RECORD_ID`);
 
 --
 -- Indices de la tabla `SYS_DISABLED_BEHAVIOR`
@@ -8694,6 +8740,18 @@ ALTER TABLE `GLO_POSTAL_CODE`
   MODIFY `POSTAL_ID` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'ID POSTAL', AUTO_INCREMENT=3171;
 
 --
+-- AUTO_INCREMENT de la tabla `GLO_STK_LOCATIONS`
+--
+ALTER TABLE `GLO_STK_LOCATIONS`
+  MODIFY `LOCATION_ID` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT de la tabla `GLO_STK_WAREHOUSES`
+--
+ALTER TABLE `GLO_STK_WAREHOUSES`
+  MODIFY `WAREHOUSE_ID` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT de la tabla `SERVICE_CST_PAYM_TYPE`
 --
 ALTER TABLE `SERVICE_CST_PAYM_TYPE`
@@ -8764,6 +8822,12 @@ ALTER TABLE `SYS_ADMIN_RECOVERY_SETS`
 --
 ALTER TABLE `SYS_AUDIT_LOGS`
   MODIFY `AUDIT_ID` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT de la tabla `SYS_DATABASE_VERSIONS`
+--
+ALTER TABLE `SYS_DATABASE_VERSIONS`
+  MODIFY `RECORD_ID` bigint(12) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT de la tabla `SYS_DISABLED_BEHAVIOR`
@@ -9395,12 +9459,21 @@ ALTER TABLE `GLO_STK_DIVISION_ITEM_COSTS`
   ADD CONSTRAINT `FK_GLO_STK_COST_PRODUCT` FOREIGN KEY (`STK_ID`) REFERENCES `GLO_STK_PRODUCTS` (`STK_ID`);
 
 --
+-- Filtros para la tabla `GLO_STK_LOCATIONS`
+--
+ALTER TABLE `GLO_STK_LOCATIONS`
+  ADD CONSTRAINT `fk_glo_stk_loc_branch` FOREIGN KEY (`BRANCH_ID`) REFERENCES `GLO_BRANCHES` (`BRANCH_ID`),
+  ADD CONSTRAINT `fk_glo_stk_loc_parent` FOREIGN KEY (`PARENT_LOCATION_ID`) REFERENCES `GLO_STK_LOCATIONS` (`LOCATION_ID`),
+  ADD CONSTRAINT `fk_glo_stk_loc_wh` FOREIGN KEY (`WAREHOUSE_ID`) REFERENCES `GLO_STK_WAREHOUSES` (`WAREHOUSE_ID`);
+
+--
 -- Filtros para la tabla `GLO_STK_LOCATION_BALANCES`
 --
 ALTER TABLE `GLO_STK_LOCATION_BALANCES`
   ADD CONSTRAINT `FK_GLO_STK_BALANCE_LOT` FOREIGN KEY (`LOT_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_LOTS` (`LOT_ID`, `STK_ID`),
   ADD CONSTRAINT `FK_GLO_STK_BALANCE_PRODUCT` FOREIGN KEY (`STK_ID`) REFERENCES `GLO_STK_PRODUCTS` (`STK_ID`),
-  ADD CONSTRAINT `FK_GLO_STK_BALANCE_SERIAL` FOREIGN KEY (`SERIAL_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_SERIALS` (`SERIAL_ID`, `STK_ID`);
+  ADD CONSTRAINT `FK_GLO_STK_BALANCE_SERIAL` FOREIGN KEY (`SERIAL_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_SERIALS` (`SERIAL_ID`, `STK_ID`),
+  ADD CONSTRAINT `fk_glo_stk_locbal_location` FOREIGN KEY (`LOCATION_ID`) REFERENCES `GLO_STK_LOCATIONS` (`LOCATION_ID`);
 
 --
 -- Filtros para la tabla `GLO_STK_MOVEMENTS`
@@ -9408,7 +9481,8 @@ ALTER TABLE `GLO_STK_LOCATION_BALANCES`
 ALTER TABLE `GLO_STK_MOVEMENTS`
   ADD CONSTRAINT `FK_GLO_STK_MOV_LOT` FOREIGN KEY (`LOT_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_LOTS` (`LOT_ID`, `STK_ID`),
   ADD CONSTRAINT `FK_GLO_STK_MOV_PRODUCT` FOREIGN KEY (`STK_ID`) REFERENCES `GLO_STK_PRODUCTS` (`STK_ID`),
-  ADD CONSTRAINT `FK_GLO_STK_MOV_SERIAL` FOREIGN KEY (`SERIAL_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_SERIALS` (`SERIAL_ID`, `STK_ID`);
+  ADD CONSTRAINT `FK_GLO_STK_MOV_SERIAL` FOREIGN KEY (`SERIAL_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_SERIALS` (`SERIAL_ID`, `STK_ID`),
+  ADD CONSTRAINT `fk_glo_stk_mov_location` FOREIGN KEY (`LOCATION_ID`) REFERENCES `GLO_STK_LOCATIONS` (`LOCATION_ID`);
 
 --
 -- Filtros para la tabla `GLO_STK_PRICE_LISTS`
@@ -9474,7 +9548,14 @@ ALTER TABLE `GLO_STK_PRODUCT_WEB`
 ALTER TABLE `GLO_STK_RESERVATIONS`
   ADD CONSTRAINT `FK_GLO_STK_RES_LOT` FOREIGN KEY (`LOT_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_LOTS` (`LOT_ID`, `STK_ID`),
   ADD CONSTRAINT `FK_GLO_STK_RES_PRODUCT` FOREIGN KEY (`STK_ID`) REFERENCES `GLO_STK_PRODUCTS` (`STK_ID`),
-  ADD CONSTRAINT `FK_GLO_STK_RES_SERIAL` FOREIGN KEY (`SERIAL_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_SERIALS` (`SERIAL_ID`, `STK_ID`);
+  ADD CONSTRAINT `FK_GLO_STK_RES_SERIAL` FOREIGN KEY (`SERIAL_ID`,`STK_ID`) REFERENCES `GLO_STK_PRODUCT_SERIALS` (`SERIAL_ID`, `STK_ID`),
+  ADD CONSTRAINT `fk_glo_stk_res_location` FOREIGN KEY (`LOCATION_ID`) REFERENCES `GLO_STK_LOCATIONS` (`LOCATION_ID`);
+
+--
+-- Filtros para la tabla `GLO_STK_WAREHOUSES`
+--
+ALTER TABLE `GLO_STK_WAREHOUSES`
+  ADD CONSTRAINT `fk_glo_stk_wh_branch` FOREIGN KEY (`BRANCH_ID`) REFERENCES `GLO_BRANCHES` (`BRANCH_ID`);
 
 --
 -- Filtros para la tabla `SERVICE_CST_PAYM_TYPE`
