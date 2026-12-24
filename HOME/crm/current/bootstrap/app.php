@@ -26,7 +26,7 @@ $releasePath = dirname(__DIR__);
 $crmRoot = basename(dirname($releasePath)) === 'releases'
     ? dirname(dirname($releasePath))
     : dirname($releasePath);
-$app->useEnvironmentPath($crmRoot . '/.crm/config');
+$app->useEnvironmentPath($crmRoot . '/.config');
 $app->loadEnvironmentFrom('.env');
 $app->useStoragePath($crmRoot . '/shared/storage');
 $app->usePublicPath(dirname($crmRoot) . '/public_html/crm');

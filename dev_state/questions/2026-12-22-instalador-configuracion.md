@@ -4,15 +4,9 @@ Registro del 2026-12-22. No acredita implementación ni pruebas en hosting.
 
 ## Ubicación de `.env` y `.crypto`
 
-La documentación mantiene ubicaciones distintas:
+Resuelto el 2026-12-23: la ubicación definitiva es `<HOME físico del CRM>/.config/.env` para `.env` y `<HOME físico del CRM>/.config/.crypto` para `.crypto`.
 
-- `02_env.md`: `<raíz privada CRM>/.crm/config/.env`.
-- `03_crypto.md` y `03_configuracion_privada.md`: `<HOME físico del CRM>/.config/.env` y `.config/.crypto`.
-- `estructura_directorios_crm.md`: `home/.crm/.env` y `home/.crm/.crypto`.
-- `WWW/instalador2/releases/0.0.2/preflight.php`: `$root . '/.crm/config/.env'`.
-- `HOME/crm/app/bootstrap/app.php`: carga actualmente desde `shared/.env`; `shared/.env` también figura como ubicación anterior candidata en `02_env.md`.
-
-Antes de implementar la creación de `.env` o `.crypto` en instalador1 debe definirse la ubicación definitiva y actualizarse la documentación y las comprobaciones afectadas.
+Se actualizaron `02_env.md`, `03_crypto.md`, `03_configuracion_privada.md`, `estructura_directorios_crm.md`, `AGENTS.md`, el bootstrap de Laravel (`HOME/crm/app` y `HOME/crm/current`) y `preflight.php` de instalador2. `shared/.env` queda como ubicación anterior de transición y no se mueve ni sobrescribe automáticamente.
 
 ## Paso 2 de verificación
 

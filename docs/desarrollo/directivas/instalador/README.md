@@ -4,20 +4,22 @@ Secuencia solicitada el 2026-12-10. Los pasos describen objetivos; su documentac
 
 1. [Bootstrap, localización y preparación de directorios](01_localizacion_privada.md) — subpasos 1a, 1b y 1c; gate, comprobaciones básicas de 1a, captura de HOME de 1b y creación manual/verificación del directorio implementados localmente; selección de paquetes, descargas, revisión completa de rutas y verificación en hosting pendientes.
 2. [Acceso al instalador](01_acceso.md) — transferencia de sesión protegida implementada localmente; wizard e integración completa pendientes.
-3. [Archivo .env y APP_KEY](02_env.md) — pendiente de integración.
-4. [Claves propias y .crypto](03_crypto.md) — pendiente; ubicación exacta por definir.
-5. [Base de datos](04_base_de_datos.md).
+3. [Archivo .env y APP_KEY](02_env.md) — implementado localmente en instalador1 con pantalla dividida, diseño Minimalista, desplegables, `APP_KEY` protegida, `APP_URL` dinámica, `DB_PASSWORD` con repetición y `SESSION_TABLE` fijo; entrada general versionada y pruebas en hosting pendientes.
+4. [Claves propias y .crypto](03_crypto.md) — implementado localmente en instalador1 con formato JSON `CRM_CRYPTO_V1` en `<HOME>/.config/.crypto`, `key_id` aleatorio, botón **Crear Crypto y Guardar** y estado Ok en verde; límites, rotación, custodia y validación en hosting pendientes.
+5. [Base de datos](04_base_de_datos.md) — paso informativo previo a `.env` implementado localmente en instalador1; confirmación manual persistente en `<HOME>/.config/db_reviewed.json`; sin conexión a MariaDB desde instalador1.
 6. [División y sucursal](05_division_y_sucursal.md).
 7. [Configuración general](07_configuracion_general.md).
 8. [Usuarios y permisos](08_usuarios_y_permisos.md).
 9. [Notificaciones y respaldo](09_notificaciones_y_respaldo.md).
 10. [Verificación final y cierre](10_verificacion_y_cierre.md).
 
-El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y de una conexión inicial a MariaDB. Las comprobaciones de acceso y preparación de rutas se completan antes de descargar o extraer paquetes. La pantalla «Revisar y aprobar» repite las comprobaciones reales de PHP; solo permite continuar cuando todas pasan. Las descargas se conservan bajo `crm/descargas/<fecha_hora>/` y el usuario recibe su ubicación y la indicación de que puede borrarlas manualmente si necesita espacio. Conservar configuraciones y claves; no exponer secretos. Los pasos describen objetivos y no acreditan implementación o pruebas. Las referencias antiguas de numeración se entienden como antecedentes.
+El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y de una conexión inicial a MariaDB. Las comprobaciones de acceso y preparación de rutas se completan antes de descargar o extraer paquetes. La pantalla «Revisar y aprobar» repite las comprobaciones reales de PHP; solo permite continuar cuando todas pasan. El directorio base de descargas es `<HOME>/descargas/`; el subdirectorio `<HOME>/descargas/<fecha_hora>/` se crea al subir los archivos. Conservar configuraciones y claves; no exponer secretos. Los pasos describen objetivos y no acreditan implementación o pruebas. Las referencias antiguas de numeración se entienden como antecedentes.
+
+**Flujo implementado localmente en instalador1 (2026-12-23):** HOME/rutas/permisos → `<HOME>/descargas/` → Base de datos (confirmación manual) → `.env` → `.crypto` (**Crear Crypto y Guardar**) → menú de Revisión de configuración pantalla por pantalla → **Cerrar fase 1 y pasar a fase 2** (redirige a `instalador2/`).
 
 ## Convenciones de rutas y HOME
 
-- `HOME` y `WWW` son marcadores lógicos del HOME físico de la cuenta y del árbol público real/DocumentRoot; no son nombres literales que deban asumirse en hosting.
+- `HOME` y `WWW` son marcadores lógicos / abreviaturas de uso documental del HOME físico de la cuenta (directorio privado) y del árbol público real/DocumentRoot; no son nombres literales que deban asumirse en el servidor. La ruta real puede ser Windows, Linux, FreeBSD, macOS u otro sistema; no se asume un sistema operativo ni una ruta concreta. En GitHub, `HOME/` y `WWW/` son carpetas de referencia o ejemplo de esa separación; el instalador resuelve `WWW/` como `__DIR__` y guarda la ruta física del `HOME` real en `home_dir.php`.
 - Las expresiones `WWW/instalador1/` y `WWW/instalador2/` nombran ubicaciones de archivos en el árbol del repositorio que se procesan y guardan en GitHub. No son URL ni valores para comparar con la solicitud HTTP.
 - Las URL sí usan las rutas públicas acordadas para cada fase: `BASE_URL . '/instalador1/instalador.php'` y `BASE_URL . '/instalador2/'`. `BASE_URL` se resuelve dinámicamente para el dominio y subdirectorio efectivo del sitio; no se fija en código.
 - `__DIR__` es la ruta física del directorio que contiene el PHP actualmente ejecutado. Para instalador1, `__DIR__/.config/` queda junto a `WWW/instalador1/instalador.php`.
@@ -42,7 +44,7 @@ El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y 
 
 La señal acordada es la existencia de `__DIR__/.config/home_dir.php` o de cualquier entrada dentro de `__DIR__/.config/`. La detección inicial solo comprueba entradas; cuando hay una instalación previa, se lee de forma validada únicamente el valor HOME de `home_dir.php` para ubicar la clave. Si no hay estado, se continúa sin autorización previa; si hay estado y HOME no puede resolverse con seguridad, el proceso se detiene sin inferir una ruta. La clave se guarda en `<HOME ingresado>/.config/install/` (el HOME registrado es directamente la raíz privada del CRM; no se agrega `crm`) y debe validarse antes de permitir el acceso a instalador2. Véase [validacion_instalacion_previa.md](validacion_instalacion_previa.md).
 
-**Estado local:** el gate, la pantalla de estado con tabla completa, la emisión y validación de la clave y la estructura inicial de releases de instalador2 están implementados. La exigencia unificada de la clave con `handoff` vigente, el Paso 2 de verificación, el wizard posterior completo y la validación en hosting siguen pendientes. Véase [estado_configuracion_instalador1.md](estado_configuracion_instalador1.md).
+**Estado local:** el gate, la pantalla de estado con tabla completa, la emisión y validación de la clave, la exigencia unificada de la clave con `handoff` vigente, los pasos Base de datos/.env/.crypto, el menú de revisión y el cierre de fase 1 hacia `instalador2/` están implementados. El Paso 2 de verificación, el wizard completo de instalador2 y la validación en hosting siguen pendientes. Véase [estado_configuracion_instalador1.md](estado_configuracion_instalador1.md).
 
 
 ## detectar instalación previa

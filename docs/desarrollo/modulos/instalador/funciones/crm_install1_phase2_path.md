@@ -1,6 +1,6 @@
 # crm_install1_phase2_path
 
-**Estado:** implementada localmente; no validada en hosting.  
+**Estado:** retirada. Código eliminado de `WWW/instalador1/instalador.php` el 2026-12-23 por no ser invocada.  
 **Archivo:** `WWW/instalador1/instalador.php`.  
 **Visibilidad:** función global interna al único archivo de instalador1.
 

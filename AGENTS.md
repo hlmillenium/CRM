@@ -176,14 +176,15 @@ Los documentos 00–16 entregados por el usuario son la referencia vigente para 
 
 Convenciones de rutas del CRM:
 
-- HOME y WWW son marcadores lógicos, no nombres literales de carpetas que deban asumirse en el servidor. HOME representa el HOME físico de la cuenta; WWW representa el árbol público real o DocumentRoot.
+- HOME y WWW son marcadores lógicos / abreviaturas de uso documental, no nombres literales de carpetas que deban asumirse en el servidor. HOME representa el HOME físico de la cuenta (directorio privado); WWW representa el árbol público real o DocumentRoot.
+- La ruta real puede ser Windows, Linux, FreeBSD, macOS u otro sistema; no se asume un sistema operativo ni una ruta concreta.
+- En el repositorio de GitHub, las carpetas `HOME/` y `WWW/` son etiquetas de referencia o ejemplo que reflejan la separación privado/público; no representan una ruta literal del servidor.
+- En tiempo de ejecución, `__DIR__` es la ruta física de la carpeta que contiene el archivo PHP actual. El instalador resuelve `WWW/` como `__DIR__` y registra la ruta física del `HOME` real (indicada por el usuario y validada) en `home_dir.php`, para que el resto lo consulte dinámicamente.
 - Resolver HOME y WWW según la configuración del entorno. No inferirlos por nombres de carpetas, nombres de usuario o rutas vecinas.
-- En tiempo de ejecución, __DIR__ es la ruta física de la carpeta que contiene el archivo PHP actual.
 - Usar rutas físicas privadas para configuración y almacenamiento persistente. No publicar secretos, configuración privada, dependencias ni almacenamiento.
 - No sobrescribir configuraciones, claves ni datos existentes sin autorización.
 - Si una ruta necesaria no puede resolverse con seguridad, detener la operación e informar el problema; no asumir una ubicación alternativa.
-- En el repositorio, `home/` y `home/public_html/` son carpetas literales; en el servidor, HOME y WWW son marcadores lógicos.
-- `.env` y `.env_prod` se guardan en el directorio privado de HOME.
+- `.env` y `.env_prod` se guardan en el directorio privado `<HOME físico del CRM>/.config/`; el archivo de entorno activo es `<HOME físico del CRM>/.config/.env`.
 - Las ubicaciones de configuración y almacenamiento privados se definen en `docs/estructura_directorios_crm.md`; ante una diferencia, rige ese documento.
 
 ## 4.2 Rutas Locales y del Servidor
@@ -218,9 +219,9 @@ El diseño aprobado es conceptual y separa el espacio privado de asistencia, la 
 
 - En la raíz privada de trabajo se conservan agents/, database/, dev_state/, docs/, scripts/, skills/, specs/ y temp/.
 - La aplicación privada se organiza bajo home/crm/app/, con Modules/Ventas/, Modules/Service/ y Shared/.
-- Las versiones se publican bajo home/crm/releases/<version>/; los datos persistentes y .env quedan en home/crm/shared/; home/crm/current apunta al release activo.
+- Las versiones se publican bajo home/crm/releases/<version>/; los datos persistentes (`storage`) quedan en home/crm/shared/; la configuración privada (`.env`, `.env_prod`, `.crypto`) se ubica en `<HOME físico del CRM>/.config/`; home/crm/current apunta al release activo.
 - La entrada web de CRM queda bajo `home/public_html/crm/`; el código, vendor, .env y storage no deben exponerse bajo WWW.
-- La estructura física local vigente se encuentra bajo `home/`: legado en `home/crm/legacy/src/`, releases Laravel en `home/crm/releases/`, datos persistentes y configuración en `home/crm/shared/`, y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros usos. La configuración del hosting sigue pendiente. En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción, DocumentRoot y permisos se verificarán antes del despliegue.
+- La estructura física local vigente se encuentra bajo `home/`: legado en `home/crm/legacy/src/`, releases Laravel en `home/crm/releases/`, datos persistentes en `home/crm/shared/`, configuración privada en `<HOME físico del CRM>/.config/`, y recursos HTTP de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros usos. La configuración del hosting sigue pendiente. En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción, DocumentRoot y permisos se verificarán antes del despliegue.
 - La estructura Laravel usa sus convenciones nativas; el árbol `home/crm/legacy/src/modules/` descrito en la sección 6.2 corresponde únicamente al PHP heredado.
 
 ## 4.3 Archivos Protegidos (Prohibido Modificar o Sobrescribir)
@@ -247,7 +248,7 @@ El diseño aprobado es conceptual y separa el espacio privado de asistencia, la 
 
 - Consultar y respetar `docs/estructura_directorios_crm.md` al crear, modificar o mover archivos del proyecto.
 - Según la estructura aprobada el 2026-12-21, instalador1 reside en `WWW/instalador1/`, instalador2 en `WWW/instalador2/`, el código privado de CRM en `HOME/crm/` y el código público de CRM en `WWW/crm/`. Estas ubicaciones sustituyen el diseño objetivo anterior del instalador; su implementación sigue pendiente.
-- La estructura objetivo acordada ubica configuración y almacenamiento persistente en `home/.crm/`, y respaldos en `home/crm_backup/`, ambos fuera del área pública y de las releases. Las rutas anteriores se conservan hasta una transición verificada; no presumir que el objetivo ya está desplegado.
+- La configuración y las claves privadas del CRM (`.env`, `.env_prod`, `.crypto`) se ubican en `<HOME físico del CRM>/.config/`, fuera del área pública y de las releases. El almacenamiento persistente y los respaldos continúan en las ubicaciones acordadas (`home/.crm/` para almacenamiento y `home/crm_backup/` para respaldos) hasta una transición verificada; no presumir que ese objetivo ya está desplegado.
 - Los cambios autorizados de estructura deben reflejarse en el documento de referencia; esta directiva documental no mueve archivos, modifica código ni autoriza despliegues.
 
 # 5. Instalador
@@ -260,7 +261,8 @@ El diseño aprobado es conceptual y separa el espacio privado de asistencia, la 
 - El paso 1 muestra el subdirectorio público (por ejemplo `crm`, `crm2` o `pgm`), su ruta relativa al DocumentRoot y su ruta física; solicita HOME físico, crea directorios y registra las rutas en `<directorio público CRM>/.config/home_dir.php`.
 - `home_dir.php` determina dinámicamente HOME y el directorio privado de configuración `.config`; su información no debe descargarse directamente por HTTP.
 - El usuario concede temporalmente `o+w` a los directorios requeridos. Al finalizar toda la instalación se aplica `o-w` a los directorios del CRM, con escritura solo en ubicaciones runtime necesarias (logs, sesiones, caché y almacenamiento). No modificar permisos fuera del árbol CRM.
-- Pasos vigentes: 1 preparación de rutas/directorios/permisos; 2 `.env` conservando APP_KEY; 3 `.crypto`; 4 base de datos. No sustituir ni regenerar secretos por fallos de lectura o permisos.
+- Pasos vigentes: 1 preparación de rutas/directorios/permisos y `<HOME>/descargas/`; 2 paso informativo de base de datos con confirmación manual en `<HOME>/.config/db_reviewed.json`; 3 `.env` conservando APP_KEY; 4 `.crypto` con formato JSON `CRM_CRYPTO_V1`; 5 revisión de configuración y cierre de fase 1 hacia instalador2. No sustituir ni regenerar secretos por fallos de lectura o permisos.
+- En la pantalla del paso `.env` de instalador1, la `APP_KEY` existente puede mostrarse en un campo no editable visualmente igual a los demás, con el botón Generar inactivo; fuera de esa pantalla no se muestra ni se registra. El diseño Minimalista y el resto de campos se rigen por `docs/desarrollo/directivas/instalador/02_env.md`.
 - El algoritmo acordado para datos nuevos propios del CRM es AES-256-GCM, con clave de 32 bytes, según el formato definido en 7.1.4. El formato, rotación, custodia y recuperación concretos siguen pendientes de definición e implementación.
 
 ## 5.2 Directiva del instalador — organización por pasos
@@ -458,9 +460,8 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 - La clave se guardará en el directorio privado `<HOME>/.config/`, en la ruta que define el instalador, fuera del directorio público y de la base de datos. El archivo tendrá permisos restrictivos y no se regenerará ante fallos de lectura.
 - La clave se generará automáticamente durante la instalación; no se generarán nuevos valores al crear una sucursal.
 - La misma clave se utilizará para los campos cifrados de todas las sucursales.
-- Durante la pantalla inicial de instalación se mostrará temporalmente la clave generada en un campo HTML editable, con una advertencia explícita de que es aleatoria y fue generada en ese momento. El usuario podrá aceptarla o reemplazarla por un valor válido.
-- La pantalla podrá mostrar un comando de shell opcional para generar un valor alternativo. La ejecución del comando será responsabilidad del usuario y el instalador deberá validar nuevamente el valor antes de guardarlo.
-- Fuera de la pantalla temporal de instalación, las claves y los IV nunca se mostrarán. No se registrarán en logs, mensajes de error, emails, auditorías ni trazas.
+- En instalador1, al crear `.crypto`, la clave AES-256-GCM se genera con `random_bytes` y se guarda directamente en JSON `CRM_CRYPTO_V1` con permisos `0600`; la pantalla muestra los campos con `Ok` en verde sin exhibir la clave. Fuera de esa pantalla, claves e IV nunca se mostrarán.
+- Las claves AES y los IV nunca se mostrarán en pantalla, logs, mensajes de error, emails, auditorías ni trazas.
 
 ### 7.1.5 Proxies inversos
 - CRM debe operar mediante HTTPS.

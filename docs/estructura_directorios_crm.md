@@ -1,6 +1,6 @@
 # Estructura de directorios del CRM
 
-> **Actualización documental 2026-12-10:** La organización solicitada para GitHub usa `HOME/crm/app/`, `WWW/crm/app/` y `LEGACY/`. La ruta privada prevista para `.env` es `<raíz privada CRM>/.crm/config/.env`. La localización privada es el nuevo paso 1; acceso, `.env` y `.crypto` pasan a los pasos 2, 3 y 4. Las referencias posteriores a rutas o números anteriores son históricas. Las adaptaciones de código y pruebas siguen pendientes.
+> **Actualización documental 2026-12-10:** La organización solicitada para GitHub usa `HOME/crm/app/`, `WWW/crm/app/` y `LEGACY/`. La ruta privada definitiva para `.env` es `<HOME físico del CRM>/.config/.env`. La localización privada es el nuevo paso 1; acceso, `.env` y `.crypto` pasan a los pasos 2, 3 y 4. Las referencias posteriores a rutas o números anteriores son históricas. Las adaptaciones de código y pruebas siguen pendientes.
 
 
 Fecha: 2026-12-09. Repositorio: `hlmillenium/CRM`.
@@ -9,7 +9,7 @@ Fecha: 2026-12-09. Repositorio: `hlmillenium/CRM`.
 
 Respetar esta estructura al crear, modificar o mover archivos. Cualquier cambio de estructura autorizado debe reflejarse aquí y en las referencias correspondientes. Las instrucciones más recientes del usuario y las reglas de seguridad aplicables prevalecen. Esta documentación no autoriza por sí sola movimientos, cambios de código, despliegues ni cambios de datos.
 
-En esta documentación, `HOME` y `WWW` son marcadores lógicos: representan respectivamente el HOME físico de la cuenta y su árbol público/DocumentRoot. No se deben asumir como nombres literales de directorios en el servidor. En tiempo de ejecución, `__DIR__` es la ruta física del archivo PHP que se está ejecutando.
+En esta documentación, `HOME` y `WWW` son marcadores lógicos / abreviaturas de uso documental: representan respectivamente el HOME físico de la cuenta (directorio privado) y su árbol público/DocumentRoot. La ruta real puede ser Windows, Linux, FreeBSD, macOS u otro sistema; no se asume un sistema operativo ni una ruta concreta, y no se deben asumir como nombres literales de directorios en el servidor. En el repositorio de GitHub, las carpetas `HOME/` y `WWW/` son etiquetas de referencia o ejemplo de esa separación privado/público. En tiempo de ejecución, `__DIR__` es la ruta física del archivo PHP que se está ejecutando: el instalador resuelve `WWW/` como `__DIR__` y registra la ruta física del `HOME` real (indicada por el usuario y validada) en `home_dir.php`.
 
 ## Directorios de directivas y documentación en GitHub
 
@@ -95,7 +95,7 @@ Las versiones simultáneas que compartan una base deben mantener compatibilidad 
 - **Estado anterior a la implementación del versionado público:** en GitHub, el instalador nativo se encuentra en `home/crm/releases/0.0.2/installer/`; la entrada pública carga `home/crm/current/installer/preflight.php`. La carpeta `current/` registrada en GitHub contiene una copia idéntica para representar la release activa; al actualizar la release deben mantenerse sincronizadas mientras `current/` sea una carpeta física.
 - La directiva del 2026-12-21 define `WWW/instalador1/`, `WWW/instalador2/`, `HOME/crm/` y `WWW/crm/` como estructura objetivo. La reorganización local descrita abajo no cambia el servidor.
 - En la revisión anterior, `home/public_html/crm/` contenía `index.php`, `installer.php`, `acceso.css`, `assets/`, `build/` e `images/` sin subdirectorios por versión. Esa observación es histórica. La entrada antigua `WWW/crm/app/installer.php` se retiró localmente; la validación previa está ahora en `WWW/instalador1/instalador.php` y la release de diagnóstico en `WWW/instalador2/`.
-- Las rutas objetivo son `home/.crm/.env`, `home/.crm/.crypto`, `home/.crm/instalador/acceso/`, `home/.crm/storage/` y `home/crm_backup/`. Deben implementarse y verificarse en cada entorno; su existencia en el servidor no está comprobada.
+- Las rutas objetivo de configuración son `<HOME físico del CRM>/.config/.env` y `<HOME físico del CRM>/.config/.crypto`; las rutas objetivo restantes son `home/.crm/instalador/acceso/`, `home/.crm/storage/` y `home/crm_backup/`. Deben implementarse y verificarse en cada entorno; su existencia en el servidor no está comprobada.
 - El código revisado todavía puede utilizar `home/crm/shared/.env` y `home/crm/shared/storage/`; la prueba de acceso anterior utiliza `home/crm/config/instalador/acceso/`. No mover ni eliminar sus contenidos antes de planificar y verificar la transición.
 - La naturaleza y destino de `current`, los permisos y la configuración efectiva deben verificarse en el servidor. Las observaciones de GitHub no demuestran su estado en cPanel.
 - El paquete de prueba de acceso usa una entrada pública separada de `installer.php`; no implica que se haya integrado o validado el instalador completo.
@@ -108,7 +108,7 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 - `WWW/instalador2/index.php` selecciona releases desde `WWW/instalador2/releases/<versión>/`, leyendo el `version.json` de cada release.
 - La release local `0.0.2` contiene el diagnóstico nativo anterior. Una copia de trabajo distinta de `preflight.php` y `security.php` se conserva bajo `WWW/instalador2/source/`.
 - El código de instalador se retiró de `HOME/crm/app/installer/`, `HOME/crm/current/installer/` y `WWW/crm/app/installer.php`. La entrada del sitio enlaza a instalador1.
-- En la implementación local actual de instalador1, el HOME registrado se usa directamente como raíz privada y las claves de confirmación se guardan en `<HOME ingresado>/.config/install/`; no deben versionarse. El archivo local `.gitignore` de ese directorio excluye `*.key`. La ubicación objetivo de `home/.crm/...` para configuración y claves sigue pendiente de conciliación; véase [estado de configuración de instalador1](desarrollo/directivas/instalador/estado_configuracion_instalador1.md).
+- En la implementación local actual de instalador1, el HOME registrado se usa directamente como raíz privada y las claves de confirmación se guardan en `<HOME ingresado>/.config/install/`; no deben versionarse. El archivo local `.gitignore` de ese directorio excluye `*.key`. La ubicación definitiva para configuración y claves es `<HOME físico del CRM>/.config/` (`.env` y `.crypto`); véase [estado de configuración de instalador1](desarrollo/directivas/instalador/estado_configuracion_instalador1.md).
 - El wizard completo de instalador2 y la comprobación funcional en un hosting real siguen pendientes.
 
 ## Referencias y diferencias históricas
@@ -126,4 +126,4 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 
 ## Archivos privados de configuración y claves
 
-La ubicación acordada es `home/.crm/.env` para APP_KEY y configuración, y `home/.crm/.crypto` para las demás claves criptográficas del CRM. Son dos archivos distintos al mismo nivel. El catálogo de claves de `.crypto` y su formato siguen pendientes; no se deben regenerar claves existentes. Estas rutas aún requieren integración y verificación.
+La ubicación acordada es `<HOME físico del CRM>/.config/.env` para APP_KEY y configuración, y `<HOME físico del CRM>/.config/.crypto` para las demás claves criptográficas del CRM. Son dos archivos distintos al mismo nivel. El catálogo de claves de `.crypto` y su formato siguen pendientes; no se deben regenerar claves existentes. Estas rutas aún requieren integración y verificación.

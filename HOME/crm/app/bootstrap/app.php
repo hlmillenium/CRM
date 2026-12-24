@@ -23,7 +23,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })->create();
 
 $homePath = dirname(__DIR__, 2);
-$app->useEnvironmentPath($homePath . '/shared');
+$app->useEnvironmentPath($homePath . '/.config');
 $app->loadEnvironmentFrom('.env');
 $app->useStoragePath($homePath . '/shared/storage');
 $app->usePublicPath(dirname($homePath) . '/public_html/crm');

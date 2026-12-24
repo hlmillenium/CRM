@@ -1,6 +1,6 @@
 # Paso 3 · Archivo .crypto y claves del CRM
 
-> **Vigencia 2026-12-19:** Es el paso 3. El nombre histórico del archivo se conserva para mantener enlaces. La configuración privada se ubica en `<HOME físico del CRM>/.config/`, registrada dinámicamente en el paso 1. El algoritmo para datos propios nuevos está acordado; el instalador aún no lo implementa.
+> **Vigencia 2026-12-23:** Es el paso 3. El nombre histórico del archivo se conserva para mantener enlaces. La configuración privada se ubica en `<HOME físico del CRM>/.config/`, registrada dinámicamente en el paso 1. El formato JSON `CRM_CRYPTO_V1` está implementado localmente en instalador1.
 
 ## Objetivo y decisión de cifrado
 
@@ -31,8 +31,27 @@ Para este almacenamiento local no se incorpora RSA ni ML-KEM como requisito. La 
 
 El usuario informó que el 2026-12-09 ejecutó un diagnóstico PHP independiente en el servidor del CRM. La evidencia reportada muestra PHP 8.5.13 y resultados satisfactorios para OpenSSL, aleatoriedad, AES-256-GCM, cifrado/descifrado y rechazo de datos modificados. Esa ejecución no verifica la integración del instalador, almacenamiento persistente de claves ni recuperación. La captura de evidencia se conserva por el usuario.
 
-## Estado
+## Formato aprobado y estado — 2026-12-23
 
-Decisión del algoritmo y parámetros base acordados. Formato de `.crypto`, inventario de claves/datos cifrados, límites, rotación, custodia, recuperación, integración del instalador y pruebas siguen pendientes.
+Formato JSON definitivo en `<HOME físico del CRM>/.config/.crypto`:
+
+```json
+{
+  "format": "CRM_CRYPTO_V1",
+  "algorithm": "AES-256-GCM",
+  "active_key_id": "<8 hex aleatorios>",
+  "keys": {
+    "<id>": "base64:<32 bytes>"
+  }
+}
+```
+
+- El identificador inicial de clave es aleatorio corto (8 caracteres hexadecimales).
+- Pantalla de instalador1 dividida con diseño Fondo C Minimalista: izquierda con títulos de campos y derecha con estado. Si `.crypto` existe y es válido, cada campo muestra **Ok** en verde; si falta, muestra el botón **Crear Crypto y Guardar**.
+- El botón **Crear Crypto y Guardar** genera la clave AES-256-GCM, guarda directamente `.crypto` con permisos `0600`, redirige al menú de revisión de configuración y allí `.crypto` figura como **Ok** en verde. La clave no se muestra. Esta decisión es una excepción a la visualización temporal editable de AGENTS §7.1.4 y queda pendiente de alineación documental expresa.
+- Si el archivo existe, siempre se conserva; si es inválido, ilegible o ambiguo, se detiene sin sobrescribir ni regenerar.
+- Se agregaron comprobaciones obligatorias de OpenSSL y AES-256-GCM en los requisitos PHP.
+- Implementado localmente en `WWW/instalador1/instalador.php`; pruebas funcionales en hosting pendientes.
+- Límites de uso, rotación, custodia, recuperación, respaldo y datos concretos que usarán este cifrado siguen pendientes de definición.
 
 [Volver al índice](README.md)

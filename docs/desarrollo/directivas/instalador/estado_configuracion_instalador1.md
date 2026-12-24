@@ -1,6 +1,6 @@
 # Estado de configuración y verificación en instalador1
 
-> **Vigencia 2026-12-22:** Este documento registra decisiones y estado de implementación de instalador1. Distingue lo implementado localmente de lo pendiente; no acredita pruebas en hosting.
+> **Vigencia 2026-12-23:** Este documento registra decisiones y estado de implementación de instalador1. Distingue lo implementado localmente de lo pendiente; no acredita pruebas en hosting.
 
 ## Pantalla de estado
 
@@ -13,8 +13,29 @@ La pantalla de estado de `WWW/instalador1/instalador.php` muestra una tabla **Re
 Elementos mostrados actualmente:
 
 - Requisitos PHP: PHP 8.0 o superior, extensión ZipArchive, transporte HTTP (cURL o `allow_url_fopen`), sesiones PHP, `random_bytes()`, funciones JSON, funciones Base64, `hash_equals()` y HTTPS efectivo.
-- Directorios: `__DIR__/.config/` del instalador; `<HOME ingresado>/` (creado manualmente por el usuario); `<HOME ingresado>/.config/`; `<HOME ingresado>/.config/install/`; y `<HOME>/descargas/<fecha_hora>/` (pendiente).
-- Archivos: `__DIR__/.config/home_dir.php` (implementado); `.env` y `.crypto` (pendientes).
+- Directorios: `__DIR__/.config/` del instalador; `<HOME ingresado>/` (creado manualmente por el usuario); `<HOME ingresado>/.config/`; `<HOME ingresado>/.config/install/`; y `<HOME>/descargas/` (implementado localmente; se crea en el paso previo a `.env` y se asegura al mostrar el paso `.env`). El subdirectorio `<HOME>/descargas/<fecha_hora>/` se creará al subir los archivos, no al crear la configuración.
+- Archivos: `__DIR__/.config/home_dir.php` (implementado); `.env` en `<HOME>/.config/.env` (implementado localmente); `.crypto` en `<HOME>/.config/.crypto` (implementado localmente).
+
+## Paso .env · Estado y ajustes aprobados (2026-12-23)
+
+Implementado localmente en `WWW/instalador1/instalador.php`:
+
+- Pantalla dividida: formulario de datos de `.env` a la izquierda y tabla de estado de la instalación a la derecha.
+- Creación/edición de `<HOME físico del CRM>/.config/.env` con CSRF, conservación de `APP_KEY` y `DB_PASSWORD` existentes, generación de `APP_KEY` cuando falta, preservación de ajustes desconocidos y permisos `0600`.
+
+Implementado localmente:
+
+- Diseño **Fondo C · Minimalista**: fondo negro, sin cajas ni sombras, solo líneas finas grises; tabla de estado con color semántico.
+- `APP_NAME` por defecto `CRM`.
+- `APP_ENV` como desplegable con opciones explicadas.
+- `APP_KEY` con botón **Generar** activo solo si no hay clave definida; si existe, mostrarla no editable en campo normal.
+- `APP_DEBUG` como desplegable Activo/Desactivado.
+- `APP_URL` derivada dinámicamente del servidor y terminada en `/index.php`, apuntando al ingreso versionado.
+- `DB_CONNECTION` como desplegable con valores fijos.
+- `DB_PASSWORD` oculta con repetición y validación de coincidencia.
+- `SESSION_DRIVER` desplegable `database`/`file` con ajuste de campos; `SESSION_TABLE` fijo en `SYS_SESSIONS` y no editable en modo `database`.
+
+Pendiente: crear/ajustar la entrada general `WWW/crm/index.php` como redirección al ingreso versionado y validar el flujo en hosting.
 
 La rama de sesión con `handoff` vigente también reconstruye la tabla completa con el HOME registrado; no debe mostrar solo los controles iniciales.
 
@@ -42,7 +63,7 @@ Si ya existe configuración previa, instalador1 debe mostrar la tabla completa d
 - La validación exige HTTPS, CSRF, comparación de tiempo constante, límite de intentos y regeneración del ID de sesión.
 - Al validar, el archivo de clave se consume y se continúa con la configuración pendiente.
 
-**Estado:** la emisión y validación de la clave existen localmente; queda pendiente unificar la exigencia de la clave en la rama con `handoff` vigente.
+**Estado:** la emisión, validación y exigencia unificada de la clave en la rama con `handoff` vigente están implementadas localmente; falta la prueba funcional en hosting.
 
 ## Paso 2 · Verificación al completar la configuración
 
@@ -58,11 +79,19 @@ Los archivos de claves de acceso no forman parte de la condición de configuraci
 
 **Estado:** definido; pendiente de implementación.
 
+## Flujo hasta cierre de fase 1 (implementado localmente)
+
+- Paso previo a `.env`: pantalla informativa de **Base de datos** con instrucciones manuales para crear la base, el usuario y otorgar permisos; casilla obligatoria de confirmación y botón **Continuar a .env**. La confirmación se persiste en `<HOME>/.config/db_reviewed.json` (`CRM_DB_REVIEW_V1`, `0600`) y el estado muestra `OK` de forma permanente.
+- Paso `.env` con pantalla dividida y enlace a `.crypto`.
+- Paso `.crypto` con botón **Crear Crypto y Guardar**; al guardar redirige al menú de revisión.
+- Menú de **Revisión de configuración** pantalla por pantalla: rutas/HOME/descargas, base de datos, `.env` y `.crypto`.
+- Botón **Cerrar fase 1 y pasar a fase 2**: exige `home_dir.php`, `.env` y `.crypto` válidos, regenera la sesión, registra `installer1_handoff` y redirige a `instalador2/`.
+
 ## Pendientes relacionados
 
-- Resolver la ubicación definitiva de `.env` y `.crypto`; véase `dev_state/questions/2026-12-22-instalador-configuracion.md`.
-- Implementar `.env`, `.crypto`, carpeta de descargas y sus comprobaciones en el inventario.
-- Implementar la exigencia unificada de la clave del Paso 1 y el Paso 2.
+- Ubicación definitiva resuelta para `.env` y `.crypto`: `<HOME físico del CRM>/.config/`; véase `dev_state/questions/2026-12-22-instalador-configuracion.md`.
+- Validar en hosting el paso `.crypto` (implementado localmente con formato JSON `CRM_CRYPTO_V1`, `key_id` aleatorio, botón **Crear Crypto y Guardar** y estado Ok en verde).
+- Implementar el Paso 2 de verificación.
 - Validar el flujo completo en hosting.
 
 [Volver al índice](README.md) · [Localización privada](01_localizacion_privada.md) · [Validación de instalación previa](validacion_instalacion_previa.md)
