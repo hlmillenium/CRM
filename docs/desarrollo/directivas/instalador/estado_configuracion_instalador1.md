@@ -14,7 +14,7 @@ Elementos mostrados actualmente:
 
 - Requisitos PHP: PHP 8.0 o superior, extensión ZipArchive, transporte HTTP (cURL o `allow_url_fopen`), sesiones PHP, `random_bytes()`, funciones JSON, funciones Base64, `hash_equals()` y HTTPS efectivo.
 - Directorios: `__DIR__/.config/` del instalador; `<HOME ingresado>/` (creado manualmente por el usuario); `<HOME ingresado>/.config/`; `<HOME ingresado>/.config/install/`; y `<HOME>/descargas/` (implementado localmente; se crea en el paso previo a `.env` y se asegura al mostrar el paso `.env`). El subdirectorio `<HOME>/descargas/<fecha_hora>/` se creará al subir los archivos, no al crear la configuración.
-- Archivos: `__DIR__/.config/home_dir.php` (implementado); `.env` en `<HOME>/.config/.env` (implementado localmente); `.crypto` en `<HOME>/.config/.crypto` (implementado localmente).
+- Archivos: `__DIR__/.config/home_dir.php` (implementado; formato objetivo `CRM_INSTALL_HOME_V2` con mapa de rutas pendiente de implementación); `.env` en `<HOME>/.config/.env` (implementado localmente); `.crypto` en `<HOME>/.config/.crypto` (implementado localmente). El mapa es la fuente de verdad para `home`, `config_dir`, `routes.public_root`, `routes.public_url_path`, `storage_dir`, `releases` y `active_release`; véase el [contrato de rutas](../../../manual_instalacion.md).
 
 ## Paso .env · Estado y ajustes aprobados (2026-12-23)
 
@@ -41,7 +41,7 @@ La rama de sesión con `handoff` vigente también reconstruye la tabla completa 
 
 ## `handoff` de sesión
 
-`$_SESSION['installer1_handoff']` es una marca temporal de sesión con `mode` (`clean` o `existing_confirmed`) y `created_at`. No es una clave ni un archivo persistente. Instalador1 la valida hasta 30 minutos; instalador2 exige ese estado y lo limita a 15 minutos. Si la sesión se cierra, se borra la cookie o expira el tiempo, deja de ser válida. El `handoff` vigente no reemplaza la comprobación de estado ni la clave de confirmación cuando existe configuración previa.
+`$_SESSION['installer1_handoff']` es una marca temporal de sesión con `mode` (`clean` o `existing_confirmed`) y `created_at`. Instalador1 la conserva para sus flujos internos; la fase 2 ya no la emite ni la lee desde el 2026-12-24. La autorización de instalador2 usa su propia clave privada y sesión `__Host-Installer2SessionID`. El `handoff` vigente no reemplaza la comprobación de estado ni la clave de confirmación cuando existe configuración previa.
 
 ## Inventario de artefactos de configuración
 
@@ -81,11 +81,11 @@ Los archivos de claves de acceso no forman parte de la condición de configuraci
 
 ## Flujo hasta cierre de fase 1 (implementado localmente)
 
-- Paso previo a `.env`: pantalla informativa de **Base de datos** con instrucciones manuales para crear la base, el usuario y otorgar permisos; casilla obligatoria de confirmación y botón **Continuar a .env**. La confirmación se persiste en `<HOME>/.config/db_reviewed.json` (`CRM_DB_REVIEW_V1`, `0600`) y el estado muestra `OK` de forma permanente.
+- Paso previo a `.env`: retirado el 2026-12-24; instalador1 no realiza operaciones de base de datos ni crea o valida `db_reviewed.json`. La ayuda manual y el flujo de base de datos se trasladan a instalador2.
 - Paso `.env` con pantalla dividida y enlace a `.crypto`.
 - Paso `.crypto` con botón **Crear Crypto y Guardar**; al guardar redirige al menú de revisión.
-- Menú de **Revisión de configuración** pantalla por pantalla: rutas/HOME/descargas, base de datos, `.env` y `.crypto`.
-- Botón **Cerrar fase 1 y pasar a fase 2**: exige `home_dir.php`, `.env` y `.crypto` válidos, regenera la sesión, registra `installer1_handoff` y redirige a `instalador2/`.
+- Menú de **Revisión de configuración** pantalla por pantalla: rutas/HOME/descargas, `.env` y `.crypto`.
+- Botón **Cerrar fase 1 y pasar a fase 2**: exige `home_dir.php`, `.env` y `.crypto` válidos, regenera la sesión y redirige a `instalador2/`; ya no emite `installer1_handoff`. Debe exigir además el mapa `CRM_INSTALL_HOME_V2` con `routes.public_root` y `routes.public_url_path` confirmados (pendiente).
 
 ## Pendientes relacionados
 

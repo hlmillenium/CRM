@@ -90,6 +90,10 @@ Las imágenes existentes en src/images/ pertenecen a la línea base del reposito
 
 Durante la instalación puede autorizar el reemplazo el instalador autenticado. Después, solo `GLOBAL_ADMIN` puede hacerlo, con reautenticación y auditoría; `BRANCH_ADMIN` y los usuarios comunes no tienen permiso.
 
+## Configuración privada y rutas — 2026-12-24
+
+La configuración privada `.env` y `.crypto` vive en `config_dir` (`<HOME físico del CRM>/.config/`), registrada en el mapa `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`). El mapa guarda `home`, `config_dir`, `storage_dir`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`; no contiene secretos y debe ser regular, sin enlace simbólico, `0600`, con 404 directo y `.config/` denegado por el servidor. Laravel recibe `CRM_CONFIG_DIR`, `CRM_STORAGE_DIR` y `CRM_PUBLIC_ROOT` desde la entrada pública y no usa `dirname`/`basename` para adivinar esas rutas. Véase `docs/manual_instalacion.md`. Esta actualización no autoriza cambios de código ni SQL.
+
 ## Actualización de configuración común — 2026-11-12
 
 - La plantilla corporativa solo aplica con sesión autenticada y autorizada.

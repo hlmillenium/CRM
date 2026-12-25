@@ -93,72 +93,6 @@ function crm_install1_prepare_install_directory(string $directory, array &$diagn
     return $writable;
 }
 
-function crm_install1_db_confirmation_path(string $home): string
-{
-    return rtrim($home, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . '.config' . DIRECTORY_SEPARATOR . 'db_reviewed.json';
-}
-
-function crm_install1_db_confirmed(string $home): bool
-{
-    $path = crm_install1_db_confirmation_path($home);
-    if (is_link($path) || !is_file($path) || !is_readable($path)) {
-        return false;
-    }
-    $contents = @file_get_contents($path);
-    if (!is_string($contents)) {
-        return false;
-    }
-    $data = json_decode($contents, true);
-    return is_array($data)
-        && ($data['format'] ?? null) === 'CRM_DB_REVIEW_V1'
-        && is_string($data['reviewed_at'] ?? null)
-        && $data['reviewed_at'] !== '';
-}
-
-function crm_install1_save_db_confirmation(string $home): ?string
-{
-    $path = crm_install1_db_confirmation_path($home);
-    $directory = dirname($path);
-    if (is_link($directory) || is_link($path)) {
-        return 'La ruta de confirmación es un enlace simbólico; no se escribió.';
-    }
-    if (!is_dir($directory) || !is_writable($directory)) {
-        return 'El directorio .config no existe o no es escribible.';
-    }
-    if (file_exists($path)) {
-        return crm_install1_db_confirmed($home)
-            ? null
-            : 'Existe una confirmación de base de datos inválida; no se sobrescribió.';
-    }
-    $remoteAddress = $_SERVER['REMOTE_ADDR'] ?? null;
-    $remoteIp = is_string($remoteAddress) && filter_var($remoteAddress, FILTER_VALIDATE_IP) !== false
-        ? $remoteAddress
-        : null;
-    $data = [
-        'format' => 'CRM_DB_REVIEW_V1',
-        'reviewed_at' => gmdate('Y-m-d\TH:i:s\Z'),
-        'remote_ip' => $remoteIp,
-    ];
-    $json = json_encode($data, JSON_UNESCAPED_SLASHES);
-    if (!is_string($json)) {
-        return 'No se pudo generar la confirmación de base de datos.';
-    }
-    $handle = @fopen($path, 'x+b');
-    if ($handle === false) {
-        return 'No se pudo crear la confirmación de base de datos.';
-    }
-    $chmodOk = @chmod($path, 0600);
-    $written = fwrite($handle, $json . "\n");
-    fflush($handle);
-    fclose($handle);
-    if (!$chmodOk || $written !== strlen($json) + 1) {
-        @unlink($path);
-        return 'No se pudo escribir la confirmación de base de datos.';
-    }
-    @chmod($path, 0600);
-    return null;
-}
-
 function crm_install1_prepare_downloads_directory(string $home, array &$diagnostics = []): ?string
 {
     $crmHome = rtrim($home, DIRECTORY_SEPARATOR);
@@ -389,10 +323,6 @@ function crm_install1_status_checks(?string $home): array
     } else {
         $checks['Directorio de descargas por ejecución: <HOME>/descargas/'] = 'PENDIENTE';
     }
-    $dbConfirmed = is_string($home) && $home !== '' ? crm_install1_db_confirmed($home) : false;
-    $checks['Base de datos (confirmación manual)']
-        = $dbConfirmed ? 'OK' : 'PENDIENTE';
-
     $homeFile = $configDirectory . DIRECTORY_SEPARATOR . 'home_dir.php';
     $homeFileOk = is_file($homeFile) && !is_link($homeFile) && is_readable($homeFile)
         && crm_install1_read_home_file($configDirectory) !== null;
@@ -1215,76 +1145,6 @@ function crm_install1_render_checks_rows(array $checks): string
     return $rows;
 }
 
-function crm_install1_render_db_step(
-    string $message,
-    string $home,
-    string $csrf,
-    ?string $error,
-    array $checks
-): void {
-    http_response_code($error === null ? 200 : 403);
-    $checkRows = crm_install1_render_checks_rows($checks);
-    $sql = "CREATE DATABASE crm_db\n"
-        . "  CHARACTER SET utf8mb4\n"
-        . "  COLLATE utf8mb4_unicode_ci;\n"
-        . "CREATE USER 'crm_user'@'localhost' IDENTIFIED BY 'CONTRASENA_SEGURA';\n"
-        . "GRANT ALL PRIVILEGES ON crm_db.* TO 'crm_user'@'localhost';\n"
-        . "FLUSH PRIVILEGES;";
-    $safeMessage = crm_install1_escape($message);
-    $safeError = $error === null ? '' : '<p class="error">' . crm_install1_escape($error) . '</p>';
-    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        . '<title>Instalador CRM · Base de datos</title><style>' . crm_install1_render_css() . '</style></head><body><main>'
-        . '<h1>Instalador CRM · Paso Base de datos</h1><p>' . $safeMessage . '</p>' . $safeError
-        . '<div class="layout"><section><h2>Crear base de datos, usuario y permisos</h2>'
-        . '<p>Antes de continuar, creá manualmente la base de datos, el usuario y asignale permisos. El instalador no crea, borra ni modifica la base de datos automáticamente.</p>'
-        . '<p>Datos que usarás después en <code>.env</code>: <code>DB_DATABASE</code>, <code>DB_USERNAME</code> y <code>DB_PASSWORD</code>. Reemplazá los valores de ejemplo y usá una contraseña segura.</p>'
-        . '<details><summary>Terminal Linux / MariaDB</summary><pre><code>' . crm_install1_escape($sql) . '</code></pre>'
-        . '<p class="hint">Ajustá el host del usuario según tu servidor. Los permisos se otorgan solo sobre la base del CRM, nunca sobre <code>*.*</code>.</p></details>'
-        . '<details><summary>cPanel / phpMyAdmin</summary><ol>'
-        . '<li>En cPanel, abrí <strong>Bases de datos MySQL</strong>.</li>'
-        . '<li>Creá la base de datos (por ejemplo <code>crm_db</code>) con cotejamiento <code>utf8mb4_unicode_ci</code>.</li>'
-        . '<li>Creá el usuario y una contraseña segura.</li>'
-        . '<li>Agregá el usuario a la base de datos y asignale <strong>Todos los privilegios</strong> solo sobre esa base.</li>'
-        . '</ol></details>'
-        . '<form method="post" action="?step=db" autocomplete="off">'
-        . '<input type="hidden" name="installer_step" value="db_continue">'
-        . '<input type="hidden" name="csrf" value="' . crm_install1_escape($csrf) . '">'
-        . (crm_install1_db_confirmed($home)
-            ? '<p class="result-ok">Base de datos confirmada.</p>'
-            : '<label><input type="checkbox" name="db_confirmed" value="1" required> '
-                . 'Confirmo que creé la base de datos, el usuario y asigné los permisos.</label>')
-        . '<button type="submit">Continuar a .env</button></form>'
-        . '<a class="button-link" href="?step=review">Revisar configuración</a></section>'
-        . '<aside><h2>Estado de la instalación</h2><table><thead><tr><th scope="col">Requisitos</th>'
-        . '<th scope="col">Resultado</th></tr></thead><tbody>' . $checkRows . '</tbody></table></aside></div>'
-        . '</main></body></html>';
-    exit;
-}
-
-function crm_install1_db_step(string $home, string $csrf, ?string $preflightMessage = null): void
-{
-    $message = $preflightMessage ?? 'Paso previo: creá manualmente la base de datos, el usuario y los permisos.';
-    $error = null;
-    $step = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['installer_step'] ?? '') : '';
-    if ($step === 'db_continue') {
-        $postedCsrf = $_POST['csrf'] ?? null;
-        if (!is_string($postedCsrf) || !hash_equals($csrf, $postedCsrf)) {
-            $error = 'La solicitud expiró. Volvé a cargar la página.';
-        } elseif (!crm_install1_db_confirmed($home) && ($_POST['db_confirmed'] ?? '') !== '1') {
-            $error = 'Marcá la confirmación para continuar.';
-        } else {
-            $saveError = crm_install1_save_db_confirmation($home);
-            if ($saveError !== null) {
-                $error = $saveError;
-            } else {
-                $_SESSION['installer1_db_reviewed'] = time();
-                crm_install1_redirect_step('env');
-            }
-        }
-    }
-    crm_install1_render_db_step($message, $home, $csrf, $error, crm_install1_status_checks($home));
-}
-
 function crm_install1_render_home_review(string $home, string $csrf, array $checks): void
 {
     $checkRows = crm_install1_render_checks_rows($checks);
@@ -1338,7 +1198,6 @@ function crm_install1_render_review(
     $canClose = $envOk && $cryptoOk && $homeOk;
     $items = [
         '?step=home_review' => ['Rutas, HOME y descargas', 'Revisar rutas físicas, DocumentRoot, permisos y directorio de descargas.'],
-        '?step=db' => ['Base de datos', 'Revisar instrucciones de creación manual, usuario y permisos.'],
         '?step=env' => ['Archivo .env', 'Revisar o editar la configuración del entorno y la APP_KEY.'],
         '?step=crypto' => ['Archivo .crypto', 'Revisar la configuración de la clave global AES-256-GCM.'],
     ];
@@ -1401,7 +1260,8 @@ function crm_install1_review_step(string $home, string $csrf): void
             } elseif (!@session_regenerate_id(true)) {
                 $error = 'No se pudo renovar la sesión segura.';
             } else {
-                $_SESSION['installer1_handoff'] = ['mode' => 'existing_confirmed', 'created_at' => time()];
+                // Fase 2 ya no recibe installer1_handoff: instalador2 emite y
+                // valida su propia clave privada tras comprobar los artefactos.
                 header('Location: ' . $url, true, 303);
                 exit;
             }
@@ -1413,9 +1273,6 @@ function crm_install1_review_step(string $home, string $csrf): void
 function crm_install1_dispatch_step(string $home, string $csrf, ?string $preflightMessage = null): void
 {
     $step = isset($_GET['step']) && is_string($_GET['step']) ? $_GET['step'] : '';
-    if ($step === 'db') {
-        crm_install1_db_step($home, $csrf, $preflightMessage);
-    }
     if ($step === 'env') {
         crm_install1_env_step($home, $csrf, $preflightMessage);
     }
@@ -1429,9 +1286,6 @@ function crm_install1_dispatch_step(string $home, string $csrf, ?string $preflig
         crm_install1_home_review($home, $csrf);
     }
     if (crm_install1_env_status($home) !== 'OK') {
-        if (!crm_install1_db_confirmed($home)) {
-            crm_install1_db_step($home, $csrf, $preflightMessage);
-        }
         crm_install1_env_step($home, $csrf, $preflightMessage);
     }
     if (crm_install1_crypto_status($home) !== 'OK') {

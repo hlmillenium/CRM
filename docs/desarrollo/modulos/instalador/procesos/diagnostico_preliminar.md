@@ -1,11 +1,11 @@
-# Diagnóstico preliminar del instalador
+# Acceso y diagnóstico preliminar del instalador2
 
-Estado: implementado parcialmente en `WWW/instalador2/releases/0.0.2/`; no demuestra una instalación completa. Este documento describe el código revisado, no una prueba ejecutada en el servidor.
+Estado: acceso independiente y diagnóstico preliminar implementados parcialmente en `WWW/instalador2/releases/0.0.2/`; no demuestran una instalación completa. Este documento describe el código revisado al 2026-12-24, no una prueba ejecutada en el servidor.
 
-1. `WWW/instalador1/instalador.php` revisa `__DIR__/.config/`, prioriza `home_dir.php` y no lee contenidos. Sin estado pasa directamente a instalador2; con estado crea y valida una clave privada antes de continuar.
-2. `WWW/instalador2/index.php` selecciona la release con versión válida más alta y delega a `releases/<versión>/installer.php`.
-3. La entrada de release exige sesión segura creada por instalador1, HTTPS y autorización vigente. Luego determina `HOME/crm` y ejecuta [crm_preflight](../funciones/crm_preflight.md) desde `releases/0.0.2/preflight.php`.
-4. La función comprueba PHP 8.4 para el CRM, extensiones, rutas, dependencias, la lectura de `<HOME físico del CRM>/.config/.env` y metadatos de la release activa.
-5. Si todas las comprobaciones resultan verdaderas, responde 200 con un mensaje general; si alguna falla o hay una excepción, responde 503 con un mensaje general.
+1. `WWW/instalador1/instalador.php` revisa `__DIR__/.config/` y crea o lee `home_dir.php`. Con instalación previa exige la clave de confirmación; al cerrar fase 1 redirige a instalador2 y ya no emite `installer1_handoff`.
+2. `WWW/instalador2/index.php` selecciona la release con versión válida más alta y delega a `releases/<versión>/installer.php`. La entrada debe convertirse en la entrada fija que lea y valide el mapa desde `<raíz pública>/.config/home_dir.php`; la release no debe calcular rutas y el acceso directo a `releases/` debe bloquearse (pendiente de implementación).
+3. `installer.php` exige HTTPS y sesión propia `__Host-Installer2SessionID`; valida `home_dir.php`, `<HOME>/.config/.env` y `<HOME>/.config/.crypto`, emite/consume la clave privada `installer2_*.key` (15 minutos) y aplica bloqueo persistente de 3 intentos/30 minutos en `installer2_throttle.json`. La ruta actual de `home_dir.php` se calcula con `dirname(__DIR__, 3)` y `.config/home_dir.php`, todavía sin el mapa `CRM_INSTALL_HOME_V2`.
+4. Tras autorizar, ejecuta [crm_preflight](../funciones/crm_preflight.md) desde `releases/0.0.2/preflight.php`. La búsqueda actual de `$root` prueba `crm` y `HOME/crm` relativos al árbol de publicación y exige `current/version.json`; debe migrar a las rutas del mapa (`releases`, `storage_dir`, `config_dir`) y a las constantes de Laravel.
+5. La función comprueba PHP 8.4 para el CRM, extensiones, rutas, dependencias, la lectura de `<config_dir>/.env` y metadatos de la release activa. Si todas las condiciones resultan verdaderas responde 200 con un mensaje general; si alguna falla o hay una excepción, responde 503 con un mensaje general.
 
-La fase 2 solo realiza este diagnóstico: no conecta a MariaDB, no inicia Laravel y no llama las funciones de `security.php`. La raíz privada se busca en ubicaciones convencionales relativas al árbol de publicación. La selección interactiva de otra raíz privada y el wizard de instalación siguen pendientes. El diagnóstico solo comprueba que `<HOME físico del CRM>/.config/.env` sea legible: no lo crea, modifica ni muestra su contenido.
+La fase 2 todavía no conecta a MariaDB, no inicia Laravel y no llama las funciones de `security.php`. El wizard completo, la implementación del mapa `V2`, las constantes de Laravel y la verificación en hosting siguen pendientes. El diagnóstico solo comprueba que `<config_dir>/.env` sea legible: no lo crea, modifica ni muestra su contenido.

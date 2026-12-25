@@ -94,6 +94,15 @@ No deben registrarse contraseñas, claves, tokens, contenido de emails ni trazas
 
 El instalador debe detenerse con un código y un `request ID` cuando una fase no pueda completarse. Revisar primero la fase indicada: entorno, base de datos, sucursal, cifrado, usuario, SMTP o cierre. No borrar la base ni repetir migraciones manualmente sin verificar antes el estado de cada tabla.
 
+### Mantenimiento de rutas y configuración del instalador — 2026-12-24
+
+- El mapa único es `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`): `home` privado, `config_dir`, `storage_dir`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`. Debe ser regular, sin enlace simbólico y `0600`; el acceso directo debe responder 404 y `.config/` debe estar denegado por el servidor. No contiene secretos.
+- Si instalador1 informa que `<raíz pública>` no está contenida en `DOCUMENT_ROOT`, corregir la ubicación del archivo único `instalador.php` o la configuración del hosting; no editar el mapa a mano ni inventar `routes.public_url_path`.
+- Si instalador2 informa `FALTA`/`NO VÁLIDO` en `home_dir.php`, `.env` o `.crypto`, verificar la ruta exacta mostrada en pantalla. Los archivos `home_dir.php` de formato anterior o incompletos no se completan por inferencia ni se sobrescriben automáticamente.
+- Instalador2 valida la raíz pública desde `<raíz pública>/instalador2/index.php`; la release no calcula rutas. El acceso directo a `instalador2/releases/...` debe bloquearse.
+- Laravel debe cargar `config_dir/.env`, `storage_dir` y el public path de la release mediante las constantes del mapa (`CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`). Si existe `bootstrap/cache/config.php`, Laravel no relee `.env`: limpiar y regenerar la caché tras cambiar `.env`, rutas o storage. Verificar que `storage_dir` contenga `framework/views`, `framework/sessions`, `framework/cache` y `logs` escribibles.
+- Un fallo de lectura de `.env`, `.crypto` o del mapa no autoriza regenerar claves ni sobrescribir archivos existentes. El paso de base de datos y `db_reviewed.json` fueron retirados de instalador1; la ayuda de creación manual se trasladará a instalador2 (pendiente de definición).
+
 Durante el bootstrap, si `INFORMATION_SCHEMA.SCHEMATA` informa que la base indicada ya existe, el comportamiento correcto es detener la instalación. No se debe eliminar, vaciar ni reutilizar automáticamente una base existente.
 
 El esquema vigente no contiene un campo administrativo legado separado. La autorización debe validarse exclusivamente desde `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`; antes de cualquier cambio de esquema se debe verificar la estructura real y obtener la autorización SQL correspondiente.

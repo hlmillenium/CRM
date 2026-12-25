@@ -13,7 +13,7 @@
 
 ## Clave de confirmación
 
-- Si existe `__DIR__/.config/home_dir.php`, obtener de allí la ruta física de HOME usando su formato establecido. Leer únicamente ese valor para localizar la clave; no cargar ni mostrar el resto de la configuración antes de autorizar.
+- Si existe `__DIR__/.config/home_dir.php`, obtener de allí la ruta física de HOME (`home`) usando su formato establecido (`CRM_INSTALL_HOME_V2`). Leer únicamente ese valor para localizar la clave; no cargar ni mostrar el resto de la configuración antes de autorizar. Un archivo de formato anterior o incompleto se rechaza sin completarlo por inferencia ni sobrescribirlo.
 - Si `.config` tiene otras entradas pero no contiene `home_dir.php`, no inferir HOME desde variables de entorno, nombres de usuario ni rutas vecinas. Detenerse con un mensaje seguro porque no se puede ubicar la clave sin una ruta confiable.
 - Guardar las claves en `<HOME ingresado>/.config/install/`, fuera del DocumentRoot. El HOME registrado en `home_dir.php` es directamente la raíz privada del CRM; no se agrega otro subdirectorio `crm`. Crear los directorios que falten con permisos privados y rechazar enlaces simbólicos o destinos dentro del DocumentRoot.
 - Usar archivos `confirm_YYYYMMDD_HHMMSS_<sufijo aleatorio>.key`, una clave aleatoria de 32 bytes codificada en hexadecimal y permisos `0600`.
@@ -23,18 +23,18 @@
 
 ## Handoff y clave con configuración existente
 
-- `$_SESSION['installer1_handoff']` es una marca temporal de sesión (`mode`, `created_at`), no una clave ni un archivo persistente. Instalador1 la acepta hasta 30 minutos; instalador2 exige ese estado y lo limita a 15 minutos.
+- `$_SESSION['installer1_handoff']` es una marca temporal de sesión (`mode`, `created_at`), no una clave ni un archivo persistente. Instalador1 la conserva para sus flujos internos; la fase 2 ya no la emite ni la exige y usa su propia clave privada con sesión `__Host-Installer2SessionID`. La marca no reemplaza la comprobación de estado ni la clave de confirmación cuando existe configuración previa.
 - Si existe configuración previa, la pantalla de estado debe mostrar la tabla completa de comprobaciones y exigir la clave de confirmación también cuando el `handoff` siga vigente.
 - La pantalla de estado muestra `OK`, `FALTA` o `PENDIENTE` sin checkbox ni controles interactivos; los elementos pendientes indican qué configuración falta y la siguiente pantalla.
 - Cuando todos los artefactos de configuración creados por el instalador están completos (excluidos los archivos de claves de acceso), se habilita el Paso 2: mostrar nombre y contenido exactos, pedir al usuario crear el archivo en `<HOME>/.config/install/`, validarlo con un solo uso, vencimiento de 15 minutos y consumo; luego mostrar OK y continuar a instalador2.
-- La emisión y validación de la clave existen localmente; la exigencia unificada con `handoff` vigente y el Paso 2 están pendientes de implementación. Véase [estado_configuracion_instalador1.md](estado_configuracion_instalador1.md).
+- La emisión y validación de la clave existen localmente; la exigencia unificada con la marca interna de `handoff` vigente está implementada localmente; el Paso 2 de verificación está pendiente de implementación. Véase [estado_configuracion_instalador1.md](estado_configuracion_instalador1.md).
 
 ## Transferencia a instalador2
 
-- Instalador1 deja en sesión un estado corto que identifica instalación limpia o previa autorizada y redirige a `BASE_URL . '/instalador2/'`.
-- Instalador2 y su entrada de release rechazan el acceso directo sin ese estado de sesión.
-- Las releases se ubican bajo `WWW/instalador2/releases/<versión>/`; la entrada selecciona una release con `version.json` válido.
+- Instalador1 redirige a la URL de instalador2 construida desde `routes.public_url_path` confirmado (`.../instalador2/`) y ya no emite `installer1_handoff`.
+- La entrada fija `<raíz pública>/instalador2/index.php` calcula la raíz con `dirname(__DIR__)`, lee el mapa, valida `routes.public_root` y pasa el mapa a la release; las releases se ubican bajo `<raíz pública>/instalador2/releases/<versión>/` y el acceso directo a sus archivos se rechaza. La autorización de sesión usa la clave privada del paso 0 (véase `temp/instalador2_requerimientos.md` §5.2).
+- La `<raíz pública>` debe contener `instalador.php`, `instalador2/` y las entradas públicas de CRM sin mover componentes; instalador1 muestra y confirma esa raíz y `routes.public_url_path` en Rutas y permisos.
 
 ## Estado
 
-Implementados el gate de instalación previa, la emisión y validación de clave, la pantalla de estado con tabla completa sin controles interactivos y la transferencia de sesión. El wizard completo de instalador2 sigue pendiente; su release actual ejecuta únicamente un diagnóstico de solo lectura. La exigencia unificada de la clave con `handoff` vigente y el Paso 2 de verificación están definidos y pendientes de implementar; véase [estado_configuracion_instalador1.md](estado_configuracion_instalador1.md). La verificación funcional en hosting, HTTPS/proxy y permisos efectivos no está acreditada por el código local.
+Implementados en instalador1 el gate de instalación previa, la emisión y validación de clave, la pantalla de estado con tabla completa sin controles interactivos y la exigencia unificada con la marca interna de `handoff`. En instalador2 está implementado localmente el acceso independiente con clave privada y sesión propia; la resolución de rutas por mapa y el wizard completo siguen pendientes. La release actual ejecuta diagnóstico y autorización, no el wizard completo. El Paso 2 de verificación está definido y pendiente de implementar; véase [estado_configuracion_instalador1.md](estado_configuracion_instalador1.md). La verificación funcional en hosting, HTTPS/proxy y permisos efectivos no está acreditada por el código local.

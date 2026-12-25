@@ -3,6 +3,8 @@ name: crm-installer
 description: Design and implement the CRM installation wizard, environment checks, secure configuration, branch setup, encryption, SMTP, backup, and final verification.
 ---
 
+> **Actualización documental 2026-12-24:** El flujo vigente del instalador se rige por `docs/manual_instalacion.md` y `docs/desarrollo/directivas/instalador/README.md`. El CRM se instala completo bajo una única `<raíz pública>` con `instalador.php` en la raíz, `instalador2/` como subdirectorio y las entradas públicas dentro de la misma raíz. El mapa único es `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`), con `home`, `config_dir`, `storage_dir`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`. Instalador1 ya no tiene paso de base de datos ni `db_reviewed.json` ni emite `installer1_handoff` al cerrar fase 1; instalador2 implementa localmente el paso 0 con clave privada y sesión `__Host-Installer2SessionID`. La implementación del mapa `V2`, la entrada fija y las constantes de Laravel está pendiente; las referencias históricas a `src/`, wizard exclusivamente Laravel, `public_html/crm` o `shared/storage` como inferencias quedan subordinadas. Las recetas siguientes de SMTP/backup/seguridad siguen siendo requisitos de diseño, no acreditan implementación.
+
 > **Actualización documental 2026-12-10:** La organización solicitada para GitHub usa `HOME/crm/app/`, `WWW/crm/app/` y `LEGACY/`. La ruta privada definitiva para `.env` es `<HOME físico del CRM>/.config/.env`. La localización privada es el nuevo paso 1; acceso, `.env` y `.crypto` pasan a los pasos 2, 3 y 4. Las referencias posteriores a rutas o números anteriores son históricas. Las adaptaciones de código y pruebas siguen pendientes.
 
 

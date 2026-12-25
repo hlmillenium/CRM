@@ -4,6 +4,8 @@
 
 Este archivo conserva las decisiones que todavía requieren confirmación antes de implementar el instalador, las tareas programadas y las notificaciones.
 
+> **Actualización 2026-12-24:** las preguntas abiertas del contrato de raíz pública, mapa `CRM_INSTALL_HOME_V2` y resolución de rutas de Laravel se registraron en `dev_state/questions/2026-12-24-instalador-rutas-y-pendientes.md`.
+
 ## Pendientes
 
 Las siguientes decisiones ya fueron confirmadas y no deben volver a preguntarse:

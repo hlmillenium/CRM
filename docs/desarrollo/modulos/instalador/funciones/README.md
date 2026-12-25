@@ -15,6 +15,7 @@
 - [crm_install1_has_existing_state](crm_install1_has_existing_state.md)
 - [crm_install1_phase2_path](crm_install1_phase2_path.md)
 - [crm_install1_render](crm_install1_render.md)
+- [instalador2 paso 0 y diagnóstico](instalador2_paso0.md) (funciones `crm_install2_*`)
 - [crm_preflight](crm_preflight.md)
 - [crm_development_read](crm_development_read.md)
 - [crm_development_config](crm_development_config.md)

@@ -110,9 +110,11 @@ El sistema debe aplicar mensajes genéricos de autenticación, limitación de in
 
 ## Ciclo de instalación
 
-Nota de línea base heredada: los párrafos siguientes sobre src/index.php, src/installer.php y la copia a una raíz pública describen el despliegue PHP antiguo. No son el diseño objetivo de Laravel. En el despliegue objetivo, la aplicación y dependencias permanecen privadas y solo la entrada web aprobada y recursos HTTP se ubican en home/public_html; el plan físico está pendiente de aprobación.
+> **Vigencia 2026-12-24:** El flujo vigente se rige por `docs/manual_instalacion.md` y `docs/desarrollo/directivas/instalador/README.md`. El CRM se instala bajo una única `<raíz pública>` con `<raíz pública>/instalador.php` (archivo único), `<raíz pública>/instalador2/index.php` y el mapa único `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`). La URL pública se confirma en instalador1 en Rutas y permisos (HTTPS, por ejemplo `https://<sitio>/crm/` o `https://<sitio>/sistema/crm/`). Instalador1 no realiza operaciones de base de datos; instalador2 lee el mapa y Laravel recibe `config_dir`, `storage_dir` y public path como constantes. Las referencias históricas a `src/installer.php`, `BASE_URL . '/installer.php'` y `$_SESSION['BASE_URL']` describen el despliegue PHP antiguo y no el flujo nativo vigente.
 
-La URL pública del instalador se construye como `BASE_URL . '/installer.php'`, donde `BASE_URL` puede incluir cualquier subdirectorio de instalación o ser la raíz del dominio. El valor guardado en sesión se normaliza sin barra final para evitar dobles barras.
+Nota de línea base heredada: los párrafos siguientes sobre src/index.php, src/installer.php y la copia a una raíz pública describen el despliegue PHP antiguo. No son el diseño objetivo de Laravel. En el despliegue objetivo, la aplicación y dependencias permanecen privadas y solo la entrada web aprobada y recursos HTTP se ubican en `<raíz pública>`; el plan físico está pendiente de aprobación.
+
+La URL pública del instalador se construye como `https://<sitio><routes.public_url_path>instalador.php`, según el camino confirmado en el mapa. El valor se normaliza sin barra final para construir enlaces y evitar dobles barras.
 
 La instalación se considera completa únicamente cuando se validan servidor, base de datos, sucursal principal, cifrado, administrador, SMTP y backup. El instalador debe ser idempotente, no eliminar datos ante un error y quedar bloqueado después del cierre exitoso.
 

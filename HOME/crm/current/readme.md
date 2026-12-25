@@ -69,3 +69,11 @@ Este release es `home/crm/releases/0.0.2/`. Al 2026-11-18, la configuración y a
 ## Estado verificado del login — 2026-11-24
 
 Este es el release activo local mediante `home/crm/current/`. La pantalla permite mostrar/ocultar contraseña y muestra estado de validación durante el envío. La suite focalizada de autenticación y acceso Livewire pasó con 14 tests/214 assertions. La aceptación manual en navegador queda pendiente.
+
+## Actualización de rutas y configuración — 2026-12-24
+
+> **Nota documental:** las referencias a `home/public_html/crm/` y `home/crm/shared/` describen el estado histórico local. El contrato vigente está en `docs/manual_instalacion.md` y `docs/estructura_directorios_crm.md`.
+
+- El mapa único `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`) guarda `home`, `config_dir`, `storage_dir`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`; instalador1 confirma la raíz pública y la URL en Rutas y permisos.
+- La entrada pública de Laravel debe leer el mapa, validar `routes.public_root`, resolver la release y definir `CRM_PRIVATE_ROOT`, `CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT` y `CRM_PUBLIC_URL_PATH` antes de `bootstrap/app.php`. El bootstrap debe usar esas constantes con `useEnvironmentPath`, `loadEnvironmentFrom('.env')`, `useStoragePath` y `usePublicPath`; no debe usar `basename(...) === 'releases'`, `public_html/crm` ni `shared/storage` como inferencias.
+- El `bootstrap/app.php` actual todavía usa heurísticas y requiere migración autorizada. Si existe `bootstrap/cache/config.php`, Laravel no relee `.env`; limpiar y regenerar tras cambiar `.env`, rutas o storage. `storage_dir` debe contener `framework/views`, `framework/sessions`, `framework/cache` y `logs` escribibles. La integración HTTP/CLI en hosting no está probada.

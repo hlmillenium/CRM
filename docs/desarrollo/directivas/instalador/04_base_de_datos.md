@@ -5,6 +5,6 @@
 
 Solicitar y validar la configuración de conexión sin exponer credenciales. Comprobar conexión, esquema existente y dependencias; conservar todos los datos. Cualquier cambio de esquema o carga requiere autorización aplicable, respaldo y pruebas previas.
 
-**Estado:** paso informativo implementado localmente en instalador1 como paso previo a `.env`. El usuario confirma manualmente que creó base, usuario y permisos mediante casilla obligatoria; se registra en `<HOME>/.config/db_reviewed.json` (formato `CRM_DB_REVIEW_V1`, permisos `0600`) y el estado queda `OK` en la tabla. No hay conexión inicial a MariaDB ni creación/borrado automático de bases. Las pruebas funcionales en hosting siguen pendientes.
+**Estado (actualizado el 2026-12-24):** el paso informativo, la casilla de confirmación y `db_reviewed.json` fueron retirados de instalador1; instalador1 no realiza operaciones de base de datos. La ayuda de creación manual de base, usuario y permisos (Linux/MariaDB, cPanel y phpMyAdmin) y el flujo de verificación se trasladan a instalador2, pendientes de definición e implementación. Las pruebas funcionales en hosting siguen pendientes.
 
 [Volver al índice](README.md)

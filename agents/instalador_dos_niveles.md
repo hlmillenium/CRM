@@ -1,14 +1,16 @@
 # Agente de instalación
 
-> **Actualización documental 2026-12-19:** El instalador se distribuye como ZIP independiente de la aplicación. El paso 1 solicita las rutas pública y privada, detecta la ubicación publicada y prepara directorios con confirmación de permisos; los pasos posteriores se rigen por `docs/desarrollo/directivas/instalador/README.md`. Las rutas y numeraciones anteriores son históricas. La implementación debe verificarse por separado.
+> **Actualización documental 2026-12-24:** El instalador se distribuye como ZIP independiente de la aplicación. Todos los componentes públicos se instalan bajo una única `<raíz pública>` (`instalador.php` en su raíz, `instalador2/` como subdirectorio y las entradas públicas de CRM dentro de la misma raíz). El mapa único es `<raíz pública>/.config/home_dir.php` (formato objetivo `CRM_INSTALL_HOME_V2`). Las rutas y numeraciones anteriores son históricas; distinguir el contrato documentado del código implementado. Consultar `docs/manual_instalacion.md` y `docs/desarrollo/directivas/instalador/README.md`.
 
 Aplicar AGENTS.md. Distinguir diagnóstico nativo de operaciones Laravel. No alterar datos ni esquema; verificar doble habilitación, HTTPS, CSRF, límites, revocación y auditoría antes de operaciones sensibles. No afirmar pruebas sin evidencia. SQLite auxiliar según dev_state/sqlite/README.md.
 
 Directivas organizadas por paso: [índice del instalador](../docs/desarrollo/directivas/instalador/README.md). Los estados y controles se deben contrastar con el código y las pruebas; no se infiere implementación por la existencia de los documentos.
 
-## Nomenclatura vigente — 2026-12-21
+## Nomenclatura y despliegue vigentes — 2026-12-24
 
-- **instalador1**: fase primaria ubicada en `WWW/instalador1/`, formada por un solo archivo `instalador.php`, PHP nativo y autónomo.
-- **instalador2**: fase posterior ubicada en `WWW/instalador2/`, compuesta por uno o varios archivos PHP nativos.
-- La fase 2 no es Laravel. `WWW` debe resolverse contra el DocumentRoot real y mostrarse como ruta relativa y física en el paso 1.
-- Mantener controles para código ejecutable dentro del árbol público: HTTPS, autorización, CSRF, prevención de repetición y protección de secretos. La implementación y validación siguen pendientes.
+- **instalador1**: fase primaria, un solo archivo `instalador.php` PHP nativo y autónomo. En despliegue reside en `<raíz pública>/instalador.php`; en el repositorio se ubica en `WWW/instalador1/` como origen/empaquetado. `__DIR__` de ese archivo es `<raíz pública>`.
+- **instalador2**: fase posterior en PHP nativo (no Laravel), con uno o varios archivos. En despliegue reside en `<raíz pública>/instalador2/`, con entrada pública única `index.php`; en el repositorio, `WWW/instalador2/` es el origen/empaquetado.
+- **Rutas:** el usuario confirma `<raíz pública>` y `routes.public_url_path` (por ejemplo `/crm/` o `/sistema/crm/`) en el paso Rutas y permisos de instalador1. La detección usa `realpath(__DIR__)` contra `realpath(DOCUMENT_ROOT)`; no se deduce desde `REQUEST_URI` ni se busca `home_dir.php` en ancestros.
+- **Mapa único:** `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`) guarda `home`, `config_dir`, `storage_dir`, `routes.document_root`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`. Instalador2 lo lee en su entrada fija y pasa el mapa a la release; Laravel lo lee en la entrada pública y define constantes (`CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`, etc.) antes de `bootstrap/app.php`. No se usan `dirname`/`basename` para adivinar `.config`, `storage` o `public_html`; el detalle está en `docs/manual_instalacion.md` §1.2.
+- **Estado del código local:** instalador1 ya no tiene paso de base de datos ni `db_reviewed.json` y no emite `installer1_handoff` al cerrar fase 1; conserva la marca interna de sus flujos y la clave de confirmación. Instalador2 implementa localmente el paso 0 con clave privada, sesión `__Host-Installer2SessionID` y bloqueo persistente de intentos; aún no implementa el mapa `V2` ni la entrada fija y su resolución de raíz sigue pendiente de alinear.
+- Mantener controles para código ejecutable dentro del árbol público: HTTPS, autorización, CSRF, prevención de repetición y protección de secretos. El servidor web debe denegar el acceso a `.config/`; el mapa además responde 404 directo. La implementación completa y la validación en hosting siguen pendientes.

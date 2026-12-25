@@ -7,6 +7,8 @@
 
 
 ## Estructura de directorios objetivo
+> **Actualización vigente 2026-12-24:** esta sección describe la organización histórica de trabajo. Para el contrato de despliegue y resolución de rutas rige `docs/estructura_directorios_crm.md` y `docs/manual_instalacion.md`: los componentes públicos se instalan bajo una única `<raíz pública>`; `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`) es el mapa único; Laravel recibe `config_dir`, `storage_dir` y public path como constantes (`CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`, etc.) desde la entrada pública, sin `dirname`/`basename` ni `public_html/crm` inferidos. El `bootstrap/app.php` actual todavía usa heurísticas y debe migrar a ese contrato cuando se autorice código. Si existe `bootstrap/cache/config.php`, Laravel no relee `.env`; tras cambiar `.env`, rutas o storage se limpia y regenera la caché.
+
 La estructura local vigente ubica los módulos futuros en `home/crm/app/Modules/`, Laravel completo en releases bajo `home/crm/releases/<version>/`, los datos persistentes y `.env` en `home/crm/shared/`, y la entrada pública de CRM en `home/public_html/crm/`. La raíz `home/public_html/` puede alojar otros sitios o aplicaciones. El PHP heredado está en `home/crm/legacy/src/`. En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`; el symlink de producción se configura al verificar el hosting. La reorg local quedó ejecutada el 2026-11-18; no asumir que DocumentRoot, permisos o symlinks están configurados en producción.
 
 

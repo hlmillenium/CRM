@@ -73,3 +73,13 @@ Este es el release activo local mediante `home/crm/current/`. La pantalla permit
 ## Continuidad documental — 2026-11-27
 
 Las decisiones recientes sobre roles, permisos y tareas se documentan en `specs/spec_roles_responsabilidad_tareas_2026-11-27.md`. Son objetivos y pendientes de diseño; esta nota no afirma cambios en el release ni validación nueva. El estado local y las pruebas anteriores conservan las fechas y límites indicados arriba.
+
+## Actualización de rutas y configuración — 2026-12-24
+
+> **Nota documental:** las referencias anteriores a `home/public_html/crm/` y `home/crm/shared/` describen el estado histórico local. El contrato vigente se documenta en `docs/manual_instalacion.md` y `docs/estructura_directorios_crm.md`.
+
+- Los componentes públicos del CRM se instalan bajo una única `<raíz pública>` (por ejemplo `/var/www/html/crm/`), con `instalador.php`, `instalador2/`, entradas públicas y `.config/home_dir.php` en la misma raíz.
+- `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`) es el mapa único con `home` (raíz privada), `config_dir`, `storage_dir`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`. Es regular, sin enlace simbólico, `0600`, responde 404 directo y `.config/` debe estar denegado por el servidor.
+- La entrada pública de Laravel debe leer el mapa, validar `routes.public_root`, resolver la release y definir `CRM_PRIVATE_ROOT`, `CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT` y `CRM_PUBLIC_URL_PATH` antes de cargar `bootstrap/app.php`. `bootstrap/app.php` debe usar esas constantes con `useEnvironmentPath(CRM_CONFIG_DIR)`, `loadEnvironmentFrom('.env')`, `useStoragePath(CRM_STORAGE_DIR)` y `usePublicPath(CRM_PUBLIC_ROOT)`.
+- El código actual de `bootstrap/app.php` todavía calcula rutas con heurísticas (`basename(...) === 'releases'`, `public_html/crm`, `shared/storage`) y debe migrarse al contrato; esta nota no autoriza cambios de código ni declara implementada la integración.
+- Si existe `bootstrap/cache/config.php`, Laravel no relee `.env`; tras cambiar `.env`, rutas o storage se limpia y regenera la caché. `storage_dir` debe contener `framework/views`, `framework/sessions`, `framework/cache` y `logs` escribibles. La prueba integral HTTP/CLI en hosting sigue pendiente; solo se verificó aisladamente el mecanismo de Laravel 13.48.0.

@@ -4,11 +4,17 @@
 
 ## Acceso y transferencia
 
-1. Instalador2 solo acepta una sesión transferida desde instalador1. Rechazar el acceso directo sin autorización válida.
+1. Instalador2 tiene autorización independiente con clave privada en archivo y sesión propia `__Host-Installer2SessionID`; no reutiliza ni destruye la sesión de instalador1. Rechazar el acceso directo sin clave válida (véase `temp/instalador2_requerimientos.md` §5.2–5.3).
 2. Las solicitudes sensibles requieren HTTPS, sesión protegida y controles CSRF.
 3. No pasar claves de confirmación ni datos de autorización en la URL.
-4. HOME se obtiene de `__DIR__/.config/home_dir.php`; este archivo no se descarga ni se muestra por HTTP.
-5. El punto 1a no solicita HOME. El punto 1b lo resuelve o lo solicita si no puede deducirse y lo registra en el archivo anterior.
+4. La entrada fija `<raíz pública>/instalador2/index.php` calcula la raíz con `dirname(__DIR__)`, lee `<raíz pública>/.config/home_dir.php`, valida `routes.public_root` y pasa el mapa a la release. La release no calcula rutas; el acceso directo a `releases/` se rechaza. El mapa no se descarga ni se muestra por HTTP y el servidor debe denegar `.config/`.
+5. El punto 1a no solicita HOME. El punto 1b lo solicita si no puede resolverse y lo registra en el mapa (`home`, `config_dir`, `routes.public_root`, `routes.public_url_path`, entre otros campos).
+
+## Contrato de rutas y mapa de instalación
+
+- `<raíz pública>/.config/home_dir.php` (`__DIR__/.config/home_dir.php` junto al archivo único `instalador.php`) es el mapa único de instalación (`CRM_INSTALL_HOME_V2`). Rige la resolución de `HOME` privada, `config_dir`, `storage_dir`, releases y ruta pública para instalador1, instalador2 y Laravel.
+- Laravel recibe las rutas desde ese mapa como constantes (`CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`, etc.) antes de cargar `bootstrap/app.php`; no usa `dirname`/`basename` para adivinar `.config`, `storage` o `public_html/crm`.
+- Véase el [contrato completo en el manual](../../../manual_instalacion.md) y [configuración privada](03_configuracion_privada.md).
 
 ## ZIP de la aplicación
 

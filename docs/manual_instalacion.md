@@ -1,15 +1,65 @@
 # Manual de instalación de CRM
 
-> **Estado documental:** este manual refleja el diseño acordado del instalador al 2026-12-20. El bootstrap autónomo, el segundo instalador, el empaquetado y las pruebas integrales siguen pendientes. La documentación no acredita que el proceso esté implementado ni que las rutas o permisos estén disponibles en un hosting.
+> **Estado documental:** este manual refleja el diseño acordado del instalador, actualizado el 2026-12-24 con el contrato de raíz pública y mapa de instalación. El bootstrap autónomo, el segundo instalador, el empaquetado y las pruebas integrales siguen pendientes. La documentación no acredita que el proceso esté implementado ni que las rutas o permisos estén disponibles en un hosting.
 
 ## 1. Modelo de instalación vigente
 
 La instalación se realiza en dos niveles, conforme a las [directivas del instalador](desarrollo/directivas/instalador/README.md):
 
-1. **Paso 1 — bootstrap PHP nativo:** el usuario coloca un único `installer.php` en la ubicación pública elegida. El archivo es autónomo, compatible con PHP 8.0 o superior y no carga Laravel ni llama inicialmente a `preflight.php` u otros archivos PHP. Comprueba los requisitos iniciales, selecciona paquetes, determina las rutas y prepara los directorios.
+1. **Paso 1 — bootstrap PHP nativo:** el usuario coloca un único `instalador.php` en la ubicación pública elegida. El archivo es autónomo, compatible con PHP 8.0 o superior y no carga Laravel ni llama inicialmente a `preflight.php` u otros archivos PHP. Comprueba los requisitos iniciales, selecciona paquetes, determina las rutas y prepara los directorios.
 2. **Pasos 2 a 10 — segundo instalador:** luego de validar y extraer `instalador.zip` en la release privada, el bootstrap transfiere el control al instalador incluido allí. Este distribuye `crm.zip` y guía la configuración posterior.
 
 El paso 1 no requiere conexión inicial a MariaDB y no crea bases, modifica usuarios ni altera esquemas. Cualquier operación SQL queda sujeta a autorización SQL específica y a las reglas de preservación de datos. No se debe ejecutar `migrate:fresh`, `DROP`, `TRUNCATE` ni reemplazos masivos sobre una base existente.
+
+### 1.1 Contrato de raíz pública y componentes
+
+> **Requisito de instalación (2026-12-24):** el CRM se instala completo bajo una única **`<raíz pública>`** contenida en el DocumentRoot, sin mover ni renombrar componentes individualmente a otra ubicación pública. Este contrato debe validarse y confirmarse durante la instalación; no se deben inferir rutas recorriendo componentes de la URL ni buscando archivos en directorios superiores.
+
+Layout mínimo esperado:
+
+```text
+<raíz pública>/
+├── instalador.php              Archivo único de instalador1 (__DIR__ = <raíz pública>)
+├── instalador2/
+│   ├── index.php               Entrada pública única de instalador2
+│   └── releases/<versión>/...  Releases de instalador2
+├── .config/home_dir.php        Mapa de instalación (0600, 404 directo)
+└── ...                         Entradas y recursos públicos de CRM (<versión>/... según estructura)
+```
+
+Ejemplos:
+
+| Caso | `DocumentRoot` | `<raíz pública>` | `public_url_path` | URL pública del CRM |
+| --- | --- | --- | --- | --- |
+| Instalación en `/crm` | `/var/www/html` | `/var/www/html/crm` | `/crm/` | `https://<sitio>/crm/` |
+| URL con dos componentes | `/var/www/html` | `/var/www/html/sistema/crm` | `/sistema/crm/` | `https://<sitio>/sistema/crm/` |
+
+La `<raíz pública>` se obtiene de la relación física entre `realpath(__DIR__)` de `instalador.php` y `realpath(DOCUMENT_ROOT)`, y el usuario la confirma en el paso **Rutas y permisos**. Si la raíz no está contenida en el DocumentRoot, el instalador se detiene y muestra el problema; no inventa una URL.
+
+### 1.2 Mapa de instalación (`home_dir.php`) y resolución de rutas
+
+`<raíz pública>/.config/home_dir.php` es la **única fuente de verdad** para ubicar configuración, release y rutas públicas. Formato objetivo `CRM_INSTALL_HOME_V2`, archivo regular, legible, sin enlace simbólico y permisos `0600`; el acceso HTTP directo responde 404 y el servidor web debe denegar `.config/`. No contiene contraseñas, claves ni tokens.
+
+Campos principales:
+
+| Campo | Uso |
+| --- | --- |
+| `format` | `CRM_INSTALL_HOME_V2`. |
+| `home` | Raíz privada del CRM ingresada por el usuario. |
+| `config_dir` | `<home>/.config`, con `.env`, `.crypto` e `install/`. |
+| `storage_dir` | Almacenamiento efectivo de Laravel (registrado al desplegar; su valor concreto se define en el despliegue). |
+| `routes.document_root` | `realpath` del DocumentRoot. |
+| `routes.public_root` | `realpath` de `<raíz pública>`; debe coincidir con la raíz calculada por cada entrada. |
+| `routes.public_url_path` | Camino público confirmado, con barra inicial y final (`/crm/` o `/sistema/crm/`). |
+| `releases` / `active_release` | Mapa de versiones desplegadas (ruta privada y pública de cada una) y versión principal. |
+
+Resolución por componente:
+
+- **Instalador1:** no busca el mapa; crea `<raíz pública>/.config/home_dir.php` (equivale a `__DIR__/.config/home_dir.php`) con `home`, `config_dir` y los campos de rutas confirmados. En una instalación previa lo lee de forma validada.
+- **Instalador2:** su entrada `<raíz pública>/instalador2/index.php` calcula `dirname(__DIR__)`, valida `routes.public_root` contra esa raíz, lee el mapa y se lo pasa a la release `installer.php`. La release no calcula rutas; el acceso directo a sus archivos debe bloquearse.
+- **Laravel (web):** la entrada pública lee `<raíz pública>/.config/home_dir.php` desde una ruta relativa fija a su ubicación, valida `routes.public_root`, resuelve la release con `releases`/`active_release` y define las constantes `CRM_PRIVATE_ROOT`, `CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT` y `CRM_PUBLIC_URL_PATH` antes de cargar `vendor/autoload.php` y `bootstrap/app.php`. El bootstrap usa esas constantes con `useEnvironmentPath`, `loadEnvironmentFrom('.env')`, `useStoragePath` y `usePublicPath`; no usa `dirname`/`basename` para adivinar el layout. Los archivos `config/*.php` de Laravel permanecen en la release.
+- **Laravel (CLI):** `artisan`, colas y pruebas cargan el mismo mapa mediante el layout fijo de la release privada y definen las mismas constantes; si el mapa falta o no coincide, el proceso falla de forma controlada.
+- **Caché de configuración:** si existe `bootstrap/cache/config.php`, Laravel no relee `.env`; después de cambiar `.env`, rutas o almacenamiento hay que limpiar y regenerar la caché. El `storage_dir` y su estructura (`framework/views`, `framework/sessions`, `framework/cache`, `logs`) deben existir y ser escribibles. El `public path` debe corresponder al directorio de la release que contiene los assets compilados.
 
 ## 2. Paso 1: bootstrap, localización y preparación
 
@@ -23,27 +73,28 @@ El diseño permite un fine-grained token con acceso de lectura al repositorio. S
 
 ### 1b. Rutas y versión
 
-- `INSTALL_DIR` se obtiene con `__DIR__`.
-- `REQUEST_URI` se lee de `$_SERVER['REQUEST_URI']` sin query string.
-- `DOCROOT` se deduce al comparar el tramo público de la solicitud con el final de `INSTALL_DIR`. Si no coincide, el proceso se detiene con un error corregible; no se inventa una ruta alternativa.
-- `HOME` se detecta desde un prefijo `/home/<usuario>` en `INSTALL_DIR`. Si no se puede deducir, el instalador solicita la ruta absoluta completa.
+- `INSTALL_DIR` (`<raíz pública>`) se obtiene con `realpath(__DIR__)` del archivo único `instalador.php`, colocado en la raíz pública elegida.
+- `DOCROOT` se obtiene con `realpath($_SERVER['DOCUMENT_ROOT'])` cuando es confiable.
+- `routes.public_url_path` se calcula como el sufijo relativo de `<raíz pública>` respecto de `DOCROOT` (por ejemplo `/crm/` o `/sistema/crm/`). Si `<raíz pública>` no está contenida en `DOCROOT`, el proceso se detiene con un error corregible; no se deduce desde `REQUEST_URI` ni se inventa una ruta.
+- En el paso **Rutas y permisos**, instalador1 muestra `<raíz pública>`, `DOCROOT`, el camino público detectado y la URL pública del CRM con HTTPS (`https://<sitio>/<camino>/`), y pide confirmación explícita antes de guardar el mapa.
+- `HOME` es la raíz privada del CRM que el usuario ingresa; no se deduce de `INSTALL_DIR` ni del home del usuario. Se valida que quede fuera de `DOCROOT`.
 - `VERSION` proviene del Release seleccionado. Si la URL identifica una versión, debe coincidir; el formato permitido es `MAJOR.MINOR.PATCH`.
 
 Para la versión de ejemplo `0.0.2`, el mapeo objetivo es:
 
 | Uso | Ruta objetivo |
 | --- | --- |
-| Release privada | `<HOME>/crm/releases/0.0.2/` |
-| Entrada y recursos públicos | `<DOCROOT>/crm/0.0.2/` |
-| Descargas de esta ejecución | `<HOME>/crm/descargas/<fecha_hora>/` |
+| Release privada | Ruta registrada en el mapa (`releases.0.0.2.private`; ejemplo: `/home/usuario/crm_private/releases/0.0.2/`) |
+| Entrada y recursos públicos | `<raíz pública>/0.0.2/` (ejemplo: `<DOCROOT>/crm/0.0.2/`) |
+| Descargas de esta ejecución | `<home>/descargas/<fecha_hora>/` |
 
-`HOME` no se calcula a partir de `DOCROOT` ni de `REQUEST_URI`. Por ejemplo, conocer `/var/www/html/crm` y `/crm` no basta para deducir `/home/<usuario>`; si no aparece en `INSTALL_DIR`, se solicita el HOME absoluto. La configuración del hosting debe confirmar cómo se relacionan el DocumentRoot y la URL pública.
+`HOME` (raíz privada) no se calcula a partir de `DOCROOT`, `INSTALL_DIR` ni `REQUEST_URI`: se solicita al usuario y se valida que quede fuera del DocumentRoot. El mapa registra la relación entre la raíz pública y la raíz privada; la configuración del hosting debe confirmar cómo se relacionan el DocumentRoot y la URL pública.
 
 ### 1c. Directorios, permisos y traspaso
 
 El bootstrap intenta crear las rutas requeridas y realiza operaciones reales de lectura, escritura y acceso con el usuario efectivo de PHP. No supone que este sea el propietario de la cuenta CRM. Si falla, enumera cada ruta y operación afectada e indica una instrucción Linux segura; no ejecuta `chown` o `chmod`, no usa `0777` y deriva al proveedor si no puede determinar el usuario, grupo o ACL adecuados. «Revisar y aprobar» vuelve a ejecutar los chequeos y solo permite continuar cuando todos pasan.
 
-Después de validar directorios, coloca los tres assets en el directorio privado de descargas, comprueba sus SHA-256 con `checksums.txt`, extrae `instalador.zip` en la release correspondiente y le transfiere el control al segundo instalador. Conserva los tres archivos tanto en éxito como en error e informa su ubicación para que el usuario pueda borrarlos manualmente. Protege el flujo contra ejecuciones repetidas y se autoelimina al concluir si PHP tiene permiso; de lo contrario muestra la acción manual.
+Después de validar directorios y confirmar la raíz pública, coloca los tres assets en el directorio privado de descargas, comprueba sus SHA-256 con `checksums.txt`, extrae `instalador.zip` en `<raíz pública>/instalador2/` y le transfiere el control al segundo instalador. Conserva los tres archivos tanto en éxito como en error e informa su ubicación para que el usuario pueda borrarlos manualmente. Protege el flujo contra ejecuciones repetidas y se autoelimina al concluir si PHP tiene permiso; de lo contrario muestra la acción manual.
 
 La estructura por versión es un objetivo aprobado, no una configuración verificada en hosting. La identidad efectiva de PHP, las ACL y el acceso a `HOME` deben comprobarse en el entorno.
 
@@ -69,9 +120,9 @@ La ubicación privada prevista para `.env`, `.crypto` y `storage` debe conciliar
 
 ## 4. URL pública y ubicación privada
 
-La URL pública depende de la ubicación real de la entrada y del `BASE_URL` configurado. En una URL general, las entradas pueden dirigir a una versión seleccionada mediante un mecanismo común aún por definir. Las versiones públicas versionadas deben corresponder a releases privadas con la misma versión.
+La URL pública se construye con `routes.public_url_path` confirmado en instalador1 (por ejemplo `https://<sitio>/sistema/crm/`). El ingreso versionado es `https://<sitio>/<camino>/<versión>/` según el contrato de entradas públicas; la entrada general `index.php` puede dirigir a una versión seleccionada mediante un mecanismo común aún por definir. Las versiones públicas versionadas deben corresponder a releases privadas con la misma versión.
 
-Nunca se publica `vendor/`, `.env`, `storage/` ni el código privado. No se generan URL que incluyan `/src/`. La estructura objetivo y el estado implementado deben verificarse por separado; en particular, el mapeo del hosting, el DocumentRoot, las reglas de reescritura y los permisos no se dan por confirmados.
+Nunca se publica `vendor/`, `.env`, `.crypto`, `storage/` ni el código privado. No se generan URL que incluyan `/src/`. La estructura objetivo y el estado implementado deben verificarse por separado; en particular, el mapeo del hosting, el DocumentRoot, las reglas de reescritura y los permisos no se dan por confirmados.
 
 ## 5. Seguridad y preservación
 

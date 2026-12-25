@@ -19,6 +19,7 @@ Cada ficha identifica la función, ubicación, contrato, comportamiento y límit
 | [crm_install1_has_existing_state](modulos/instalador/funciones/crm_install1_has_existing_state.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_phase2_path](modulos/instalador/funciones/crm_install1_phase2_path.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_render](modulos/instalador/funciones/crm_install1_render.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [instalador2 paso 0 y diagnóstico](modulos/instalador/funciones/instalador2_paso0.md) | Instalador | `WWW/instalador2/releases/0.0.2/installer.php` |
 | [crm_development_authorize](modulos/instalador/funciones/crm_development_authorize.md) | Instalador | `WWW/instalador2/releases/0.0.2/security.php` |
 | [crm_development_config](modulos/instalador/funciones/crm_development_config.md) | Instalador | `WWW/instalador2/releases/0.0.2/security.php` |
 | [crm_development_read](modulos/instalador/funciones/crm_development_read.md) | Instalador | `WWW/instalador2/releases/0.0.2/security.php` |

@@ -3,10 +3,10 @@
 Secuencia solicitada el 2026-12-10. Los pasos describen objetivos; su documentación no acredita implementación o pruebas. Se conservan nombres históricos de archivos para no romper enlaces.
 
 1. [Bootstrap, localización y preparación de directorios](01_localizacion_privada.md) — subpasos 1a, 1b y 1c; gate, comprobaciones básicas de 1a, captura de HOME de 1b y creación manual/verificación del directorio implementados localmente; selección de paquetes, descargas, revisión completa de rutas y verificación en hosting pendientes.
-2. [Acceso al instalador](01_acceso.md) — transferencia de sesión protegida implementada localmente; wizard e integración completa pendientes.
+2. [Acceso al instalador](01_acceso.md) — autorización independiente con clave privada en archivo y sesión propia `__Host-Installer2SessionID` implementada localmente en instalador2; wizard e integración completa pendientes.
 3. [Archivo .env y APP_KEY](02_env.md) — implementado localmente en instalador1 con pantalla dividida, diseño Minimalista, desplegables, `APP_KEY` protegida, `APP_URL` dinámica, `DB_PASSWORD` con repetición y `SESSION_TABLE` fijo; entrada general versionada y pruebas en hosting pendientes.
 4. [Claves propias y .crypto](03_crypto.md) — implementado localmente en instalador1 con formato JSON `CRM_CRYPTO_V1` en `<HOME>/.config/.crypto`, `key_id` aleatorio, botón **Crear Crypto y Guardar** y estado Ok en verde; límites, rotación, custodia y validación en hosting pendientes.
-5. [Base de datos](04_base_de_datos.md) — paso informativo previo a `.env` implementado localmente en instalador1; confirmación manual persistente en `<HOME>/.config/db_reviewed.json`; sin conexión a MariaDB desde instalador1.
+5. [Base de datos](04_base_de_datos.md) — paso y confirmación manual retirados de instalador1 el 2026-12-24; la ayuda de creación manual y el flujo de base de datos se trasladan a instalador2, pendientes de definición. Instalador1 no realiza operaciones de base de datos.
 6. [División y sucursal](05_division_y_sucursal.md).
 7. [Configuración general](07_configuracion_general.md).
 8. [Usuarios y permisos](08_usuarios_y_permisos.md).
@@ -15,17 +15,19 @@ Secuencia solicitada el 2026-12-10. Los pasos describen objetivos; su documentac
 
 El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y de una conexión inicial a MariaDB. Las comprobaciones de acceso y preparación de rutas se completan antes de descargar o extraer paquetes. La pantalla «Revisar y aprobar» repite las comprobaciones reales de PHP; solo permite continuar cuando todas pasan. El directorio base de descargas es `<HOME>/descargas/`; el subdirectorio `<HOME>/descargas/<fecha_hora>/` se crea al subir los archivos. Conservar configuraciones y claves; no exponer secretos. Los pasos describen objetivos y no acreditan implementación o pruebas. Las referencias antiguas de numeración se entienden como antecedentes.
 
-**Flujo implementado localmente en instalador1 (2026-12-23):** HOME/rutas/permisos → `<HOME>/descargas/` → Base de datos (confirmación manual) → `.env` → `.crypto` (**Crear Crypto y Guardar**) → menú de Revisión de configuración pantalla por pantalla → **Cerrar fase 1 y pasar a fase 2** (redirige a `instalador2/`).
+**Flujo implementado localmente en instalador1 (actualizado al 2026-12-24):** HOME/rutas/permisos → `<HOME>/descargas/` → `.env` → `.crypto` (**Crear Crypto y Guardar**) → menú de Revisión de configuración pantalla por pantalla → **Cerrar fase 1 y pasar a fase 2** (redirige a `instalador2/` sin `installer1_handoff`). La validación de base de datos y `db_reviewed.json` fueron retirados de instalador1.
 
 ## Convenciones de rutas y HOME
 
-- `HOME` y `WWW` son marcadores lógicos / abreviaturas de uso documental del HOME físico de la cuenta (directorio privado) y del árbol público real/DocumentRoot; no son nombres literales que deban asumirse en el servidor. La ruta real puede ser Windows, Linux, FreeBSD, macOS u otro sistema; no se asume un sistema operativo ni una ruta concreta. En GitHub, `HOME/` y `WWW/` son carpetas de referencia o ejemplo de esa separación; el instalador resuelve `WWW/` como `__DIR__` y guarda la ruta física del `HOME` real en `home_dir.php`.
-- Las expresiones `WWW/instalador1/` y `WWW/instalador2/` nombran ubicaciones de archivos en el árbol del repositorio que se procesan y guardan en GitHub. No son URL ni valores para comparar con la solicitud HTTP.
-- Las URL sí usan las rutas públicas acordadas para cada fase: `BASE_URL . '/instalador1/instalador.php'` y `BASE_URL . '/instalador2/'`. `BASE_URL` se resuelve dinámicamente para el dominio y subdirectorio efectivo del sitio; no se fija en código.
-- `__DIR__` es la ruta física del directorio que contiene el PHP actualmente ejecutado. Para instalador1, `__DIR__/.config/` queda junto a `WWW/instalador1/instalador.php`.
+- `HOME` y `WWW` son marcadores lógicos / abreviaturas de uso documental del directorio privado y del árbol público/DocumentRoot; no son nombres literales que deban asumirse en el servidor. En el repositorio, `HOME/` y `WWW/` son etiquetas de referencia o ejemplo.
+- **Contrato de despliegue vigente (2026-12-24):** todos los componentes públicos del CRM se instalan bajo una única **`<raíz pública>`** contenida en el DocumentRoot, sin mover componentes: `<raíz pública>/instalador.php` (archivo único de instalador1), `<raíz pública>/instalador2/` (fase 2) y las entradas y recursos públicos de CRM dentro de la misma raíz. El archivo `instalador.php` tiene `__DIR__ = <raíz pública>`. Las rutas `WWW/instalador1/` y `WWW/instalador2/` del repositorio son ubicaciones de origen/empaquetado; no son el contrato de despliegue ni URL.
+- La `<raíz pública>` se obtiene con `realpath(__DIR__)` de `instalador.php` y se contrasta con `realpath(DOCUMENT_ROOT)`. El camino público `routes.public_url_path` (por ejemplo `/crm/` o `/sistema/crm/`) se calcula como sufijo relativo; si la raíz no está contenida en DocumentRoot, el instalador se detiene. En el paso **Rutas y permisos** se muestra y pide confirmar la URL pública del CRM con HTTPS (`https://<sitio>/<camino>/`).
+- **Mapa único:** `<raíz pública>/.config/home_dir.php` (equivale a `__DIR__/.config/home_dir.php`) es la fuente de verdad de rutas. Formato objetivo `CRM_INSTALL_HOME_V2`; incluye `home` (raíz privada), `config_dir`, `routes.public_root`, `routes.document_root`, `routes.public_url_path`, `routes.installer_directory`, `remote_ip`, `created_at`; instalador2 agrega `storage_dir`, `releases` y `active_release`. Es archivo regular, sin enlace simbólico, `0600`, con respuesta 404 a acceso directo y `.config/` denegado por el servidor. Véase [contrato en el manual](../../../manual_instalacion.md) y [localización privada](01_localizacion_privada.md).
+- **Resolución por componente:** instalador2 lee el mapa en `<raíz pública>/instalador2/index.php` usando `dirname(__DIR__)` y valida `routes.public_root`; pasa el mapa a la release, que no calcula rutas. Laravel lee el mapa desde la entrada pública fija, valida `routes.public_root`, resuelve la release y define constantes (`CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`, etc.) antes de cargar `vendor/autoload.php` y `bootstrap/app.php`; el bootstrap usa `useEnvironmentPath`, `useStoragePath` y `usePublicPath` con esas constantes, sin heurísticas `dirname`/`basename`. `artisan` y demás puntos de entrada cargan el mismo mapa.
+- Las URL usan la ruta pública confirmada: `https://<sitio><routes.public_url_path>instalador2/` y el ingreso versionado correspondiente. `BASE_URL` se resuelve dinámicamente para dominio y subdirectorio; no se fija en código.
 - El punto **1a** comprueba el entorno y selecciona paquetes; no pide HOME.
-- El punto **1b** solicita la ruta física absoluta del directorio HOME privado del CRM, sin prellenar con el home del usuario. Luego muestra instrucciones para que el usuario cree manualmente la carpeta y asigne permisos `777` temporales (terminal Linux o cPanel) y, al pulsar «Comprobar home y crear archivo de configuración del mismo», valida el directorio y lo registra en `__DIR__/.config/home_dir.php`. El archivo incluye `home`, `remote_ip`, `created_at` y `routes`, además de la marca `CRM_INSTALL_HOME_V1`.
-- En una instalación previa, instalador1 obtiene de ese archivo la ruta física de HOME. Antes de autorizar solo utiliza esa ruta para localizar el archivo de confirmación; no carga ni muestra el resto de la configuración.
+- El punto **1b** solicita la ruta física absoluta del directorio HOME privado del CRM, sin prellenar con el home del usuario. Luego muestra instrucciones para que el usuario cree manualmente la carpeta y asigne permisos `777` temporales (terminal Linux o cPanel) y, al pulsar «Comprobar home y crear archivo de configuración del mismo», valida el directorio y lo registra en `__DIR__/.config/home_dir.php` junto con las rutas confirmadas. El archivo incluye `home`, `remote_ip`, `created_at` y `routes`, además de la marca `CRM_INSTALL_HOME_V2`.
+- En una instalación previa, instalador1 obtiene de ese archivo la ruta física de HOME. Antes de autorizar solo utiliza esa ruta para localizar el archivo de confirmación; no carga ni muestra el resto de la configuración. Un `home_dir.php` anterior o incompleto no se completa por inferencia ni se sobrescribe automáticamente.
 
 [Estado de directorios](../../../estructura_directorios_crm.md) · [Estado de configuración y verificación de instalador1](estado_configuracion_instalador1.md) · [Dudas pendientes](../../../../dev_state/questions/2026-12-10-instalador-rutas.md).
 
@@ -33,9 +35,9 @@ El paso 1a es un único `instalador.php` PHP nativo, independiente de Laravel y 
 
 ## Nomenclatura y ubicación aprobadas — 2026-12-21
 
-- **instalador1** es la fase primaria, ubicada en `WWW/instalador1/`. Contiene un solo archivo público llamado `instalador.php`, PHP nativo y autónomo, sin archivos PHP auxiliares.
-- **instalador2** es la fase posterior, ubicada en `WWW/instalador2/`. Puede tener varios archivos, todos en PHP nativo; no es Laravel.
-- `WWW` designa el árbol público. El paso 1 debe mostrar las rutas relativas al DocumentRoot y las rutas físicas resueltas para ambos instaladores, sin asumir el mapeo del hosting.
+- **instalador1** es la fase primaria: un solo archivo público llamado `instalador.php`, PHP nativo y autónomo, sin archivos PHP auxiliares. En despliegue reside en `<raíz pública>/instalador.php`; en el repositorio se ubica bajo `WWW/instalador1/` como origen/empaquetado.
+- **instalador2** es la fase posterior en PHP nativo, no Laravel; puede tener varios archivos. En despliegue reside en `<raíz pública>/instalador2/`, con entrada pública única `index.php`; en el repositorio, `WWW/instalador2/` es el origen/empaquetado.
+- `WWW` designa el árbol público/DocumentRoot en el ejemplo. El paso 1 debe mostrar las rutas relativas al DocumentRoot y las rutas físicas resueltas para ambos instaladores, sin asumir el mapeo del hosting, y confirmar la raíz pública.
 - Esta decisión reemplaza las descripciones anteriores de la fase 2 como Laravel y de lógica PHP privada del instalador dentro de `HOME/crm/` o de una release. El código privado de CRM permanece en `HOME/crm/` y su código público en `WWW/crm/`; no se autoriza publicar configuración, claves, dependencias o almacenamiento privados.
 - El código ejecutable dentro del árbol público requiere controles de acceso, HTTPS, CSRF, protección contra repetición y prevención de exposición de secretos. El diseño detallado y sus pruebas siguen pendientes.
 - Los nombres identifican fases, no versiones. El gate de instalador1 y la entrada versionada de instalador2 están implementados localmente; la instalación completa y la validación de ambas fases en hosting siguen pendientes.
@@ -50,8 +52,8 @@ La señal acordada es la existencia de `__DIR__/.config/home_dir.php` o de cualq
 ## detectar instalación previa
 
 1. DETECTAR LA CARPETA DEL CRM
-- Resolver `BASE_URL` dinámicamente según la solicitud y la configuración confiable del servidor; agregar la ruta pública acordada de la fase correspondiente.
-- Obtener la ubicación física del instalador desde `__DIR__`.
+- Resolver la URL pública desde la raíz pública confirmada (`routes.public_url_path` del mapa) y la configuración confiable del servidor; agregar la ruta pública acordada de la fase correspondiente. No fijar dominio ni subdirectorio en código.
+- Obtener la ubicación física del instalador desde `__DIR__`; en instalador1, `realpath(__DIR__)` es `<raíz pública>`. Contrastar con `realpath(DOCUMENT_ROOT)` para derivar el camino público completo; si no está contenida, detenerse.
 - Las referencias `WWW/...` identifican archivos del repositorio, no URL. No comparar `REQUEST_URI` ni `SCRIPT_NAME` con esas ubicaciones físicas ni bloquear por diferencias causadas por alias, subdirectorios, reescrituras o proxy. Los encabezados reenviados solo se aceptan desde proxies declarados confiables.
 
 2. BUSCAR UNA INSTALACIÓN PREVIA
@@ -64,12 +66,13 @@ La señal acordada es la existencia de `__DIR__/.config/home_dir.php` o de cualq
 - Si existe algo, puede estar incompleto: no sobrescribir ni borrar.
 
 3. AUTORIZACIÓN
-- Resolver HOME leyendo de forma validada únicamente su valor en `home_dir.php`;
+- Resolver HOME leyendo de forma validada únicamente su valor `home` en el mapa `home_dir.php`;
   no cargar ni mostrar otras configuraciones. Luego generar 32 bytes aleatorios,
   guardarlos como hexadecimal en un archivo exclusivo bajo
   `<HOME ingresado>/.config/install/confirm_YYYYMMDD_HHMMSS_<sufijo>.key` y pedir
   al usuario que ingrese el contenido leído desde ese archivo privado. El HOME
   registrado es directamente la raíz privada del CRM; no se agrega otro `crm`.
+- El mapa debe validar `format = CRM_INSTALL_HOME_V2`, `routes.public_root` coincidente con `<raíz pública>` y los campos obligatorios; un archivo anterior o incompleto se rechaza sin sobrescribir.
 - Si hay estado en `__DIR__/.config/` pero falta `home_dir.php` o su valor no es
   válido, detenerse de forma segura; no adivinar HOME ni emitir una clave en otra ruta.
 - El formulario no muestra la clave. Se valida mediante comparación de tiempo

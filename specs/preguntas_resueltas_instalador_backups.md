@@ -6,7 +6,7 @@
 > **Continuidad 2026-11-20:** El diseño de Stock multidepósito se implementará en una etapa futura; consultar `agents/stock_multideposito.md` y `dev_state/questions/2026-11-20-pendientes-stock.md`. El dump revisado usa `DIVISION_ID` en la tabla de sucursales con su nombre anterior y `BCH_HQ`; `GLO_BRANCHES` es el nombre objetivo cuyo renombrado y referencias requieren verificación y autorización SQL. Las referencias históricas a `BCH_CRM` en este documento no describen ese dump. No inferir que el código Laravel ya aplica el nuevo modelo.
 
 
-> **Estado vigente:** Estas decisiones están aprobadas como requisitos de diseño para `CRM Servicio`; no implican que todas estén implementadas. Las preguntas nuevas se registran en `dev_state/questions/`.
+> **Estado vigente:** Estas decisiones están aprobadas como requisitos de diseño para `CRM Servicio`; no implican que todas estén implementadas. Las preguntas nuevas se registran en `dev_state/questions/`. **Actualización 2026-12-24:** las rutas del instalador nativo y la configuración privada se rigen por `docs/manual_instalacion.md` y `docs/desarrollo/directivas/instalador/` (mapa `<raíz pública>/.config/home_dir.php`, `CRM_INSTALL_HOME_V2`); las referencias históricas a `src/laravel/`, `BASE_URL` o `.htaccess` no acreditan implementación del flujo nativo.
 
 Documento de trabajo generado durante la ronda de preguntas. Conserva las decisiones confirmadas por el usuario; no reemplaza `AGENTS.md` ni autoriza cambios SQL.
 
