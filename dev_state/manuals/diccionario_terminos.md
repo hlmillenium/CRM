@@ -34,6 +34,9 @@ Sucursales y sesión:
 - el nombre anterior de la tabla de sucursales / GLO_BRANCHES
 - BCH_HQ
 - BCH_DISABLED
+- BCH_DEF_CONTACTS
+- BCH_DEF_CONTACTS_MODE
+- Clientes compartidos por sucursal
 - SYS_CONFIG
 - GLO_BRANCH_CONFIG
 - GLO_TABLES
@@ -234,6 +237,18 @@ Indicador de sucursal principal: `BCH_HQ = 1` identifica la HQ dentro de su divi
 ### `BCH_DISABLED`
 
 Indicador de baja lógica de una sucursal. Cuando vale `1`, la sucursal no admite nuevas operaciones de escritura y solo permite consultas y listados.
+
+### `BCH_DEF_CONTACTS`
+
+Campo propuesto en `GLO_BRANCHES` para guardar el `BRANCH_ID` de la sucursal dueña de la lista de clientes compartida. Si está vacío o la sucursal usa modo propio, la sucursal trabaja solo con sus propios clientes. Diseño en [diseno_clientes_por_sucursal.md](diseno_clientes_por_sucursal.md).
+
+### `BCH_DEF_CONTACTS_MODE`
+
+Modo propuesto de la lista de clientes de una sucursal: `0` = usar solo los clientes propios; `1` = usar la lista de la sucursal referenciada en `BCH_DEF_CONTACTS`. No implementado en el dump ni en el código.
+
+### Clientes compartidos por sucursal
+
+Forma de trabajo en la que varias sucursales consultan una misma lista de clientes conservando en cada cliente la sucursal que lo creó. Se controla mediante `BCH_DEF_CONTACTS` y `BCH_DEF_CONTACTS_MODE`, sin duplicar clientes entre sucursales.
 
 ### `SYS_CONFIG`
 

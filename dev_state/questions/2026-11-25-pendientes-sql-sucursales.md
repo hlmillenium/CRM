@@ -22,6 +22,7 @@ Fecha de referencia: 25-11-2026. Documento reconstruido a partir de información
 6. **SQL y dump:** ¿Cuáles son las sentencias exactas todavía faltantes frente a `computacioncom_crm (1)(1).sql`? Comparar columnas, tipos, índices, claves existentes, duplicados y datos; no asumir que el resultado de una revisión anterior sigue vigente.
 7. **Validación:** ¿Cómo ejecutar la validación en MariaDB 10.6 aislada, con recuperación ante ejecución parcial de DDL y registro de resultados?
 8. **Stock:** mantener las preguntas existentes en [2026-11-20-pendientes-stock.md](2026-11-20-pendientes-stock.md), incluyendo saldos, precios, reservas, migración y depósitos.
+9. **Clientes compartidos por sucursal:** el diseño propuesto está en [diseno_clientes_por_sucursal.md](../manuals/diseno_clientes_por_sucursal.md). Requiere definir nombres finales de `BCH_DEF_CONTACTS`/`BCH_DEF_CONTACTS_MODE`, política de edición, sucursal de referencia inicial y autorización SQL para agregar los campos.
 
 ## Dump de referencia
 
