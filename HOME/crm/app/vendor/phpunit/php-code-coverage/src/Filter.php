@@ -15,10 +15,13 @@ use function realpath;
 use function str_contains;
 use function str_starts_with;
 
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for phpunit/php-code-coverage
+ */
 final class Filter
 {
     /**
-     * @var array<string,true>
+     * @var array<non-empty-string,true>
      */
     private array $files = [];
 
@@ -39,9 +42,17 @@ final class Filter
 
     public function includeFile(string $filename): void
     {
+        // The files are stored under their canonical path, so a file that is
+        // already included under the given path need not be resolved again.
+        // When the code coverage of many processes is merged, one after
+        // another, the same files are included for each of them.
+        if (isset($this->files[$filename])) {
+            return;
+        }
+
         $filename = realpath($filename);
 
-        if (!$filename) {
+        if ($filename === false) {
             return;
         }
 
@@ -79,7 +90,7 @@ final class Filter
     }
 
     /**
-     * @return list<string>
+     * @return list<non-empty-string>
      */
     public function files(): array
     {

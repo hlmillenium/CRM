@@ -69,11 +69,21 @@ final class ExtensionSettings
             return self::$settings;
         }
 
-        self::$settings = [];
+        self::$settings = self::settings($parameters);
 
+        return self::$settings;
+    }
+
+    /**
+     * @param Closure(): list<string> $parameters
+     *
+     * @return list<non-empty-string>
+     */
+    private static function settings(Closure $parameters): array
+    {
         if (PHP_SAPI !== 'cli') {
             // @codeCoverageIgnoreStart
-            return self::$settings;
+            return [];
             // @codeCoverageIgnoreEnd
         }
 
@@ -82,7 +92,7 @@ final class ExtensionSettings
 
         if ($loadedInChildProcess === null) {
             // @codeCoverageIgnoreStart
-            return self::$settings;
+            return [];
             // @codeCoverageIgnoreEnd
         }
 
@@ -110,7 +120,7 @@ final class ExtensionSettings
                 continue;
             }
 
-            if ((new ReflectionExtension($name))->isTemporary()) {
+            if (new ReflectionExtension($name)->isTemporary()) {
                 continue;
             }
 
@@ -118,7 +128,7 @@ final class ExtensionSettings
         }
 
         if ($candidates === []) {
-            return self::$settings;
+            return [];
         }
 
         foreach (array_keys($candidates) as $setting) {
@@ -130,17 +140,19 @@ final class ExtensionSettings
 
         if ($loadedInChildProcess === null) {
             // @codeCoverageIgnoreStart
-            return self::$settings;
+            return [];
             // @codeCoverageIgnoreEnd
         }
 
+        $settings = [];
+
         foreach ($candidates as $setting => $name) {
             if (in_array($name, $loadedInChildProcess, true)) {
-                self::$settings[] = $setting;
+                $settings[] = $setting;
             }
         }
 
-        return self::$settings;
+        return $settings;
     }
 
     /**
@@ -168,7 +180,7 @@ final class ExtensionSettings
             $pipes,
         );
 
-        if (!is_resource($process)) {
+        if (!is_resource($process) || !isset($pipes[1], $pipes[2])) {
             // @codeCoverageIgnoreStart
             return null;
             // @codeCoverageIgnoreEnd

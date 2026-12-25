@@ -10,7 +10,7 @@ jobs:
 
     steps:
       - name: Descargar código del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Preparar archivos y comprimir
         run: |
@@ -28,7 +28,7 @@ jobs:
           cd ..
 
       - name: Subir ZIP maestro para descargar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: paquete-crm-listo
           path: paquete_crm.zip

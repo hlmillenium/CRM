@@ -15,6 +15,8 @@ use XMLWriter;
 
 /**
  * @internal This class is not covered by the backward compatibility promise for phpunit/php-code-coverage
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for phpunit/php-code-coverage
  */
 final class Project extends Node
 {
@@ -44,6 +46,7 @@ final class Project extends Node
         string $coverageVersion,
         string $driverExtensionName,
         string $driverExtensionVersion,
+        bool $branchCoverage,
     ): void {
         new BuildInformation(
             $this->xmlWriter,
@@ -53,6 +56,7 @@ final class Project extends Node
             $coverageVersion,
             $driverExtensionName,
             $driverExtensionVersion,
+            $branchCoverage,
         );
     }
 

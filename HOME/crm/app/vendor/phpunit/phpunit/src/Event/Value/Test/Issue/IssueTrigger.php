@@ -21,15 +21,37 @@ final readonly class IssueTrigger
     private ?Code $callee;
     private ?Code $caller;
 
-    public static function from(?Code $callee, ?Code $caller): self
+    /**
+     * @var ?non-empty-string
+     */
+    private ?string $callerFile;
+
+    /**
+     * @var ?positive-int
+     */
+    private ?int $callerLine;
+
+    /**
+     * @param ?non-empty-string $callerFile
+     * @param ?positive-int     $callerLine
+     *
+     * @internal This method is not covered by the backward compatibility promise for PHPUnit
+     */
+    public static function from(?Code $callee, ?Code $caller, ?string $callerFile = null, ?int $callerLine = null): self
     {
-        return new self($callee, $caller);
+        return new self($callee, $caller, $callerFile, $callerLine);
     }
 
-    private function __construct(?Code $callee, ?Code $caller)
+    /**
+     * @param ?non-empty-string $callerFile
+     * @param ?positive-int     $callerLine
+     */
+    private function __construct(?Code $callee, ?Code $caller, ?string $callerFile, ?int $callerLine)
     {
-        $this->callee = $callee;
-        $this->caller = $caller;
+        $this->callee     = $callee;
+        $this->caller     = $caller;
+        $this->callerFile = $callerFile;
+        $this->callerLine = $callerLine;
     }
 
     /**
@@ -63,6 +85,49 @@ final readonly class IssueTrigger
         return !$this->isSelf() && !$this->isDirect() && !$this->isIndirect();
     }
 
+    /**
+     * @return non-empty-string
+     */
+    public function callerAsString(): string
+    {
+        return $this->codeAsString($this->caller);
+    }
+
+    /**
+     * @return non-empty-string
+     */
+    public function calleeAsString(): string
+    {
+        return $this->codeAsString($this->callee);
+    }
+
+    /**
+     * The file that has the code that called the code that triggered the issue.
+     *
+     * This is only known for an issue that was triggered using E_USER_DEPRECATED
+     * and that was not triggered by code that was called by PHPUnit.
+     *
+     * @return ?non-empty-string
+     */
+    public function callerFile(): ?string
+    {
+        return $this->callerFile;
+    }
+
+    /**
+     * The line of callerFile() from which the code that triggered the issue was
+     * called. It can be unknown when callerFile() is known.
+     *
+     * @return ?positive-int
+     */
+    public function callerLine(): ?int
+    {
+        return $this->callerLine;
+    }
+
+    /**
+     * @return non-empty-string
+     */
     public function asString(): string
     {
         if ($this->callee === null || $this->caller === null) {
@@ -74,5 +139,17 @@ final readonly class IssueTrigger
             $this->caller->value,
             $this->callee->value,
         );
+    }
+
+    /**
+     * @return non-empty-string
+     */
+    private function codeAsString(?Code $code): string
+    {
+        if ($code === null) {
+            return 'unknown';
+        }
+
+        return $code->value;
     }
 }

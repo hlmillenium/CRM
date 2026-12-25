@@ -15,6 +15,8 @@ use XMLWriter;
 
 /**
  * @internal This class is not covered by the backward compatibility promise for phpunit/php-code-coverage
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for phpunit/php-code-coverage
  */
 final readonly class BuildInformation
 {
@@ -26,11 +28,13 @@ final readonly class BuildInformation
         string $coverageVersion,
         string $driverExtensionName,
         string $driverExtensionVersion,
+        bool $branchCoverage,
     ) {
         $xmlWriter->startElement('build');
         $xmlWriter->writeAttribute('time', $buildDate->format('D M j G:i:s T Y'));
         $xmlWriter->writeAttribute('phpunit', $phpUnitVersion);
         $xmlWriter->writeAttribute('coverage', $coverageVersion);
+        $xmlWriter->writeAttribute('branchCoverage', $branchCoverage ? 'true' : 'false');
 
         $xmlWriter->startElement('runtime');
         $xmlWriter->writeAttribute('name', $runtime->getName());

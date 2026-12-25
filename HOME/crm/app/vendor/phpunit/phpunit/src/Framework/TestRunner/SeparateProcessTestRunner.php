@@ -7,7 +7,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace PHPUnit\Framework;
+namespace PHPUnit\Framework\TestRunner;
 
 use function assert;
 use function bin2hex;
@@ -19,15 +19,19 @@ use function serialize;
 use function sprintf;
 use function sys_get_temp_dir;
 use function tempnam;
-use function unlink;
 use function var_export;
 use PHPUnit\Event\Code\TestMethodBuilder;
 use PHPUnit\Event\Code\ThrowableBuilder;
-use PHPUnit\Event\Facade as EventFacade;
+use PHPUnit\Event\Emitter;
 use PHPUnit\Event\NoPreviousThrowableException;
+use PHPUnit\Event\TestRunner\ChildProcessReason;
+use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Exception;
+use PHPUnit\Framework\ProcessIsolationException;
+use PHPUnit\Framework\TestCase;
+use PHPUnit\Metadata\Api\Requirements;
 use PHPUnit\Runner\CodeCoverage;
 use PHPUnit\TextUI\Configuration\Registry as ConfigurationRegistry;
-use PHPUnit\TextUI\Configuration\SourceMapper;
 use PHPUnit\Util\GlobalState;
 use PHPUnit\Util\PHP\Job;
 use PHPUnit\Util\PHP\JobRunnerRegistry;
@@ -43,7 +47,12 @@ use Throwable;
  */
 final class SeparateProcessTestRunner
 {
-    private static ?string $sourceMapFile = null;
+    private readonly Emitter $emitter;
+
+    public function __construct(Emitter $emitter)
+    {
+        $this->emitter = $emitter;
+    }
 
     /**
      * @throws \PHPUnit\Runner\Exception
@@ -53,7 +62,7 @@ final class SeparateProcessTestRunner
      * @throws NoPreviousThrowableException
      * @throws ProcessIsolationException
      */
-    public function run(TestCase $test, bool $runEntireClass, bool $preserveGlobalState, bool $requiresXdebug): void
+    public function run(TestCase $test): void
     {
         try {
             $serializedData = serialize($test->providedData());
@@ -85,16 +94,6 @@ final class SeparateProcessTestRunner
 
         $class = new ReflectionClass($test);
 
-        if ($runEntireClass) {
-            $template = new Template(
-                __DIR__ . '/templates/class.tpl',
-            );
-        } else {
-            $template = new Template(
-                __DIR__ . '/templates/method.tpl',
-            );
-        }
-
         $bootstrap     = '';
         $constants     = '';
         $globals       = '';
@@ -105,7 +104,7 @@ final class SeparateProcessTestRunner
             $bootstrap = ConfigurationRegistry::get()->bootstrap();
         }
 
-        if ($preserveGlobalState) {
+        if ($test->preservesGlobalState()) {
             $constants         = GlobalState::getConstantsAsString();
             $globalStateResult = GlobalState::exportGlobals();
             $globals           = $globalStateResult->globalsString();
@@ -113,7 +112,7 @@ final class SeparateProcessTestRunner
             $iniSettings       = GlobalState::getIniSettingsAsString();
 
             foreach ($globalStateResult->skippedGlobals() as $skipped) {
-                EventFacade::emitter()->testTriggeredPhpunitWarning(
+                $this->emitter->testTriggeredPhpunitWarning(
                     $test->valueObjectForEvents(),
                     sprintf(
                         'Global variable %s was not preserved because it %s',
@@ -126,14 +125,22 @@ final class SeparateProcessTestRunner
 
         $coverage = CodeCoverage::instance()->isActive() ? 'true' : 'false';
 
+        // the branches below that are excluded from code coverage are only
+        // taken when PHPUnit is used from its PHAR distribution, whereas code
+        // coverage is only collected when PHPUnit is used from a Composer
+        // installation
         if (defined('PHPUNIT_COMPOSER_INSTALL')) {
             $composerAutoload = var_export(PHPUNIT_COMPOSER_INSTALL, true);
         } else {
+            // @codeCoverageIgnoreStart
             $composerAutoload = '\'\'';
+            // @codeCoverageIgnoreEnd
         }
 
         if (defined('__PHPUNIT_PHAR__')) {
+            // @codeCoverageIgnoreStart
             $phar = var_export(__PHPUNIT_PHAR__, true);
+            // @codeCoverageIgnoreEnd
         } else {
             $phar = '\'\'';
         }
@@ -144,15 +151,22 @@ final class SeparateProcessTestRunner
         $includePath     = var_export(get_include_path(), true);
         // must do these fixes because TestCaseMethod.tpl has unserialize('{data}') in it, and we can't break BC
         // the lines above used to use addcslashes() rather than var_export(), which breaks null byte escape sequences
+        // $dataName is not quoted in the template so that an integer data set name does not become a string
         $data                    = "'." . $data . ".'";
-        $dataName                = "'.(" . $dataName . ").'";
         $dependencyInput         = "'." . $dependencyInput . ".'";
         $includePath             = "'." . $includePath . ".'";
         $offset                  = hrtime();
-        $serializedConfiguration = $this->saveConfigurationForChildProcess();
-        $processResultFile       = $this->pathForCachedSourceMap();
-        $processResultNonce      = bin2hex(random_bytes(16));
-        $sourceMapFile           = $this->sourceMapFileForChildProcess();
+        $serializedConfiguration = ChildProcessBootstrap::configurationFile();
+        $processResultFile       = tempnam(sys_get_temp_dir(), 'phpunit_');
+
+        if ($processResultFile === false) {
+            // @codeCoverageIgnoreStart
+            throw new ProcessIsolationException;
+            // @codeCoverageIgnoreEnd
+        }
+
+        $processResultNonce = bin2hex(random_bytes(16));
+        $sourceMapFile      = ChildProcessBootstrap::sourceMapFile();
 
         $file = $class->getFileName();
 
@@ -162,15 +176,20 @@ final class SeparateProcessTestRunner
         // template; a single quote or a backslash in a path would otherwise
         // break the code of the child process.
         $var = [
-            'bootstrap'                      => self::stringLiteralFragment($bootstrap),
+            'bootstrap'                      => ChildProcessBootstrap::stringLiteralFragment($bootstrap),
             'composerAutoload'               => $composerAutoload,
             'phar'                           => $phar,
-            'filename'                       => self::stringLiteralFragment($file),
+            'filename'                       => ChildProcessBootstrap::stringLiteralFragment($file),
             'className'                      => $class->getName(),
+            'methodName'                     => $test->name(),
             'collectCodeCoverageInformation' => $coverage,
             'data'                           => $data,
             'dataName'                       => $dataName,
             'dependencyInput'                => $dependencyInput,
+            'repetition'                     => (string) $test->repetition(),
+            'totalRepetitions'               => (string) $test->totalRepetitions(),
+            'attempt'                        => (string) $test->attempt(),
+            'maxAttempts'                    => (string) $test->maxAttempts(),
             'constants'                      => $constants,
             'globals'                        => $globals,
             'include_path'                   => $includePath,
@@ -179,15 +198,13 @@ final class SeparateProcessTestRunner
             'name'                           => $test->name(),
             'offsetSeconds'                  => (string) $offset[0],
             'offsetNanoseconds'              => (string) $offset[1],
-            'serializedConfiguration'        => self::stringLiteralFragment($serializedConfiguration),
-            'processResultFile'              => self::stringLiteralFragment($processResultFile),
+            'serializedConfiguration'        => ChildProcessBootstrap::stringLiteralFragment($serializedConfiguration),
+            'processResultFile'              => ChildProcessBootstrap::stringLiteralFragment($processResultFile),
             'processResultNonce'             => $processResultNonce,
-            'sourceMapFile'                  => self::stringLiteralFragment($sourceMapFile),
+            'sourceMapFile'                  => ChildProcessBootstrap::stringLiteralFragment($sourceMapFile),
         ];
 
-        if (!$runEntireClass) {
-            $var['methodName'] = $test->name();
-        }
+        $template = new Template(__DIR__ . '/templates/method.tpl');
 
         $template->setVar($var);
 
@@ -195,9 +212,9 @@ final class SeparateProcessTestRunner
 
         assert($code !== '');
 
-        JobRunnerRegistry::runTestJob(new Job($code, requiresXdebug: $requiresXdebug), $processResultFile, $test, $processResultNonce);
+        $requiresXdebug = new Requirements($this->emitter)->requiresXdebug($test::class, $test->name());
 
-        @unlink($serializedConfiguration);
+        JobRunnerRegistry::runTestJob(new Job($code, ChildProcessReason::TestRequiringProcessIsolation, [], [], [], null, false, $requiresXdebug), $processResultFile, $test, $processResultNonce);
     }
 
     /**
@@ -206,91 +223,9 @@ final class SeparateProcessTestRunner
      */
     private function testCouldNotBeRun(TestCase $test, string $message): void
     {
-        EventFacade::emitter()->testErrored(
+        $this->emitter->testErrored(
             TestMethodBuilder::fromTestCase($test),
             ThrowableBuilder::from(new AssertionFailedError($message)),
         );
-    }
-
-    private function sourceMapFileForChildProcess(): string
-    {
-        if (self::$sourceMapFile !== null) {
-            return self::$sourceMapFile;
-        }
-
-        if (!ConfigurationRegistry::get()->source()->notEmpty()) {
-            self::$sourceMapFile = '';
-
-            return self::$sourceMapFile;
-        }
-
-        // the child process only needs the source map for the identification of
-        // issue triggers and for the code coverage filter
-        if (!ConfigurationRegistry::get()->source()->identifyIssueTrigger() &&
-            !CodeCoverage::instance()->isActive()) {
-            self::$sourceMapFile = '';
-
-            return self::$sourceMapFile;
-        }
-
-        $path = $this->pathForCachedSourceMap();
-
-        if ($path === false) {
-            // @codeCoverageIgnoreStart
-            self::$sourceMapFile = '';
-
-            return self::$sourceMapFile;
-            // @codeCoverageIgnoreEnd
-        }
-
-        if (!SourceMapper::saveTo($path, ConfigurationRegistry::get()->source())) {
-            // @codeCoverageIgnoreStart
-            self::$sourceMapFile = '';
-
-            return self::$sourceMapFile;
-            // @codeCoverageIgnoreEnd
-        }
-
-        self::$sourceMapFile = $path;
-
-        return self::$sourceMapFile;
-    }
-
-    /**
-     * @throws ProcessIsolationException
-     */
-    private function saveConfigurationForChildProcess(): string
-    {
-        $path = $this->pathForCachedSourceMap();
-
-        if ($path === false) {
-            // @codeCoverageIgnoreStart
-            throw new ProcessIsolationException;
-            // @codeCoverageIgnoreEnd
-        }
-
-        if (!ConfigurationRegistry::saveTo($path)) {
-            // @codeCoverageIgnoreStart
-            throw new ProcessIsolationException;
-            // @codeCoverageIgnoreEnd
-        }
-
-        return $path;
-    }
-
-    private function pathForCachedSourceMap(): false|string
-    {
-        return tempnam(sys_get_temp_dir(), 'phpunit_');
-    }
-
-    /**
-     * The given value as the contents of a single-quoted string literal of
-     * a template: the value is exported as a string literal of its own that
-     * is concatenated with the empty strings that the quotes of the template
-     * delimit, as is done for the data of the test above.
-     */
-    private static function stringLiteralFragment(string $value): string
-    {
-        return "'." . var_export($value, true) . ".'";
     }
 }
