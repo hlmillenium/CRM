@@ -1,0 +1,8 @@
+{
+    "format": "CRM_CRYPTO_V1",
+    "algorithm": "AES-256-GCM",
+    "active_key_id": "af7183f6",
+    "keys": {
+        "af7183f6": "base64:REEMPLAZAR_POR_CLAVE_DE_EJEMPLO="
+    }
+}
