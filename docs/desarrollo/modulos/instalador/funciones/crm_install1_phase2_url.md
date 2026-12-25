@@ -1,7 +1,7 @@
 # crm_install1_phase2_url
 
-**Estado:** implementada localmente; no validada en hosting.  
-**Archivo:** `WWW/instalador1/instalador.php`.  
+**Estado:** implementada localmente; no validada en hosting.
+**Archivo:** `WWW/instalador1/instalador.php`.
 **Visibilidad:** función global interna al único archivo de instalador1.
 
 ## Contrato
