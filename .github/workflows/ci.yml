@@ -64,13 +64,28 @@ jobs:
           mysql --protocol=tcp -h 127.0.0.1 -P 3306 -u root -proot crm_service_test < database/computacioncom_crm.sql
 
       - name: Ejecutar pruebas
-        run: php artisan test
+        id: test
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          php artisan test 2>&1 | tee /tmp/crm-test-output.txt
         working-directory: HOME/crm/app
+
+      - name: Mostrar diagnóstico de pruebas
+        if: steps.test.outcome == 'failure'
+        run: |
+          echo '## Fallo de pruebas' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 150 /tmp/crm-test-output.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       - name: Publicar reportes de pruebas
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: reportes-pruebas
-          path: HOME/crm/shared/storage/testing/results/
+          path: |
+            HOME/crm/shared/storage/testing/results/
+            /tmp/crm-test-output.txt
           if-no-files-found: ignore
