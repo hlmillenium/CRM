@@ -6,9 +6,13 @@ Cada ficha identifica la función, ubicación, contrato, comportamiento y límit
 | --- | --- | --- |
 | [crm_install1_escape](modulos/instalador/funciones/crm_install1_escape.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_https](modulos/instalador/funciones/crm_install1_https.md) | Instalador | `WWW/instalador1/instalador.php` |
-| [crm_install1_private_home](modulos/instalador/funciones/crm_install1_private_home.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_detect_routes](modulos/instalador/funciones/crm_install1_detect_routes.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_read_home_map](modulos/instalador/funciones/crm_install1_read_home_map.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_read_home_file](modulos/instalador/funciones/crm_install1_read_home_file.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_save_home_file](modulos/instalador/funciones/crm_install1_save_home_file.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_public_url_path](modulos/instalador/funciones/crm_install1_public_url_path.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_phase2_url](modulos/instalador/funciones/crm_install1_phase2_url.md) | Instalador | `WWW/instalador1/instalador.php` |
+| [crm_install1_private_home](modulos/instalador/funciones/crm_install1_private_home.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_validate_home_path](modulos/instalador/funciones/crm_install1_validate_home_path.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_prepare_install_directory](modulos/instalador/funciones/crm_install1_prepare_install_directory.md) | Instalador | `WWW/instalador1/instalador.php` |
 | [crm_install1_php_requirements](modulos/instalador/funciones/crm_install1_php_requirements.md) | Instalador | `WWW/instalador1/instalador.php` |

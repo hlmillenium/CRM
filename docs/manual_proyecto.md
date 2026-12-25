@@ -10,12 +10,12 @@
 
 Las descripciones anteriores con fechas se conservan como historial. La arquitectura objetivo incluye CRM Ventas, CRM Servicio y Administración Central. Ventas no está excluido permanentemente; cada etapa de implementación requiere alcance y autorización expresos. El login común de Ventas y Service decide el acceso por roles: entra directamente si hay permiso para un solo módulo, ofrece selector si hay varios, y deniega si no hay ninguno. Cambiar de módulo requiere autenticarse otra vez; las sesiones de módulos son independientes. Administración Central conserva autenticación y sesión propias.
 
-## Estado del instalador y rutas — 2026-12-24
+## Estado del instalador y rutas — 2026-12-25
 
-- El instalador1 es un único `instalador.php` que reside en `<raíz pública>/instalador.php`; instalador2 reside en `<raíz pública>/instalador2/` con entrada `index.php`. Todos los componentes públicos se instalan bajo la misma `<raíz pública>` sin moverlos.
+- El instalador1 es un único `instalador.php` que reside en `<raíz pública>/instalador.php`; la entrada pública versionada de instalador2 es `<raíz pública>/releases/<versión>/instalador2/installer.php`. Todos los componentes públicos se instalan bajo la misma `<raíz pública>` sin moverlos, con versiones en `releases/<versión>/`.
 - `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`) es el mapa único: `home` privado, `config_dir`, `storage_dir`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`. Instalador1 confirma raíz pública y URL en Rutas y permisos; instalador2 y Laravel leen el mapa y Laravel recibe las rutas como constantes (`CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`, etc.).
-- Instalador1 ya no tiene paso de base de datos ni `db_reviewed.json` y no emite `installer1_handoff` al cerrar fase 1; instalador2 implementa localmente el paso 0 con clave privada, sesión propia y bloqueo persistente.
-- La implementación del mapa `V2`, las entradas fijas y las constantes en `bootstrap/app.php` están pendientes. El contrato completo está en el [Manual de instalación](manual_instalacion.md) y en [estructura de directorios](estructura_directorios_crm.md).
+- Instalador1 ya no tiene paso de base de datos ni `db_reviewed.json` y no emite `installer1_handoff` al cerrar fase 1; se compila con `scripts/compilar_instalador1.php` (versión de `version.json` en `CRM_INSTALL1_VERSION`) y enlaza a la URL versionada de instalador2. Instalador2 implementa localmente el paso 0 con clave privada, sesión propia y bloqueo persistente.
+- `WWW/instalador1/instalador.php` implementa localmente el mapa `V2`, la confirmación de rutas y el enlace versionado. La adaptación de instalador2 a `CRM_INSTALL_HOME_V2` (hoy lee `V1`), las entradas públicas/Laravel, la alineación del empaquetado, el bloqueo HTTP de archivos internos y las pruebas en hosting están pendientes. El contrato completo está en el [Manual de instalación](manual_instalacion.md) y en [estructura de directorios](estructura_directorios_crm.md).
 - El estado documental histórico siguiente se conserva como antecedente y no prevalece sobre esta actualización.
 
 ## Organización documental

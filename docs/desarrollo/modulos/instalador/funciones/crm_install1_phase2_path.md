@@ -1,6 +1,6 @@
 # crm_install1_phase2_path
 
-**Estado:** retirada. Código eliminado de `WWW/instalador1/instalador.php` el 2026-12-23 por no ser invocada.  
+**Estado:** retirada. Código eliminado de `WWW/instalador1/instalador.php` el 2026-12-23 por no ser invocada. Sustituida por `crm_install1_phase2_url()`, que construye la URL versionada desde `routes.public_url_path` y `CRM_INSTALL1_VERSION`.
 **Archivo:** `WWW/instalador1/instalador.php`.  
 **Visibilidad:** función global interna al único archivo de instalador1.
 

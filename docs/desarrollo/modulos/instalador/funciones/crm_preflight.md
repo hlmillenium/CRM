@@ -1,6 +1,6 @@
 # crm_preflight
 
-**Estado:** implementada; diagnóstico parcial de la release 0.0.2. Aún usa rutas inferidas (`current`, `.config/.env` y `shared/storage` bajo `$root`); debe migrar al mapa `CRM_INSTALL_HOME_V2` (`config_dir`, `storage_dir`, `releases`) cuando se implemente el contrato de rutas.
+**Estado:** implementada; diagnóstico parcial de la release 0.0.2. Aún usa rutas inferidas (`current`, `.config/.env` y `shared/storage` bajo `$root`); debe migrar al mapa `CRM_INSTALL_HOME_V2` (`config_dir`, `storage_dir`, `releases`) y a la entrada pública versionada `<raíz pública>/releases/<versión>/instalador2/installer.php` cuando se implemente el contrato de rutas.
 **Archivo:** `WWW/instalador2/releases/0.0.2/preflight.php`.
 
 ## Sintaxis

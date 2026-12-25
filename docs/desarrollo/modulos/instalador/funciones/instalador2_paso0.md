@@ -1,6 +1,6 @@
 # Funciones de instalador2 · paso 0 y diagnóstico
 
-**Estado:** implementadas localmente en `WWW/instalador2/releases/0.0.2/installer.php`; no validadas en hosting/HTTPS real. La resolución por mapa `CRM_INSTALL_HOME_V2` y la entrada fija siguen pendientes; las fichas describen el código actual.
+**Estado:** implementadas localmente en `WWW/instalador2/releases/0.0.2/installer.php`; no validadas en hosting/HTTPS real. La resolución por mapa `CRM_INSTALL_HOME_V2` desde la entrada pública versionada `<raíz pública>/releases/<versión>/instalador2/installer.php` y el bloqueo HTTP de archivos internos siguen pendientes; las fichas describen el código actual.
 **Archivo:** `WWW/instalador2/releases/0.0.2/installer.php`.
 **Visibilidad:** funciones globales internas de la release.
 
@@ -14,8 +14,8 @@
 | `crm_install2_render_page(int $statusCode, string $heading, string $message, ?string $error, array $warnings, array $statuses, string $contentHtml): void` | Renderiza la página con tabla de estado y avisos escapados; termina la respuesta. |
 | `crm_install2_home_base(string $home): string` | Normaliza la raíz privada sin barras finales. |
 | `crm_install2_config_path(string $home, string $file): string` | Construye `<home>/.config/<file>`; destino actual de `.env` y `.crypto`. |
-| `crm_install2_home_dir_path(): string` | Calcula la ruta de `home_dir.php`; actualmente `dirname(__DIR__, 3)/.config/home_dir.php`. Debe pasar al mapa desde la entrada fija (`dirname(__DIR__)/.config/home_dir.php`). |
-| `crm_install2_read_home(): array` | Lee/valida `home_dir.php` sin ejecutarlo; exige marca `CRM_INSTALL_HOME_V1` y `home` absoluto existente. Debe validar `CRM_INSTALL_HOME_V2` y `routes.public_root`. |
+| `crm_install2_home_dir_path(): string` | Calcula la ruta de `home_dir.php` como `dirname(__DIR__, 3)/.config/home_dir.php`, coherente con la entrada versionada `<raíz pública>/releases/<versión>/instalador2/installer.php` (desplazamiento fijo de tres niveles). |
+| `crm_install2_read_home(): array` | Lee/valida `home_dir.php` sin ejecutarlo; actualmente exige marca `CRM_INSTALL_HOME_V1` y `home` absoluto existente. Debe validar `CRM_INSTALL_HOME_V2`, `routes.public_root` coincidente y los campos del mapa. |
 | `crm_install2_unique_names(array $names): array` | Deduplica nombres de archivos para avisos. |
 | `crm_install2_key_warning(string $name): string` | Genera aviso seguro con nombre/ruta lógica de clave no eliminada. |
 
@@ -56,4 +56,4 @@
 4. En POST con CSRF válido compara la clave en tiempo constante; cada fallo registra el bloqueo persistente. Al tercer fallo invalida la clave y bloquea 30 minutos.
 5. Al validar correctamente intenta eliminar la clave, regenera la sesión y autoriza 15 minutos de inactividad; los avisos de borrado fallido se muestran sin abortar.
 
-**Límites:** el paso 0 no conecta a MariaDB ni inicia Laravel. El mapa `V2`, la entrada fija y la validación de `routes.public_root` están pendientes; la sesión autorizada aún ejecuta el diagnóstico preliminar con búsqueda de `$root` por candidatos.
+**Límites:** el paso 0 no conecta a MariaDB ni inicia Laravel. La adaptación al mapa `V2`, la validación de `routes.public_root` y el bloqueo HTTP de archivos internos están pendientes; la sesión autorizada aún ejecuta el diagnóstico preliminar con búsqueda de `$root` por candidatos.

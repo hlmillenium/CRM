@@ -5,6 +5,10 @@ declare(strict_types=1);
 error_reporting(0);
 ini_set('display_errors', '0');
 define('CRM_INSTALL1_CSP_NONCE', bin2hex(random_bytes(16)));
+// Versión del paquete de instalador1. Se reemplaza en la compilación a partir
+// de version.json (scripts/compilar_instalador1.php); debe coincidir con la
+// release versionada de instalador2 (<raíz pública>/releases/<versión>/instalador2/).
+const CRM_INSTALL1_VERSION = '0.0.2';
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
@@ -23,29 +27,138 @@ function crm_install1_https(): bool
         || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
 }
 
-function crm_install1_read_home_file(string $configDirectory): ?string
+function crm_install1_detect_routes(): array
 {
+    // Single source of truth for the public root: the installer file is
+    // placed directly in <raíz pública>, so __DIR__ is the public root.
+    // The public URL path is derived only from the physical relation between
+    // realpath(__DIR__) and realpath(DOCUMENT_ROOT); SCRIPT_NAME/REQUEST_URI
+    // are never used to guess it.
+    $result = [
+        'ok' => false,
+        'error' => null,
+        'public_root' => null,
+        'document_root' => null,
+        'public_url_path' => null,
+        'public_url' => null,
+        'installer_directory' => null,
+    ];
+
+    $installerDirectory = realpath(__DIR__);
+    if (!is_string($installerDirectory) || !is_dir($installerDirectory)) {
+        $result['error'] = 'No se pudo resolver la raíz pública física del instalador (__DIR__).';
+        return $result;
+    }
+    $result['installer_directory'] = $installerDirectory;
+    $result['public_root'] = $installerDirectory;
+
+    $documentRootValue = $_SERVER['DOCUMENT_ROOT'] ?? null;
+    $documentRoot = is_string($documentRootValue) && $documentRootValue !== ''
+        ? realpath($documentRootValue)
+        : false;
+    if (!is_string($documentRoot) || !is_dir($documentRoot)) {
+        $result['error'] = 'DOCUMENT_ROOT falta o no apunta a un directorio existente. El instalador se detiene sin inventar la ruta pública.';
+        return $result;
+    }
+    $result['document_root'] = $documentRoot;
+
+    $normalizedDocumentRoot = rtrim($documentRoot, DIRECTORY_SEPARATOR);
+    if ($normalizedDocumentRoot === '') {
+        $normalizedDocumentRoot = DIRECTORY_SEPARATOR;
+    }
+    $prefix = $normalizedDocumentRoot === DIRECTORY_SEPARATOR
+        ? DIRECTORY_SEPARATOR
+        : $normalizedDocumentRoot . DIRECTORY_SEPARATOR;
+    if ($installerDirectory === $normalizedDocumentRoot) {
+        $relativePath = '';
+    } elseif (str_starts_with($installerDirectory, $prefix)) {
+        $relativePath = substr($installerDirectory, strlen($prefix));
+    } else {
+        $result['error'] = 'La raíz pública física (' . $installerDirectory . ') no está contenida en el DocumentRoot (' . $documentRoot . '). El instalador se detiene sin inventar la ruta pública.';
+        return $result;
+    }
+    $relativePath = trim(str_replace(DIRECTORY_SEPARATOR, '/', $relativePath), '/');
+    $result['public_url_path'] = '/' . ($relativePath === '' ? '' : $relativePath . '/');
+
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    if (is_string($host) && $host !== '' && preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host) === 1) {
+        $result['public_url'] = 'https://' . $host . $result['public_url_path'];
+    }
+
+    $result['ok'] = true;
+    return $result;
+}
+
+function crm_install1_read_home_map(string $configDirectory): ?array
+{
+    // Validate the full CRM_INSTALL_HOME_V2 map structurally. A V1, truncated
+    // or mismatched map is considered incomplete: it is never completed by
+    // inference and never overwritten automatically.
     $path = $configDirectory . DIRECTORY_SEPARATOR . 'home_dir.php';
     if (!is_file($path) || is_link($path) || !is_readable($path)) {
         return null;
     }
     $contents = @file_get_contents($path);
-    if (!is_string($contents) || strlen($contents) > 4096
-        || preg_match('/^\/\/ CRM_INSTALL_HOME_V1:([A-Za-z0-9+\/=]+)$/m', $contents, $matches) !== 1) {
+    if (!is_string($contents) || strlen($contents) > 8192
+        || preg_match('/^\/\/ CRM_INSTALL_HOME_V2:([A-Za-z0-9+\/=]+)$/m', $contents, $matches) !== 1) {
         return null;
     }
     $decoded = base64_decode($matches[1], true);
     $settings = is_string($decoded) ? json_decode($decoded, true) : null;
-    $home = is_array($settings) && ($settings['format'] ?? null) === 'CRM_INSTALL_HOME_V1'
-        ? ($settings['home'] ?? null)
-        : null;
-    if (!is_string($home) || $home === '' || $home[0] !== '/') {
+    if (!is_array($settings) || ($settings['format'] ?? null) !== 'CRM_INSTALL_HOME_V2') {
+        return null;
+    }
+
+    $home = $settings['home'] ?? null;
+    if (!is_string($home) || $home === '' || $home[0] !== '/' || strpos($home, "\0") !== false) {
         return null;
     }
     // Validate the submitted path without replacing the value stored by the
     // user with its canonical realpath representation.
-    $resolved = @realpath($home);
-    return is_string($resolved) && is_dir($resolved) ? $home : null;
+    $resolvedHome = @realpath($home);
+    if (!is_string($resolvedHome) || !is_dir($resolvedHome)) {
+        return null;
+    }
+
+    $configDir = $settings['config_dir'] ?? null;
+    if (!is_string($configDir) || $configDir === '' || $configDir[0] !== '/'
+        || strpos($configDir, "\0") !== false) {
+        return null;
+    }
+    if (rtrim($configDir, '/') !== rtrim($home, '/') . '/.config') {
+        return null;
+    }
+
+    $routes = $settings['routes'] ?? null;
+    if (!is_array($routes)) {
+        return null;
+    }
+    foreach (['document_root', 'public_root', 'public_url_path', 'installer_directory'] as $field) {
+        $value = $routes[$field] ?? null;
+        if (!is_string($value) || $value === '' || $value[0] !== '/'
+            || strpos($value, "\0") !== false) {
+            return null;
+        }
+    }
+
+    $detected = crm_install1_detect_routes();
+    if (!$detected['ok']) {
+        return null;
+    }
+    if ($routes['public_root'] !== $detected['public_root']
+        || $routes['document_root'] !== $detected['document_root']
+        || $routes['public_url_path'] !== $detected['public_url_path']
+        || $routes['installer_directory'] !== $detected['installer_directory']) {
+        return null;
+    }
+
+    return $settings;
+}
+
+function crm_install1_read_home_file(string $configDirectory): ?string
+{
+    $map = crm_install1_read_home_map($configDirectory);
+    return $map === null ? null : (string) $map['home'];
 }
 
 function crm_install1_add_diagnostic(array &$diagnostics, string $operation, bool $ok, string $detail): void
@@ -136,38 +249,44 @@ function crm_install1_validate_home_path(string $postedHome, array &$diagnostics
         'exists' => false,
         'path' => null,
         'document_root' => null,
-        'install_directory' => null,
-        'script_name' => null,
+        'public_root' => null,
+        'public_url_path' => null,
+        'public_url' => null,
+        'installer_directory' => null,
         'error' => null,
     ];
 
-    $documentRootValue = $_SERVER['DOCUMENT_ROOT'] ?? null;
-    $resolvedDocumentRoot = is_string($documentRootValue) && $documentRootValue !== ''
-        ? realpath($documentRootValue)
-        : false;
-    $result['document_root'] = is_string($resolvedDocumentRoot) ? $resolvedDocumentRoot : null;
-    $scriptName = parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
-    $result['script_name'] = is_string($scriptName) ? $scriptName : null;
-    $installDirectory = realpath(__DIR__);
-    $result['install_directory'] = is_string($installDirectory) ? $installDirectory : null;
+    $routes = crm_install1_detect_routes();
+    $result['document_root'] = $routes['document_root'];
+    $result['public_root'] = $routes['public_root'];
+    $result['public_url_path'] = $routes['public_url_path'];
+    $result['public_url'] = $routes['public_url'];
+    $result['installer_directory'] = $routes['installer_directory'];
 
+    $documentRootValue = $_SERVER['DOCUMENT_ROOT'] ?? null;
     crm_install1_add_diagnostic(
         $diagnostics,
-        'Resolver DocumentRoot: ' . (is_string($documentRootValue) ? $documentRootValue : '(vacío)'),
-        is_string($resolvedDocumentRoot),
-        is_string($resolvedDocumentRoot) ? 'DocumentRoot resuelto a ' . $resolvedDocumentRoot . '.' : 'DOCUMENT_ROOT falta o no apunta a un directorio existente.'
+        'Resolver DocumentRoot: ' . (is_string($documentRootValue) && $documentRootValue !== '' ? $documentRootValue : '(vacío)'),
+        $routes['document_root'] !== null,
+        $routes['document_root'] !== null
+            ? 'DocumentRoot resuelto a ' . $routes['document_root'] . '.'
+            : 'DOCUMENT_ROOT falta o no apunta a un directorio existente.'
     );
     crm_install1_add_diagnostic(
         $diagnostics,
         'Resolver directorio del instalador: ' . __DIR__,
-        is_string($installDirectory) && is_dir($installDirectory),
-        is_string($installDirectory) ? 'directorio físico confirmado.' : 'no se pudo resolver como directorio físico.'
+        $routes['installer_directory'] !== null,
+        $routes['installer_directory'] !== null
+            ? 'raíz pública física confirmada.'
+            : 'no se pudo resolver como directorio físico.'
     );
     crm_install1_add_diagnostic(
         $diagnostics,
-        'Resolver ruta pública: ' . (is_string($_SERVER['SCRIPT_NAME'] ?? null) ? $_SERVER['SCRIPT_NAME'] : '(vacía)'),
-        is_string($scriptName) && $scriptName !== '' && $scriptName[0] === '/',
-        is_string($scriptName) && $scriptName !== '' && $scriptName[0] === '/' ? 'ruta pública válida.' : 'no se pudo resolver la ruta pública de instalador1.'
+        'Resolver raíz pública y camino público: ' . (string) ($routes['public_root'] ?? ''),
+        $routes['ok'],
+        $routes['ok']
+            ? 'raíz pública contenida en DocumentRoot; camino público ' . $routes['public_url_path'] . '.'
+            : (string) $routes['error']
     );
 
     if ($postedHome === '' || $postedHome[0] !== '/' || strpos($postedHome, "\0") !== false) {
@@ -230,17 +349,17 @@ function crm_install1_validate_home_path(string $postedHome, array &$diagnostics
             : 'el directorio no existe; su padre existe y el usuario deberá crearlo antes de continuar.'
     );
 
-    if (!is_string($resolvedDocumentRoot)) {
+    if ($result['document_root'] === null) {
         $result['error'] = 'No se pudo resolver DocumentRoot para validar que HOME quede fuera del área pública.';
         return $result;
     }
-    if (!is_string($scriptName) || $scriptName === '' || $scriptName[0] !== '/') {
-        $result['error'] = 'No se pudo resolver la ruta pública efectiva de instalador1.';
+    if (!$routes['ok']) {
+        $result['error'] = (string) $routes['error'];
         return $result;
     }
 
-    $isPublicHome = $result['path'] === $resolvedDocumentRoot
-        || str_starts_with($result['path'], $resolvedDocumentRoot . DIRECTORY_SEPARATOR);
+    $isPublicHome = $result['path'] === $result['document_root']
+        || str_starts_with($result['path'], $result['document_root'] . DIRECTORY_SEPARATOR);
     crm_install1_add_diagnostic(
         $diagnostics,
         'Comprobar HOME fuera de DocumentRoot',
@@ -343,6 +462,24 @@ function crm_install1_status_checks(?string $home): array
 
 function crm_install1_save_home_file(string $configDirectory, string $home, array $routes, array &$diagnostics): bool
 {
+    $mapRoutes = [
+        'document_root' => $routes['document_root'] ?? null,
+        'public_root' => $routes['public_root'] ?? null,
+        'public_url_path' => $routes['public_url_path'] ?? null,
+        'installer_directory' => $routes['installer_directory'] ?? null,
+    ];
+    foreach ($mapRoutes as $field => $value) {
+        if (!is_string($value) || $value === '' || $value[0] !== '/') {
+            crm_install1_add_diagnostic(
+                $diagnostics,
+                'Validar campo routes.' . $field,
+                false,
+                'la ruta de instalación no se pudo resolver; no se escribió home_dir.php.'
+            );
+            return false;
+        }
+    }
+
     if (!crm_install1_prepare_install_directory($configDirectory, $diagnostics)) {
         return false;
     }
@@ -351,12 +488,16 @@ function crm_install1_save_home_file(string $configDirectory, string $home, arra
     $remoteIp = is_string($remoteAddress) && filter_var($remoteAddress, FILTER_VALIDATE_IP) !== false
         ? $remoteAddress
         : null;
+    // Instalador1 writes only the base fields of CRM_INSTALL_HOME_V2.
+    // Instalador2 completes storage_dir, releases and active_release later
+    // with an atomic update, preserving these fields.
     $settings = [
-        'format' => 'CRM_INSTALL_HOME_V1',
+        'format' => 'CRM_INSTALL_HOME_V2',
         'home' => $home,
+        'config_dir' => rtrim($home, '/') . '/.config',
+        'routes' => $mapRoutes,
         'remote_ip' => $remoteIp,
         'created_at' => gmdate('Y-m-d\TH:i:s\Z'),
-        'routes' => $routes,
     ];
     $json = json_encode($settings, JSON_UNESCAPED_SLASHES);
     if (!is_string($json)) {
@@ -365,7 +506,7 @@ function crm_install1_save_home_file(string $configDirectory, string $home, arra
     }
     crm_install1_add_diagnostic($diagnostics, 'Codificar registro de rutas', true, 'contenido generado.');
     $path = $configDirectory . DIRECTORY_SEPARATOR . 'home_dir.php';
-    $contents = "<?php\nhttp_response_code(404);\nexit;\n// NO MODIFICAR ESTE COMENTARIO: CRM_INSTALL_HOME_V1 contiene la configuración de rutas del instalador.\n// CRM_INSTALL_HOME_V1:" . base64_encode($json) . "\n";
+    $contents = "<?php\nhttp_response_code(404);\nexit;\n// NO MODIFICAR ESTE COMENTARIO: CRM_INSTALL_HOME_V2 contiene la configuración de rutas del instalador.\n// CRM_INSTALL_HOME_V2:" . base64_encode($json) . "\n";
     $handle = @fopen($path, 'x+b');
     if ($handle === false) {
         crm_install1_add_diagnostic(
@@ -526,23 +667,28 @@ function crm_install1_env_defaults(): array
     ];
 }
 
+function crm_install1_public_url_path(): ?string
+{
+    $map = crm_install1_read_home_map(__DIR__ . DIRECTORY_SEPARATOR . '.config');
+    if ($map !== null) {
+        return (string) $map['routes']['public_url_path'];
+    }
+    $routes = crm_install1_detect_routes();
+    return $routes['ok'] ? $routes['public_url_path'] : null;
+}
+
 function crm_install1_app_url(): string
 {
     $host = $_SERVER['HTTP_HOST'] ?? '';
     if (!is_string($host) || $host === '' || preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host) !== 1) {
         return '';
     }
-    $scheme = crm_install1_https() ? 'https' : 'http';
-    $script = parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
-    $basePath = '';
-    if (is_string($script) && $script !== '' && $script[0] === '/') {
-        $directory = str_replace('\\', '/', dirname($script));
-        if (strtolower(basename($directory)) === 'instalador1') {
-            $directory = dirname($directory);
-        }
-        $basePath = $directory === '/' || $directory === '.' ? '' : rtrim($directory, '/');
+    $publicUrlPath = crm_install1_public_url_path();
+    if (!is_string($publicUrlPath) || $publicUrlPath === '' || $publicUrlPath[0] !== '/'
+        || substr($publicUrlPath, -1) !== '/') {
+        return '';
     }
-    return $scheme . '://' . $host . $basePath . '/index.php';
+    return 'https://' . $host . $publicUrlPath . 'index.php';
 }
 
 function crm_install1_env_select_options(): array
@@ -931,14 +1077,23 @@ function crm_install1_crypto_validate_data(array $data): ?string
         return 'active_key_id inválido en .crypto.';
     }
     $keys = $data['keys'] ?? null;
-    if (!is_array($keys) || $keys === [] || !array_key_exists($active, $keys)) {
+    if (!is_array($keys) || $keys === []) {
         return 'La colección keys de .crypto es inválida o no contiene la clave activa.';
     }
+    $normalizedKeys = [];
     foreach ($keys as $id => $key) {
-        if (!is_string($id) || preg_match('/^[A-Za-z0-9_-]{1,32}$/', $id) !== 1
+        // json_decode() converts numeric-looking object keys (for example the
+        // generated id "36169095") to integer array keys. Normalize the id to
+        // string before validating its format.
+        $idString = (string) $id;
+        if (preg_match('/^[A-Za-z0-9_-]{1,32}$/', $idString) !== 1
             || !is_string($key) || !crm_install1_crypto_key_valid($key)) {
             return 'Una clave de .crypto no tiene formato válido (base64 de 32 bytes).';
         }
+        $normalizedKeys[$idString] = $key;
+    }
+    if (!array_key_exists($active, $normalizedKeys)) {
+        return 'La colección keys de .crypto es inválida o no contiene la clave activa.';
     }
     return null;
 }
@@ -1118,17 +1273,18 @@ function crm_install1_phase2_url(): string
     if (!is_string($host) || $host === '' || preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host) !== 1) {
         return '';
     }
-    $scheme = crm_install1_https() ? 'https' : 'http';
-    $script = parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
-    $basePath = '';
-    if (is_string($script) && $script !== '' && $script[0] === '/') {
-        $directory = str_replace('\\', '/', dirname($script));
-        if (strtolower(basename($directory)) === 'instalador1') {
-            $directory = dirname($directory);
-        }
-        $basePath = $directory === '/' || $directory === '.' ? '' : rtrim($directory, '/');
+    // The phase 2 URL is built only from routes.public_url_path confirmed and
+    // stored in the map plus the version compiled from version.json; SCRIPT_NAME
+    // is not used to guess the base path.
+    $publicUrlPath = crm_install1_public_url_path();
+    if (!is_string($publicUrlPath) || $publicUrlPath === '' || $publicUrlPath[0] !== '/'
+        || substr($publicUrlPath, -1) !== '/') {
+        return '';
     }
-    return $scheme . '://' . $host . $basePath . '/instalador2/';
+    if (preg_match('/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/D', CRM_INSTALL1_VERSION) !== 1) {
+        return '';
+    }
+    return 'https://' . $host . $publicUrlPath . 'releases/' . CRM_INSTALL1_VERSION . '/instalador2/installer.php';
 }
 
 function crm_install1_render_checks_rows(array $checks): string
@@ -1148,18 +1304,32 @@ function crm_install1_render_checks_rows(array $checks): string
 function crm_install1_render_home_review(string $home, string $csrf, array $checks): void
 {
     $checkRows = crm_install1_render_checks_rows($checks);
-    $documentRootValue = $_SERVER['DOCUMENT_ROOT'] ?? null;
-    $resolvedDocumentRoot = is_string($documentRootValue) && $documentRootValue !== ''
-        ? realpath($documentRootValue)
-        : false;
-    $scriptName = parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
-    $publicPath = is_string($scriptName) ? $scriptName : 'No resuelta';
+    $map = crm_install1_read_home_map(__DIR__ . DIRECTORY_SEPARATOR . '.config');
+    $routes = $map !== null ? $map['routes'] : crm_install1_detect_routes();
+    $documentRoot = is_string($routes['document_root'] ?? null) ? $routes['document_root'] : 'No resuelto';
+    $publicRoot = is_string($routes['public_root'] ?? null) ? $routes['public_root'] : 'No resuelta';
+    $publicUrlPath = is_string($routes['public_url_path'] ?? null) ? $routes['public_url_path'] : 'No resuelto';
+    $installerDirectory = is_string($routes['installer_directory'] ?? null)
+        ? $routes['installer_directory']
+        : __DIR__;
+    $publicUrl = is_string($routes['public_url'] ?? null) ? $routes['public_url'] : '';
+    if ($publicUrl === '') {
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+        if (is_string($host) && $host !== '' && preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host) === 1
+            && is_string($routes['public_url_path'] ?? null)) {
+            $publicUrl = 'https://' . $host . $routes['public_url_path'];
+        } else {
+            $publicUrl = 'No resuelta';
+        }
+    }
     $downloads = rtrim($home, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'descargas';
     $rows = [
         'HOME registrado' => $home,
-        'DocumentRoot' => is_string($resolvedDocumentRoot) ? $resolvedDocumentRoot : 'No resuelto',
-        'Ruta pública de instalador1' => $publicPath,
-        'Directorio físico del instalador' => __DIR__,
+        'Raíz pública física (routes.public_root)' => $publicRoot,
+        'DocumentRoot (routes.document_root)' => $documentRoot,
+        'Camino público (routes.public_url_path)' => $publicUrlPath,
+        'URL pública del CRM' => $publicUrl,
+        'Directorio físico del instalador (routes.installer_directory)' => $installerDirectory,
         'Directorio de descargas' => $downloads,
     ];
     $rowsHtml = '';
@@ -1181,6 +1351,43 @@ function crm_install1_render_home_review(string $home, string $csrf, array $chec
 function crm_install1_home_review(string $home, string $csrf): void
 {
     crm_install1_render_home_review($home, $csrf, crm_install1_status_checks($home));
+}
+
+function crm_install1_render_routes_confirmation(string $home, string $csrf, array $routes, array $checks): void
+{
+    $checkRows = crm_install1_render_checks_rows($checks);
+    $rows = [
+        'HOME privado del CRM' => $home,
+        'Raíz pública física (routes.public_root)' => (string) $routes['public_root'],
+        'DocumentRoot (routes.document_root)' => (string) $routes['document_root'],
+        'Camino público (routes.public_url_path)' => (string) $routes['public_url_path'],
+        'URL pública del CRM' => (string) $routes['public_url'],
+        'Directorio físico del instalador (routes.installer_directory)' => (string) $routes['installer_directory'],
+    ];
+    $rowsHtml = '';
+    foreach ($rows as $label => $value) {
+        $rowsHtml .= '<div class="crypto-row"><span>' . crm_install1_escape($label) . '</span><code>'
+            . crm_install1_escape($value) . '</code></div>';
+    }
+    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>Instalador CRM · Confirmar rutas</title><style>' . crm_install1_render_css() . '</style></head><body><main>'
+        . '<h1>Instalador CRM · Confirmar rutas</h1>'
+        . '<p>Revisá que la raíz pública y la URL pública del CRM coincidan con el acceso real al sitio. '
+        . 'Si no coinciden, detenete y corregí la configuración del servidor antes de continuar.</p>'
+        . '<div class="layout"><section><h2>Rutas y permisos</h2>' . $rowsHtml
+        . '<p>Todavía no se creó <code>.config/home_dir.php</code>. La confirmación explícita registra el mapa '
+        . '<code>CRM_INSTALL_HOME_V2</code>.</p>'
+        . '<form method="post" autocomplete="off">'
+        . '<input type="hidden" name="installer_step" value="verify_home">'
+        . '<input type="hidden" name="csrf" value="' . crm_install1_escape($csrf) . '">'
+        . '<input type="hidden" name="home_path" value="' . crm_install1_escape($home) . '">'
+        . '<input type="hidden" name="confirm_routes" value="1">'
+        . '<button type="submit">Confirmar rutas y crear home_dir.php</button></form>'
+        . '<a class="button-link" href="?">Cancelar</a></section>'
+        . '<aside><h2>Estado de la instalación</h2><table><thead><tr><th scope="col">Requisitos</th>'
+        . '<th scope="col">Resultado</th></tr></thead><tbody>' . $checkRows . '</tbody></table></aside></div>'
+        . '</main></body></html>';
+    exit;
 }
 
 function crm_install1_render_review(
@@ -1575,7 +1782,8 @@ function crm_install1_render(
     array $checks = [],
     ?array $homeForm = null,
     array $diagnostics = [],
-    ?array $homeInstructions = null
+    ?array $homeInstructions = null,
+    ?array $links = null
 ): void
 {
     http_response_code($error === null ? 200 : 403);
@@ -1665,9 +1873,23 @@ function crm_install1_render(
             . '<input id="confirmation" name="confirmation" type="password" inputmode="text" maxlength="64" required autocomplete="off">'
             . '<button type="submit">Validar y continuar</button></form>';
     }
+    $linksHtml = '';
+    if (is_array($links)) {
+        foreach ($links as $href => $label) {
+            if (!is_string($href) || !is_string($label) || $href === '' || $label === '') {
+                continue;
+            }
+            $linksHtml .= '<a class="button-link" href="' . crm_install1_escape($href) . '">'
+                . crm_install1_escape($label) . '</a>';
+        }
+        if ($linksHtml !== '') {
+            $linksHtml = '<p>' . $linksHtml . '</p>';
+        }
+    }
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>Instalador CRM</title><style>' . crm_install1_render_css() . '</style></head><body><main>'
-        . '<h1>Instalador CRM</h1><p>' . $safeMessage . '</p>' . $checkTable . $diagnosticTable . $safeError . $instructions . $form
+        . '<h1>Instalador CRM</h1><p>' . $safeMessage . '</p>' . $checkTable . $diagnosticTable . $safeError
+        . $linksHtml . $instructions . $form
         . '</main></body></html>';
     exit;
 }
@@ -1695,6 +1917,19 @@ if (!session_start()) {
     exit;
 }
 
+// If <raíz pública> is not contained in DOCUMENT_ROOT the installer stops
+// with a clear message; it never invents a URL or physical path.
+$routeDetection = crm_install1_detect_routes();
+if (!$routeDetection['ok']) {
+    http_response_code(400);
+    crm_install1_render(
+        'No se pudo resolver la raíz pública del CRM.',
+        null,
+        '',
+        (string) $routeDetection['error']
+    );
+}
+
 // The marker is checked only at the approved installer1-local path. Its
 // contents are never read before authorization.
 $configDirectory = __DIR__ . DIRECTORY_SEPARATOR . '.config';
@@ -1713,15 +1948,17 @@ $preflightError = $failedChecks === []
     : 'Antes de continuar, resolvé estos requisitos: ' . implode(', ', $failedChecks) . '.';
 $handoff = $_SESSION['installer1_handoff'] ?? null;
 $handoffValid = is_array($handoff)
-    && in_array($handoff['mode'] ?? null, ['clean', 'existing_confirmed'], true)
+    && in_array($handoff['mode'] ?? null, ['initial_setup', 'clean', 'existing_confirmed'], true)
     && is_int($handoff['created_at'] ?? null)
     && time() - $handoff['created_at'] <= 1800;
 
-// A "clean" handoff only authorizes the initial flow, before any configuration
-// is registered. Once previous configuration exists, the single confirmation
-// key is mandatory even while that handoff is still within its time window, so
-// a clean marker must not bypass the key. The "existing_confirmed" handoff is
-// already the result of an accepted key and is preserved to avoid a loop.
+// "initial_setup" is issued only when no previous configuration exists. It
+// stays valid in the same phase 1 session after the installer itself creates
+// home_dir.php, so .env and .crypto can be completed without asking for the
+// confirmation key. A new session on an existing installation has no handoff
+// and must validate the key. Legacy "clean" markers are still invalidated as
+// soon as previous configuration exists. "existing_confirmed" is the result
+// of an accepted key and is preserved to avoid a loop.
 if ($handoffValid && $existingInstallation && ($handoff['mode'] ?? null) === 'clean') {
     unset($_SESSION['installer1_handoff']);
     $handoffValid = false;
@@ -1733,10 +1970,10 @@ if ($handoffValid) {
     $homeFilePath = $configDirectory . DIRECTORY_SEPARATOR . 'home_dir.php';
     if ((file_exists($homeFilePath) || is_link($homeFilePath)) && $savedHome === null) {
         crm_install1_render(
-            'No se pudo leer de forma segura la configuración de HOME existente.',
+            'El archivo .config/home_dir.php existe pero está incompleto o en formato anterior.',
             null,
             '',
-            'No se sobrescribió ningún archivo.'
+            'Se requiere el formato CRM_INSTALL_HOME_V2. No se completó por inferencia ni se sobrescribió ningún archivo.'
         );
     }
 
@@ -1845,12 +2082,50 @@ if ($handoffValid) {
                 $homeInstructions
             );
         }
-        if (!crm_install1_save_home_file($configDirectory, $postedHome, [
+        $routes = [
+            'public_root' => $validation['public_root'],
             'document_root' => $validation['document_root'],
-            'installer_directory' => $validation['install_directory'],
-            'installer_public_path' => $validation['script_name'],
-            'public_base_path' => is_string($validation['script_name']) ? dirname($validation['script_name']) : null,
-        ], $diagnostics)) {
+            'public_url_path' => $validation['public_url_path'],
+            'public_url' => $validation['public_url'],
+            'installer_directory' => $validation['installer_directory'],
+        ];
+        if ($routes['public_root'] === null || $routes['document_root'] === null
+            || $routes['public_url_path'] === null || $routes['installer_directory'] === null) {
+            crm_install1_render(
+                'No se pudo resolver la raíz pública y el camino público del CRM.',
+                null,
+                '',
+                'El instalador se detiene sin crear home_dir.php; verificá DOCUMENT_ROOT y el despliegue de instalador.php en la raíz pública.',
+                crm_install1_status_checks($postedHome),
+                null,
+                $diagnostics,
+                $homeInstructions
+            );
+        }
+        if ($routes['public_url'] === null) {
+            crm_install1_render(
+                'No se pudo construir la URL pública del CRM con HTTPS.',
+                null,
+                '',
+                'El instalador se detiene sin crear home_dir.php; verificá HTTP_HOST y el acceso HTTPS.',
+                crm_install1_status_checks($postedHome),
+                null,
+                $diagnostics,
+                $homeInstructions
+            );
+        }
+        $confirmRoutes = $_POST['confirm_routes'] ?? null;
+        if (!is_string($confirmRoutes) || $confirmRoutes !== '1') {
+            // Explicit confirmation of public_root/document_root/public_url_path
+            // and the HTTPS public URL is required before creating the map.
+            crm_install1_render_routes_confirmation(
+                $postedHome,
+                (string) ($_SESSION['installer1_csrf'] ?? ''),
+                $routes,
+                crm_install1_status_checks($postedHome)
+            );
+        }
+        if (!crm_install1_save_home_file($configDirectory, $postedHome, $routes, $diagnostics)) {
             $homeFilePath = $configDirectory . DIRECTORY_SEPARATOR . 'home_dir.php';
             crm_install1_render(
                 'No se pudo crear el registro de la ruta en: ' . $homeFilePath,
@@ -1863,17 +2138,22 @@ if ($handoffValid) {
                 $homeInstructions
             );
         }
-        $publicScriptPath = is_string($validation['script_name']) ? $validation['script_name'] : 'No resuelta';
         $checkResults = crm_install1_status_checks($postedHome);
         crm_install1_render(
-            'HOME confirmado y registrado. HOME: ' . $postedHome
-                . ' | DocumentRoot: ' . $validation['document_root']
-                . ' | Ruta pública de instalador1: ' . $publicScriptPath
-                . ' | Directorio físico del instalador: ' . $validation['install_directory'],
+            'HOME y rutas confirmados y registrados (CRM_INSTALL_HOME_V2). HOME: ' . $postedHome
+                . ' | Raíz pública: ' . $routes['public_root']
+                . ' | DocumentRoot: ' . $routes['document_root']
+                . ' | Camino público: ' . $routes['public_url_path']
+                . ' | URL pública del CRM: ' . $routes['public_url']
+                . ' | Directorio físico del instalador: ' . $routes['installer_directory'],
             null,
             '',
             null,
-            $checkResults
+            $checkResults,
+            null,
+            [],
+            null,
+            ['?step=env' => 'Continuar a .env']
         );
     }
 
@@ -1899,7 +2179,7 @@ if (!$existingInstallation) {
         echo 'No se pudo preparar una sesión segura para continuar.';
         exit;
     }
-    $_SESSION['installer1_handoff'] = ['mode' => 'clean', 'created_at' => time()];
+    $_SESSION['installer1_handoff'] = ['mode' => 'initial_setup', 'created_at' => time()];
     $_SESSION['installer1_csrf'] = bin2hex(random_bytes(32));
     $homeForm = $preflightError === null
         ? ['csrf' => $_SESSION['installer1_csrf'], 'value' => '']
@@ -1908,9 +2188,19 @@ if (!$existingInstallation) {
 }
 
 $homeFilePath = $configDirectory . DIRECTORY_SEPARATOR . 'home_dir.php';
-$privateHome = (file_exists($homeFilePath) || is_link($homeFilePath))
+$existingHomeFile = file_exists($homeFilePath) || is_link($homeFilePath);
+$privateHome = $existingHomeFile
     ? crm_install1_read_home_file($configDirectory)
     : null;
+if ($existingHomeFile && $privateHome === null) {
+    // A V1 or incomplete map is never completed by inference or overwritten.
+    crm_install1_render(
+        'El archivo .config/home_dir.php existe pero está incompleto o en formato anterior.',
+        null,
+        '',
+        'Se requiere el formato CRM_INSTALL_HOME_V2. No se completó por inferencia ni se sobrescribió; se detuvo la instalación.'
+    );
+}
 $keyDirectory = is_string($privateHome) ? crm_install1_prepare_key_directory($privateHome) : null;
 if ($keyDirectory === null) {
     crm_install1_render(

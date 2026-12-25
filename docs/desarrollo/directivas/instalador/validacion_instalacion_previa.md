@@ -31,9 +31,9 @@
 
 ## Transferencia a instalador2
 
-- Instalador1 redirige a la URL de instalador2 construida desde `routes.public_url_path` confirmado (`.../instalador2/`) y ya no emite `installer1_handoff`.
-- La entrada fija `<raíz pública>/instalador2/index.php` calcula la raíz con `dirname(__DIR__)`, lee el mapa, valida `routes.public_root` y pasa el mapa a la release; las releases se ubican bajo `<raíz pública>/instalador2/releases/<versión>/` y el acceso directo a sus archivos se rechaza. La autorización de sesión usa la clave privada del paso 0 (véase `temp/instalador2_requerimientos.md` §5.2).
-- La `<raíz pública>` debe contener `instalador.php`, `instalador2/` y las entradas públicas de CRM sin mover componentes; instalador1 muestra y confirma esa raíz y `routes.public_url_path` en Rutas y permisos.
+- Instalador1 redirige a la URL versionada de instalador2 construida desde `routes.public_url_path` confirmado y la versión compilada (`releases/<versión>/instalador2/installer.php`) y ya no emite `installer1_handoff`.
+- La entrada pública versionada `<raíz pública>/releases/<versión>/instalador2/installer.php` deriva `<raíz pública>` con un desplazamiento fijo de tres niveles (`dirname(__DIR__, 3)`), sin búsqueda iterativa en ancestros ni `REQUEST_URI`/`SCRIPT_NAME`; lee `<raíz pública>/.config/home_dir.php` con formato `CRM_INSTALL_HOME_V2`, valida que `routes.public_root` coincida con la raíz derivada y continúa con su lógica de fase 2. El despliegue versionado no depende de una entrada puente `<raíz pública>/instalador2/index.php`. El servidor debe permitir HTTP únicamente a `installer.php` dentro de `releases/<versión>/instalador2/` y denegar los archivos internos; las entradas y recursos públicos de CRM bajo `<raíz pública>/releases/<versión>/` se rigen por su contrato público. La autorización de sesión usa la clave privada del paso 0 (véase `temp/instalador2_requerimientos.md` §5.2). **Estado actual:** `WWW/instalador2/releases/0.0.2/installer.php` aún lee `CRM_INSTALL_HOME_V1`; esta resolución y el bloqueo HTTP están pendientes de implementar y verificar.
+- La `<raíz pública>` debe contener `instalador.php`, `releases/<versión>/instalador2/installer.php` y las entradas públicas de CRM en `releases/<versión>/` sin mover componentes; instalador1 muestra y confirma esa raíz y `routes.public_url_path` en Rutas y permisos.
 
 ## Estado
 

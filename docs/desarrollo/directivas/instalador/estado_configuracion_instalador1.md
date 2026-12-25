@@ -14,7 +14,7 @@ Elementos mostrados actualmente:
 
 - Requisitos PHP: PHP 8.0 o superior, extensión ZipArchive, transporte HTTP (cURL o `allow_url_fopen`), sesiones PHP, `random_bytes()`, funciones JSON, funciones Base64, `hash_equals()` y HTTPS efectivo.
 - Directorios: `__DIR__/.config/` del instalador; `<HOME ingresado>/` (creado manualmente por el usuario); `<HOME ingresado>/.config/`; `<HOME ingresado>/.config/install/`; y `<HOME>/descargas/` (implementado localmente; se crea en el paso previo a `.env` y se asegura al mostrar el paso `.env`). El subdirectorio `<HOME>/descargas/<fecha_hora>/` se creará al subir los archivos, no al crear la configuración.
-- Archivos: `__DIR__/.config/home_dir.php` (implementado; formato objetivo `CRM_INSTALL_HOME_V2` con mapa de rutas pendiente de implementación); `.env` en `<HOME>/.config/.env` (implementado localmente); `.crypto` en `<HOME>/.config/.crypto` (implementado localmente). El mapa es la fuente de verdad para `home`, `config_dir`, `routes.public_root`, `routes.public_url_path`, `storage_dir`, `releases` y `active_release`; véase el [contrato de rutas](../../../manual_instalacion.md).
+- Archivos: `__DIR__/.config/home_dir.php` (implementado localmente con formato `CRM_INSTALL_HOME_V2` y mapa de rutas `home`, `config_dir`, `routes.document_root`, `routes.public_root`, `routes.public_url_path`, `routes.installer_directory`; instalador2 completará `storage_dir`, `releases` y `active_release`); `.env` en `<HOME>/.config/.env` (implementado localmente); `.crypto` en `<HOME>/.config/.crypto` (implementado localmente). El mapa es la fuente de verdad para esas rutas; véase el [contrato de rutas](../../../manual_instalacion.md).
 
 ## Paso .env · Estado y ajustes aprobados (2026-12-23)
 
@@ -85,7 +85,7 @@ Los archivos de claves de acceso no forman parte de la condición de configuraci
 - Paso `.env` con pantalla dividida y enlace a `.crypto`.
 - Paso `.crypto` con botón **Crear Crypto y Guardar**; al guardar redirige al menú de revisión.
 - Menú de **Revisión de configuración** pantalla por pantalla: rutas/HOME/descargas, `.env` y `.crypto`.
-- Botón **Cerrar fase 1 y pasar a fase 2**: exige `home_dir.php`, `.env` y `.crypto` válidos, regenera la sesión y redirige a `instalador2/`; ya no emite `installer1_handoff`. Debe exigir además el mapa `CRM_INSTALL_HOME_V2` con `routes.public_root` y `routes.public_url_path` confirmados (pendiente).
+- Botón **Cerrar fase 1 y pasar a fase 2**: exige `home_dir.php`, `.env` y `.crypto` válidos, regenera la sesión y redirige a la URL versionada `https://<sitio><routes.public_url_path>releases/<versión>/instalador2/installer.php`; ya no emite `installer1_handoff`. La versión proviene de `CRM_INSTALL1_VERSION`, inyectada en el empaquetado por `scripts/compilar_instalador1.php` desde `version.json`. El mapa `CRM_INSTALL_HOME_V2` con `routes.public_root` y `routes.public_url_path` confirmados está implementado localmente.
 
 ## Pendientes relacionados
 
