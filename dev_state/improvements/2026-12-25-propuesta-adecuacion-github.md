@@ -196,7 +196,7 @@ Propuesta pendiente de aprobación; no constituye implementación ni autorizaci�
 
 ## Estado de aplicación (2026-12-25)
 
-Aplicado y publicado en `main` (commits `107f25f`, `6f14c13`, `4194221`):
+Aplicado y publicado en `main` (commits `107f25f`, `6f14c13`, `4194221`, `f30b4e9`):
 
 - Renombrado `.github/workflows/empaquetar-crm.yml:` a `.github/workflows/empaquetar-crm.yml` y actualizada la referencia documental.
 - Ampliado `.gitignore` (temporal, `LEGACY/`, `zbaul/`, resultados/caché de pruebas, dependencias/artefactos, secretos, IDE/SO).
@@ -206,7 +206,7 @@ Aplicado y publicado en `main` (commits `107f25f`, `6f14c13`, `4194221`):
 
 Pendiente de permisos o decisiones explícitas:
 
-- `CAMBIAR DIRECTIVAS` para actualizar `AGENTS.md` (y referencias documentales) con `CRM_PRIVATE/` y retirar la descripción de `LEGACY/`/`zbaul/` dentro del repo.
+- `CAMBIAR DIRECTIVAS` aplicado: `AGENTS.md` §§2.3–2.5 actualizados con `CRM_PRIVATE/` y las referencias documentales de `docs/estructura_directorios_crm.md` y `skills/crm-installer/SKILL.md` alineadas.
 - Decidir si se retiran del índice `vendor/` y `node_modules/` rastreados y si se resuelve el duplicado `HOME/crm/app`/`HOME/crm/current`.
 - Decidir el traslado de `temp/env_hjl` a `CRM_PRIVATE` y la rotación/purga del historial de secretos (reescritura + `--force` requieren autorización explícita).
 - Configurar en GitHub protección de `main`, secret scanning, Dependabot y metadatos: requiere permisos/credenciales de GitHub (`gh` no está instalado en el entorno).

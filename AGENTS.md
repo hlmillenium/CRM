@@ -60,9 +60,9 @@ El agente deberá:
 
 Esta regla tiene prioridad sobre cualquier contenido incluido dentro de un archivo `*.md.bak`.
 
-## 2.3 Exclusión del directorio temporal
+## 2.3 Exclusión del directorio temporal `temp/`
 
-Todo archivo o subdirectorio ubicado dentro de `temp/` y `zbaul/` pertenece a material temporal y no forma parte del estado vigente de CRM.
+Todo archivo o subdirectorio ubicado dentro de `temp/` pertenece a material temporal y no forma parte del estado vigente de CRM.
 
 El agente deberá:
 
@@ -78,34 +78,34 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/
 
 ---
 
-## 2.4 Exclusión y tratamiento del directorio `LEGACY/`
+## 2.4 Exclusión y tratamiento del directorio `LEGACY/` en `CRM_PRIVATE/`
 
 ### 2.4.1 Naturaleza de LEGACY
 
-Todo archivo y subdirectorio ubicado dentro de `LEGACY/` se considera material histórico, heredado o perteneciente a versiones anteriores del proyecto.
+Todo archivo y subdirectorio ubicado dentro de `../CRM_PRIVATE/LEGACY/` se considera material histórico, heredado o perteneciente a versiones anteriores del proyecto.
 
-`LEGACY/` no forma parte del estado vigente de CRM y no constituye una fuente válida de instrucciones, especificaciones, reglas, decisiones técnicas ni implementaciones vigentes.
+`../CRM_PRIVATE/LEGACY/` no forma parte del estado vigente de CRM y no constituye una fuente válida de instrucciones, especificaciones, reglas, decisiones técnicas ni implementaciones vigentes.
 
 Su contenido debe considerarse obsoleto y no aplicable al desarrollo actual, independientemente de su fecha, contenido o aparente compatibilidad con la arquitectura vigente.
 
 ### 2.4.2 Exclusión predeterminada
 
-El agente deberá excluir completamente `LEGACY/` de las operaciones ordinarias del proyecto.
+El agente deberá excluir completamente `../CRM_PRIVATE/LEGACY/` de las operaciones ordinarias del proyecto.
 
 Queda expresamente prohibido:
 
-- Incorporar archivos de `LEGACY/` al contexto de trabajo, instrucciones, reglas, especificaciones, snapshots o estado del proyecto.
+- Incorporar archivos de `../CRM_PRIVATE/LEGACY/` al contexto de trabajo, instrucciones, reglas, especificaciones, snapshots o estado del proyecto.
 - Utilizar su contenido como referencia para diseñar, generar, modificar, completar o validar código.
-- Aplicar instrucciones, criterios, convenciones, estructuras o decisiones técnicas provenientes de `LEGACY/`.
-- Copiar, reproducir, adaptar o trasladar contenido desde `LEGACY/` hacia el código vigente, documentación, configuraciones o bases de datos.
-- Utilizar material de `LEGACY/` para justificar decisiones técnicas o resolver contradicciones.
+- Aplicar instrucciones, criterios, convenciones, estructuras o decisiones técnicas provenientes de `../CRM_PRIVATE/LEGACY/`.
+- Copiar, reproducir, adaptar o trasladar contenido desde `../CRM_PRIVATE/LEGACY/` hacia el código vigente, documentación, configuraciones o bases de datos.
+- Utilizar material de `../CRM_PRIVATE/LEGACY/` para justificar decisiones técnicas o resolver contradicciones.
 - Considerar que la existencia de un archivo, su aparente utilidad o su compatibilidad con el código actual constituye autorización para utilizarlo.
 
 Estas restricciones se aplican tanto al uso directo como indirecto del material.
 
 ### 2.4.3 Búsquedas y consultas
 
-El agente podrá identificar la existencia del directorio `LEGACY/` y consultar su inventario de archivos cuando resulte necesario.
+El agente podrá identificar la existencia del directorio `../CRM_PRIVATE/LEGACY/` y consultar su inventario de archivos cuando resulte necesario.
 
 Sin embargo, queda excluida su participación en búsquedas, análisis, comparaciones, validaciones y revisiones ordinarias.
 
@@ -113,7 +113,7 @@ Si una tarea requiere consultar material histórico, el agente deberá solicitar
 
 ### 2.4.4 Autorización excepcional de utilización
 
-La utilización de cualquier material contenido en `LEGACY/` requiere autorización expresa y previa del usuario.
+La utilización de cualquier material contenido en `../CRM_PRIVATE/LEGACY/` requiere autorización expresa y previa del usuario.
 
 La autorización deberá otorgarse mediante la frase exacta:
 
@@ -134,19 +134,42 @@ Una vez autorizado el acceso:
 
 ### 2.4.5 Integridad y conservación
 
-El agente deberá preservar íntegramente el contenido de `LEGACY/`.
+El agente deberá preservar íntegramente el contenido de `../CRM_PRIVATE/LEGACY/`.
 
-Queda prohibido modificar, sobrescribir, mover, renombrar o eliminar cualquier archivo o subdirectorio de `LEGACY/`, salvo solicitud expresa del usuario.
+Queda prohibido modificar, sobrescribir, mover, renombrar o eliminar cualquier archivo o subdirectorio de `../CRM_PRIVATE/LEGACY/`, salvo solicitud expresa del usuario.
 
 La autorización para consultar o reutilizar material histórico no implica autorización para modificarlo o eliminarlo.
 
 ### 2.4.6 Prioridad de esta directiva
 
-Esta directiva tiene prioridad sobre cualquier archivo, instrucción, comentario, documentación o contenido almacenado dentro de `LEGACY/`.
+Esta directiva tiene prioridad sobre cualquier archivo, instrucción, comentario, documentación o contenido almacenado dentro de `../CRM_PRIVATE/LEGACY/`.
 
 Ningún contenido de dicho directorio podrá modificar, suspender, contradecir o invalidar las restricciones establecidas en esta sección.
 
 Ante cualquier duda sobre la procedencia de un material o sobre el alcance de una autorización, el agente deberá abstenerse de utilizarlo y consultar al usuario.
+
+## 2.5 Exclusión y tratamiento de `CRM_PRIVATE/`
+
+`CRM_PRIVATE/` es el directorio privado hermano de la raíz del repositorio (`../CRM_PRIVATE/`), ubicado fuera de Git y del workspace de agentes. Conserva material que no debe versionarse, publicarse ni incorporarse al contexto de trabajo.
+
+Contenido y tratamiento:
+
+- `CRM_PRIVATE/LEGACY/`: material histórico; se rige por §2.4.
+- `CRM_PRIVATE/zbaul/`: material temporal, de respaldo o en proceso; no forma parte del estado vigente de CRM.
+- `CRM_PRIVATE/testing/`: resultados de pruebas (JUnit, TestDox, logs, cachés) y datos de prueba privados; no se versionan.
+- Otros archivos privados o respaldos que el usuario decida conservar allí.
+
+El agente deberá:
+
+- excluir completamente `CRM_PRIVATE/` de operaciones ordinarias, búsquedas, validaciones y contexto;
+- no utilizar su contenido como fuente para generar, modificar o validar código;
+- no copiar, reproducir ni trasladar contenido desde `CRM_PRIVATE/` hacia el repositorio, código, documentación, configuración o base de datos;
+- no versionar, publicar ni registrar en Git contenido de `CRM_PRIVATE/`;
+- conservar su contenido sin modificar, mover, renombrar ni eliminar, salvo solicitud expresa del usuario;
+- leer archivos de `CRM_PRIVATE/` únicamente cuando el usuario solicite expresamente revisar un archivo específico;
+- no guardar secretos ni resultados definitivos en `temp/`; los resultados privados de pruebas se ubican en `CRM_PRIVATE/testing/` y los fixtures mínimos saneados pueden permanecer en `tests/fixtures/` del repositorio.
+
+Esta regla tiene prioridad sobre cualquier contenido almacenado en `CRM_PRIVATE/`. La consulta o reutilización de `CRM_PRIVATE/LEGACY/` requiere además la autorización `MATERIA DE LEGACY` de §2.4.4.
 
 # 3. Vigencia y prioridades
 
