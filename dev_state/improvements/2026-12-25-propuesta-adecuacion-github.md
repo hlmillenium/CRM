@@ -193,3 +193,21 @@ Propuesta pendiente de aprobación; no constituye implementación ni autorizaci�
 - **Versión:** cualquier cambio de número en `version.json` requiere `AUTORIZO VERSION NUEVA`.
 - **Decisiones pendientes:** retirar `vendor/`/`node_modules/` del índice, mover `temp/env_hjl` a `CRM_PRIVATE`, purgar el historial con secretos, adoptar ramas/PR y configurar protecciones de GitHub.
 - **Archivos protegidos:** no se modifican SQL, dump, credenciales/archivos protegidos, ni snapshots de `temp/`.
+
+## Estado de aplicación (2026-12-25)
+
+Aplicado y publicado en `main` (commits `107f25f`, `6f14c13`, `4194221`):
+
+- Renombrado `.github/workflows/empaquetar-crm.yml:` a `.github/workflows/empaquetar-crm.yml` y actualizada la referencia documental.
+- Ampliado `.gitignore` (temporal, `LEGACY/`, `zbaul/`, resultados/caché de pruebas, dependencias/artefactos, secretos, IDE/SO).
+- Retirados del índice de Git, conservando copias locales, `LEGACY/`, `zbaul/`, `temp/.gitkeep`, `temp/env_hjl` y los reportes/caché de `HOME/crm/shared/storage/testing/`.
+- Publicados el trabajo pendiente de instalador1/documentación y esta propuesta con su anexo Git.
+- Archivos locales preservados: `../CRM_PRIVATE/LEGACY`, `../CRM_PRIVATE/zbaul`, `temp/env_hjl` y los reportes en `HOME/crm/shared/storage/testing/` (estos dos últimos aún fuera de `CRM_PRIVATE`).
+
+Pendiente de permisos o decisiones explícitas:
+
+- `CAMBIAR DIRECTIVAS` para actualizar `AGENTS.md` (y referencias documentales) con `CRM_PRIVATE/` y retirar la descripción de `LEGACY/`/`zbaul/` dentro del repo.
+- Decidir si se retiran del índice `vendor/` y `node_modules/` rastreados y si se resuelve el duplicado `HOME/crm/app`/`HOME/crm/current`.
+- Decidir el traslado de `temp/env_hjl` a `CRM_PRIVATE` y la rotación/purga del historial de secretos (reescritura + `--force` requieren autorización explícita).
+- Configurar en GitHub protección de `main`, secret scanning, Dependabot y metadatos: requiere permisos/credenciales de GitHub (`gh` no está instalado en el entorno).
+- Crear `SECURITY.md`, `CONTRIBUTING.md`, plantillas, `.editorconfig`, `.gitattributes`, CI y Release por tag según prioridades 2 y 3.
