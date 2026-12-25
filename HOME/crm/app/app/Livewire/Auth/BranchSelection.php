@@ -11,7 +11,7 @@ final class BranchSelection extends Component
 {
     public ?int $selectedBranchId = null;
 
-    /** @var list<array{BRANCH_ID:int,BCH_NAME:string,BCH_CRM:int,BCH_TIMEZONE:string}> */
+    /** @var list<array{BRANCH_ID:int,BCH_NAME:string,DIVISION_ID:int,BCH_TIMEZONE:string}> */
     public array $branches = [];
 
     public function mount(PrivilegeService $privilegeService): void
@@ -40,7 +40,7 @@ final class BranchSelection extends Component
             array_unshift($this->branches, [
                 'BRANCH_ID' => 0,
                 'BCH_NAME' => 'Información Consolidada de CRM Servicio',
-                'BCH_CRM' => 2,
+                'DIVISION_ID' => 2,
                 'BCH_TIMEZONE' => 'America/Argentina/Buenos_Aires',
             ]);
         }
@@ -76,7 +76,7 @@ final class BranchSelection extends Component
         }
         $currentBranches = $privilegeService->activeBranchesFor($user, $privileges);
         if (($privileges['SCOPE'] ?? null) === 'GLOBAL' && $currentBranches !== []) {
-            array_unshift($currentBranches, ['BRANCH_ID' => 0, 'BCH_NAME' => 'Información Consolidada de CRM Servicio', 'BCH_CRM' => 2, 'BCH_TIMEZONE' => 'America/Argentina/Buenos_Aires']);
+            array_unshift($currentBranches, ['BRANCH_ID' => 0, 'BCH_NAME' => 'Información Consolidada de CRM Servicio', 'DIVISION_ID' => 2, 'BCH_TIMEZONE' => 'America/Argentina/Buenos_Aires']);
         }
         $branchIds = array_map(
             static fn (array $branch): int => (int) $branch['BRANCH_ID'],

@@ -67,7 +67,7 @@ final class EnsureCrmContext
             return $this->endSession($request, 'SESSION_INVALID_SCOPE');
         }
         if ($branchId > 0 && !DB::table('GLO_BRANCHES')->where('BRANCH_ID', $branchId)
-            ->where('BCH_CRM', 2)->where('BCH_DISABLED', '0')->exists()) {
+            ->where('DIVISION_ID', 2)->where('BCH_DISABLED', '0')->exists()) {
             return $this->endSession($request, 'SESSION_BRANCH_DISABLED', 'La sucursal seleccionada ya no está disponible.');
         }
         if ($branchId > 0

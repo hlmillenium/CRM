@@ -65,12 +65,16 @@ final class authorization_service_test extends TestCase
     private function branch(int $id, string $code, string $name, string $disabled): array
     {
         return [
-            'BRANCH_ID' => $id, 'BCH_ID' => $code, 'BCH_CRM' => '2', 'BCH_HQ' => '0',
+            'BRANCH_ID' => $id, 'BCH_ID' => $code, 'DIVISION_ID' => '2', 'BCH_HQ' => '0',
             'BCH_COUNTRY' => 'AR', 'BCH_LANGUAGE' => 'ES', 'BCH_NAME' => $name,
             'BCH_ADRESS' => '', 'BCH_CONTACT' => '', 'BCH_TAX_INFO' => '',
             'BCH_DISABLED' => $disabled, 'BCH_TIMEZONE' => 'America/Argentina/Buenos_Aires',
-            'BCH_REFERENCE_CUSTOMERS' => $id, 'BCH_REFERENCE_STK_PR_MODE' => '0',
-            'BCH_REFERENCE_CST_MODE' => '0',
+            'BCH_DEF_CST_MODE' => '0',
+            'BCH_DEF_CST_MAIN' => 0,
+            'BCH_DEF_CST_BAL' => 0,
+            'BCH_DEF_CST_BAL_MODE' => '0',
+            'BCH_DEF_CURRENCY' => 0,
+            'BCH_DEF_CURRENCY_MODE' => '0',
         ];
     }
 

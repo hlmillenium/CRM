@@ -17,7 +17,7 @@ final class authentication_service_test extends TestCase
         DB::table('GLO_BRANCHES')->insert([
             'BRANCH_ID' => 900001,
             'BCH_ID' => 'T001',
-            'BCH_CRM' => 2,
+            'DIVISION_ID' => 2,
             'BCH_HQ' => '0',
             'BCH_COUNTRY' => 'AR',
             'BCH_LANGUAGE' => 'ES',
@@ -27,9 +27,13 @@ final class authentication_service_test extends TestCase
             'BCH_TAX_INFO' => '',
             'BCH_DISABLED' => '0',
             'BCH_TIMEZONE' => 'America/Argentina/Buenos_Aires',
-            'BCH_REFERENCE_CUSTOMERS' => 900001,
-            'BCH_REFERENCE_STK_PR_MODE' => '0',
-            'BCH_REFERENCE_CST_MODE' => '0',
+            'BCH_DEF_STK_PR_MODE' => '0',
+            'BCH_DEF_CST_MODE' => '0',
+            'BCH_DEF_CST_MAIN' => 0,
+            'BCH_DEF_CST_BAL' => 0,
+            'BCH_DEF_CST_BAL_MODE' => '0',
+            'BCH_DEF_CURRENCY' => 0,
+            'BCH_DEF_CURRENCY_MODE' => '0',
         ]);
     }
 

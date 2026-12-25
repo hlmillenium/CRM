@@ -14,7 +14,7 @@ final class AuthorizationService
         $role = (string) $user->getAttribute('ROLE');
         $scope = in_array($role, self::GLOBAL_ROLES, true) ? 'GLOBAL' : 'BRANCH';
         $branchIds = $scope === 'GLOBAL'
-            ? DB::table('GLO_BRANCHES')->where('BCH_CRM', 2)->where('BCH_DISABLED', '0')->pluck('BRANCH_ID')->map(fn ($id): int => (int) $id)->all()
+            ? DB::table('GLO_BRANCHES')->where('DIVISION_ID', 2)->where('BCH_DISABLED', '0')->pluck('BRANCH_ID')->map(fn ($id): int => (int) $id)->all()
             : DB::table('SYS_USER_BRANCHES')->where('USERS_ID', $user->getKey())->where('ACTIVE', '1')->where(fn ($q) => $q->whereNull('VALID_FROM')->orWhere('VALID_FROM', '<=', now()))->where(fn ($q) => $q->whereNull('VALID_UNTIL')->orWhere('VALID_UNTIL', '>=', now()))->pluck('BRANCH_ID')->map(fn ($id): int => (int) $id)->all();
 
         return ['ROLE' => $role, 'SCOPE' => $scope, 'BRANCH_IDS' => $branchIds, 'TABLES' => $this->permissions($user)];
@@ -50,13 +50,13 @@ final class AuthorizationService
 
     public function activeBranchesFor(SysUser $user, array $context): array
     {
-        $query = DB::table('GLO_BRANCHES')->select(['BRANCH_ID', 'BCH_NAME', 'BCH_CRM', 'BCH_TIMEZONE'])->where('BCH_CRM', 2)->where('BCH_DISABLED', '0')->orderBy('BRANCH_ID');
+        $query = DB::table('GLO_BRANCHES')->select(['BRANCH_ID', 'BCH_NAME', 'DIVISION_ID', 'BCH_TIMEZONE'])->where('DIVISION_ID', 2)->where('BCH_DISABLED', '0')->orderBy('BRANCH_ID');
         if (($context['SCOPE'] ?? null) !== 'GLOBAL') {
             $ids = array_values(array_filter(array_map('intval', $context['BRANCH_IDS'] ?? []), fn (int $id): bool => $id > 0));
             if ($ids === []) return [];
             $query->whereIn('BRANCH_ID', $ids);
         }
-        return $query->get()->map(static fn ($branch): array => ['BRANCH_ID' => (int) $branch->BRANCH_ID, 'BCH_NAME' => (string) $branch->BCH_NAME, 'BCH_CRM' => (int) $branch->BCH_CRM, 'BCH_TIMEZONE' => (string) $branch->BCH_TIMEZONE])->all();
+        return $query->get()->map(static fn ($branch): array => ['BRANCH_ID' => (int) $branch->BRANCH_ID, 'BCH_NAME' => (string) $branch->BCH_NAME, 'DIVISION_ID' => (int) $branch->DIVISION_ID, 'BCH_TIMEZONE' => (string) $branch->BCH_TIMEZONE])->all();
     }
 
     private function permissionRows(SysUser $user)
