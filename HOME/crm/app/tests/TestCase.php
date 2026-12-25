@@ -23,7 +23,7 @@ abstract class TestCase extends BaseTestCase
 
         self::assertSame('mysql', DB::connection()->getDriverName());
         self::assertSame('crm_service_test', DB::connection()->getDatabaseName());
-        foreach (['SYS_USERS', 'SYS_USER_GROUPS', 'SYS_USER_BRANCHES', 'SYS_GROUPS', 'SYS_GROUP_PERMISSIONS', 'GLO_BRANCHS', 'SYS_AUDIT_LOGS'] as $table) {
+        foreach (['SYS_USERS', 'SYS_USER_GROUPS', 'SYS_USER_BRANCHES', 'SYS_GROUPS', 'SYS_GROUP_PERMISSIONS', 'GLO_BRANCHES', 'SYS_AUDIT_LOGS'] as $table) {
             self::assertTrue(DB::getSchemaBuilder()->hasTable($table), "Falta la tabla requerida en crm_service_test: {$table}");
         }
 

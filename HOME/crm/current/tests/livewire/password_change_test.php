@@ -24,7 +24,7 @@ final class password_change_test extends TestCase
         $this->crmTestSession = app('session.store');
         $this->crmTestSession->start();
 
-        DB::table('GLO_BRANCHS')->insert([
+        DB::table('GLO_BRANCHES')->insert([
             'BRANCH_ID' => 900001,
             'BCH_ID' => 'T001',
             'BCH_NAME' => 'Sucursal de prueba',

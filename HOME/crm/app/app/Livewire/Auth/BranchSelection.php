@@ -98,7 +98,7 @@ final class BranchSelection extends Component
             'crm.login_pending' => false,
             'crm.last_activity_at' => now()->timestamp,
         ]);
-        $audit->record('BRANCH_SELECTED', 'SECURITY', 'GLO_BRANCHS', 'SUCCESS', ['branch_id' => $branchId], $auditBranchId);
+        $audit->record('BRANCH_SELECTED', 'SECURITY', 'GLO_BRANCHES', 'SUCCESS', ['branch_id' => $branchId], $auditBranchId);
 
         $this->redirectRoute('crm.dashboard', navigate: true);
     }

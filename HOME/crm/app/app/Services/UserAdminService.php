@@ -146,8 +146,8 @@ final class UserAdminService
 
     public function branches(): array
     {
-        $this->authorize('LIST', 'GLO_BRANCHS');
-        return DB::table('GLO_BRANCHS')->where('BCH_CRM', 2)->where('BCH_DISABLED', '0')->orderBy('BCH_NAME')->get()->all();
+        $this->authorize('LIST', 'GLO_BRANCHES');
+        return DB::table('GLO_BRANCHES')->where('BCH_CRM', 2)->where('BCH_DISABLED', '0')->orderBy('BCH_NAME')->get()->all();
     }
 
     public function assignments(int $userId): array
@@ -234,7 +234,7 @@ final class UserAdminService
 
     private function activeServiceBranch(int $branchId): bool
     {
-        return $branchId > 0 && DB::table('GLO_BRANCHS')->where('BRANCH_ID', $branchId)->where('BCH_CRM', 2)->where('BCH_DISABLED', '0')->exists();
+        return $branchId > 0 && DB::table('GLO_BRANCHES')->where('BRANCH_ID', $branchId)->where('BCH_CRM', 2)->where('BCH_DISABLED', '0')->exists();
     }
 
     private function loginExists(string $loginId, mixed $exceptId = null): bool

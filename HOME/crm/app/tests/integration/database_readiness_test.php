@@ -14,7 +14,7 @@ final class database_readiness_test extends TestCase
         }
 
         self::assertSame('mysql', DB::connection()->getDriverName());
-        foreach (['SYS_USERS', 'SYS_USER_GROUPS', 'SYS_GROUPS', 'SYS_GROUP_PERMISSIONS', 'GLO_BRANCHS', 'SYS_AUDIT_LOGS'] as $table) {
+        foreach (['SYS_USERS', 'SYS_USER_GROUPS', 'SYS_GROUPS', 'SYS_GROUP_PERMISSIONS', 'GLO_BRANCHES', 'SYS_AUDIT_LOGS'] as $table) {
             self::assertTrue(DB::getSchemaBuilder()->hasTable($table), "Falta la tabla requerida: {$table}");
         }
     }

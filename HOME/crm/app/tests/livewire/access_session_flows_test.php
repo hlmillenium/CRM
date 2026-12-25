@@ -132,7 +132,7 @@ final class access_session_flows_test extends TestCase
         self::assertSame($branchId, (int) $this->crmTestSession->get('crm.branch_id'));
         self::assertSame($branchId, (int) $this->crmTestSession->get('crm.audit_branch_id'));
         self::assertFalse((bool) $this->crmTestSession->get('crm.login_pending'));
-        self::assertSame(0, DB::table('GLO_BRANCHS')->where('BRANCH_ID', 0)->count());
+        self::assertSame(0, DB::table('GLO_BRANCHES')->where('BRANCH_ID', 0)->count());
         self::assertDatabaseHas('SYS_AUDIT_LOGS', [
             'AUDIT_ACTION' => 'LOGIN_SUCCESS',
             'AUDIT_RESULT' => 'SUCCESS',
@@ -179,7 +179,7 @@ final class access_session_flows_test extends TestCase
         self::assertSame(0, (int) $this->crmTestSession->get('crm.branch_id'));
         self::assertNull($this->crmTestSession->get('crm.audit_branch_id'));
         self::assertFalse((bool) $this->crmTestSession->get('crm.login_pending'));
-        self::assertSame(0, DB::table('GLO_BRANCHS')->where('BRANCH_ID', 0)->count());
+        self::assertSame(0, DB::table('GLO_BRANCHES')->where('BRANCH_ID', 0)->count());
         $audit = DB::table('SYS_AUDIT_LOGS')->where('AUDIT_ACTION', 'BRANCH_SELECTED')->first();
         self::assertNotNull($audit);
         self::assertNull($audit->BRANCH_ID);
@@ -302,7 +302,7 @@ final class access_session_flows_test extends TestCase
     private function createBranch(string $name): int
     {
         $branchId = random_int(910000, 999999);
-        DB::table('GLO_BRANCHS')->insert([
+        DB::table('GLO_BRANCHES')->insert([
             'BRANCH_ID' => $branchId,
             'BCH_ID' => 'T' . random_int(100, 999),
             'BCH_CRM' => 2,

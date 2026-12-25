@@ -14,7 +14,7 @@ final class authentication_service_test extends TestCase
     {
         parent::setUp();
 
-        DB::table('GLO_BRANCHS')->insert([
+        DB::table('GLO_BRANCHES')->insert([
             'BRANCH_ID' => 900001,
             'BCH_ID' => 'T001',
             'BCH_CRM' => 2,

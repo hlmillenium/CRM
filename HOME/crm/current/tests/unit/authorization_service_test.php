@@ -15,7 +15,7 @@ final class authorization_service_test extends TestCase
     {
         parent::setUp();
 
-        DB::table('GLO_BRANCHS')->insert([
+        DB::table('GLO_BRANCHES')->insert([
             $this->branch(900001, 'T001', 'Casa central', '0'),
             $this->branch(900002, 'T002', 'Deshabilitada', '1'),
         ]);
@@ -58,7 +58,7 @@ final class authorization_service_test extends TestCase
         self::assertContains(900001, $branchIds);
         self::assertNotContains(900002, $branchIds);
         self::assertNotEmpty($branches);
-        self::assertSame(['0'], array_values(array_unique(DB::table('GLO_BRANCHS')->whereIn('BRANCH_ID', $branchIds)->pluck('BCH_DISABLED')->all())));
+        self::assertSame(['0'], array_values(array_unique(DB::table('GLO_BRANCHES')->whereIn('BRANCH_ID', $branchIds)->pluck('BCH_DISABLED')->all())));
     }
 
     /** @return array<string, mixed> */
