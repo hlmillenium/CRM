@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: localhost:3306
--- Tiempo de generación: 23-12-2026 a las 08:45:51
+-- Tiempo de generación: 25-12-2026 a las 14:21:57
 -- Versión del servidor: 10.6.28-MariaDB
 -- Versión de PHP: 8.4.29
 
@@ -2152,17 +2152,19 @@ CREATE TABLE `GLO_BRANCHES` (
   `BCH_DEF_CST_BAL_MODE` char(1) NOT NULL COMMENT '0 USE CURRENT BCH, 1 USE PREVIUS BRANCH',
   `BCH_DEF_CURRENCY` bigint(20) UNSIGNED NOT NULL,
   `BCH_DEF_CURRENCY_MODE` char(1) NOT NULL COMMENT '0 USE CURRENT BCH, 1 USE PREVIUS BRANCH',
-  `BCH_NOTES` text DEFAULT NULL
+  `BCH_NOTES` text DEFAULT NULL,
+  `BCH_DEF_CONTACTS` bigint(20) UNSIGNED DEFAULT NULL COMMENT 'BRANCH_ID de la sucursal dueña de la lista de clientes compartida',
+  `BCH_DEF_CONTACTS_MODE` char(1) NOT NULL DEFAULT '0' COMMENT '0 = usar solo clientes propios; 1 = usar lista de BCH_DEF_CONTACTS'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SUCURSALES';
 
 --
 -- Volcado de datos para la tabla `GLO_BRANCHES`
 --
 
-INSERT INTO `GLO_BRANCHES` (`BRANCH_ID`, `BCH_NAME`, `BCH_ID`, `DIVISION_ID`, `BCH_HQ`, `BCH_COUNTRY`, `BCH_LANGUAGE`, `BCH_ADRESS`, `BCH_AR_PROVINCE`, `BCH_AR_COUNTY`, `BCH_AR_DISTRICT`, `BCH_CONTACT`, `BCH_TAX_INFO`, `BCH_CREATION_DT`, `BCH_DISABLED`, `BCH_DISABLED_DT`, `BCH_TIMEZONE`, `BCH_DEF_STK_ITEMS`, `BCH_DEF_STK_IT_MODE`, `BCH_DEF_STK_PRICES`, `BCH_DEF_STK_PR_MODE`, `BCH_DEF_CST_MAIN`, `BCH_DEF_CST_MODE`, `BCH_DEF_CST_BAL`, `BCH_DEF_CST_BAL_MODE`, `BCH_DEF_CURRENCY`, `BCH_DEF_CURRENCY_MODE`, `BCH_NOTES`) VALUES
-(1, 'VENTAS PRINCIPAL', '0007', 1, '1', 'AR', 'ES', '{\r\n  \"calle\": \"Av. Corrientes\",\r\n  \"numero\": \"1500\",\r\n  \"piso\": \"4\",\r\n  \"departamento\": \"B\",\r\n  \"codigo_postal\": \"C1043AAN\",\r\n  \"barrio\": \"San Nicolás\",\r\n  \"localidad\": \"Ciudad Autónoma de Buenos Aires\",\r\n  \"partido_o_departamento\": \"Comuna 1\",\r\n  \"provincia\": \"Ciudad Autónoma de Buenos Aires\",\r\n  \"pais\": \"Argentina\",\r\n  \"coordenadas\": {\r\n    \"latitud\": -34.603722,\r\n    \"longitud\": -58.381592\r\n  }\r\n}\r\n', '', NULL, NULL, '{\r\n  \"nombre\": \"Ejemplo Negocio\",\r\n  \"tel\": \"+54 11 1234-5678\",\r\n  \"horario\": \"Lunes a viernes de 09:00 a 18:00\"\r\n}\r\n\r\n', '{\r\n  \"CONTACTO1\": {\r\n    \"nombre\": \"Ejemplo Negocio\",\r\n    \"tel\": \"+54 11 1234-5678\",\r\n    \"horario\": \"Lunes a viernes de 09:00 a 18:00\"\r\n  },\r\n  \"CONTACTO2\": {\r\n    \"nombre\": \"Ejemplo Negocio\",\r\n    \"tel\": \"+54 11 1234-5678\",\r\n    \"horario\": \"Lunes a viernes de 09:00 a 18:00\"\r\n  }\r\n}', '2026-10-20 20:43:03', '0', NULL, 'America/Argentina/Buenos_Aires', NULL, '0', NULL, '0', 0, '0', 0, '', 0, '', ''),
-(2, 'SERVICE PRINCIPAL ', '0008', 2, '1', 'AR', 'ES', '', '', NULL, NULL, '', '', NULL, '0', NULL, 'America/Argentina/Buenos_Aires', NULL, '0', NULL, '0', 0, '0', 0, '', 0, '', NULL),
-(3, 'SUCURSAL 52', '0052', 2, '0', 'AR', 'ES', '', '', NULL, NULL, '', '', NULL, '0', NULL, 'America/Argentina/Buenos_Aires', NULL, '0', NULL, '0', 0, '0', 0, '', 0, '', NULL);
+INSERT INTO `GLO_BRANCHES` (`BRANCH_ID`, `BCH_NAME`, `BCH_ID`, `DIVISION_ID`, `BCH_HQ`, `BCH_COUNTRY`, `BCH_LANGUAGE`, `BCH_ADRESS`, `BCH_AR_PROVINCE`, `BCH_AR_COUNTY`, `BCH_AR_DISTRICT`, `BCH_CONTACT`, `BCH_TAX_INFO`, `BCH_CREATION_DT`, `BCH_DISABLED`, `BCH_DISABLED_DT`, `BCH_TIMEZONE`, `BCH_DEF_STK_ITEMS`, `BCH_DEF_STK_IT_MODE`, `BCH_DEF_STK_PRICES`, `BCH_DEF_STK_PR_MODE`, `BCH_DEF_CST_MAIN`, `BCH_DEF_CST_MODE`, `BCH_DEF_CST_BAL`, `BCH_DEF_CST_BAL_MODE`, `BCH_DEF_CURRENCY`, `BCH_DEF_CURRENCY_MODE`, `BCH_NOTES`, `BCH_DEF_CONTACTS`, `BCH_DEF_CONTACTS_MODE`) VALUES
+(1, 'VENTAS PRINCIPAL', '0007', 1, '1', 'AR', 'ES', '{\r\n  \"calle\": \"Av. Corrientes\",\r\n  \"numero\": \"1500\",\r\n  \"piso\": \"4\",\r\n  \"departamento\": \"B\",\r\n  \"codigo_postal\": \"C1043AAN\",\r\n  \"barrio\": \"San Nicolás\",\r\n  \"localidad\": \"Ciudad Autónoma de Buenos Aires\",\r\n  \"partido_o_departamento\": \"Comuna 1\",\r\n  \"provincia\": \"Ciudad Autónoma de Buenos Aires\",\r\n  \"pais\": \"Argentina\",\r\n  \"coordenadas\": {\r\n    \"latitud\": -34.603722,\r\n    \"longitud\": -58.381592\r\n  }\r\n}\r\n', '', NULL, NULL, '{\r\n  \"nombre\": \"Ejemplo Negocio\",\r\n  \"tel\": \"+54 11 1234-5678\",\r\n  \"horario\": \"Lunes a viernes de 09:00 a 18:00\"\r\n}\r\n\r\n', '{\r\n  \"CONTACTO1\": {\r\n    \"nombre\": \"Ejemplo Negocio\",\r\n    \"tel\": \"+54 11 1234-5678\",\r\n    \"horario\": \"Lunes a viernes de 09:00 a 18:00\"\r\n  },\r\n  \"CONTACTO2\": {\r\n    \"nombre\": \"Ejemplo Negocio\",\r\n    \"tel\": \"+54 11 1234-5678\",\r\n    \"horario\": \"Lunes a viernes de 09:00 a 18:00\"\r\n  }\r\n}', '2026-10-20 20:43:03', '0', NULL, 'America/Argentina/Buenos_Aires', NULL, '0', NULL, '0', 0, '0', 0, '', 0, '', '', NULL, '0'),
+(2, 'SERVICE PRINCIPAL ', '0008', 2, '1', 'AR', 'ES', '', '', NULL, NULL, '', '', NULL, '0', NULL, 'America/Argentina/Buenos_Aires', NULL, '0', NULL, '0', 0, '0', 0, '', 0, '', NULL, 2, '1'),
+(3, 'SUCURSAL 52', '0052', 2, '0', 'AR', 'ES', '', '', NULL, NULL, '', '', NULL, '0', NULL, 'America/Argentina/Buenos_Aires', NULL, '0', NULL, '0', 0, '0', 0, '', 0, '', NULL, 2, '1');
 
 -- --------------------------------------------------------
 
@@ -6536,7 +6538,7 @@ CREATE TABLE `SYS_DISABLED_BEHAVIOR` (
 --
 
 INSERT INTO `SYS_DISABLED_BEHAVIOR` (`DISABLED_BEHAVIOR_ID`, `TABLE_NAME`, `COLUMN_NAME`, `STATE_0_ACCESS`, `STATE_1_ACCESS`, `STATE_2_ACCESS`, `CONFIRMATION_REQUIRED`, `IS_ACTIVE`, `NOTES`, `CREATED_AT`, `UPDATED_AT`) VALUES
-(1, 'GLO_BRANCHS', 'BCH_DISABLED', 'NORMAL_AUTHORIZATION', 'BLOCK_ALL', 'GLOBAL_ADMIN_ONLY', '1', '1', 'Sucursales CRM Servicio', NULL, NULL),
+(1, 'GLO_BRANCHES', 'BCH_DISABLED', 'NORMAL_AUTHORIZATION', 'BLOCK_ALL', 'GLOBAL_ADMIN_ONLY', '1', '1', 'Sucursales CRM Servicio', NULL, '2026-12-25 14:14:34.470787'),
 (2, 'GLO_BRANCH_TABLES', 'DISABLED', 'NORMAL_AUTHORIZATION', 'BLOCK_ALL', 'GLOBAL_ADMIN_ONLY', '1', '1', 'Configuración por sucursal', NULL, NULL),
 (3, 'GLO_CONTACTS_MAIN', 'CTC_DISABLED', 'NORMAL_AUTHORIZATION', 'BLOCK_ALL', 'GLOBAL_ADMIN_ONLY', '1', '1', 'Contactos principales', NULL, NULL),
 (4, 'GLO_CURRENCY', 'CCY_DISABLED', 'NORMAL_AUTHORIZATION', 'BLOCK_ALL', 'GLOBAL_ADMIN_ONLY', '1', '1', 'Monedas globales', NULL, NULL),
@@ -7742,7 +7744,8 @@ ALTER TABLE `GLO_AR_TIN`
 --
 ALTER TABLE `GLO_BRANCHES`
   ADD PRIMARY KEY (`BRANCH_ID`),
-  ADD KEY `idx_glo_branchs_crm_disabled_hq` (`DIVISION_ID`,`BCH_DISABLED`,`BCH_HQ`);
+  ADD KEY `idx_glo_branchs_crm_disabled_hq` (`DIVISION_ID`,`BCH_DISABLED`,`BCH_HQ`),
+  ADD KEY `fk_glo_branches_def_contacts` (`BCH_DEF_CONTACTS`);
 
 --
 -- Indices de la tabla `GLO_BRANCH_CONFIG`
@@ -9390,7 +9393,8 @@ ALTER TABLE `GLO_AR_NON_TAXES_DOCS_HEADER`
 -- Filtros para la tabla `GLO_BRANCHES`
 --
 ALTER TABLE `GLO_BRANCHES`
-  ADD CONSTRAINT `fk_branch_division` FOREIGN KEY (`DIVISION_ID`) REFERENCES `GLO_DIVISIONS` (`DIVISION_ID`);
+  ADD CONSTRAINT `fk_branch_division` FOREIGN KEY (`DIVISION_ID`) REFERENCES `GLO_DIVISIONS` (`DIVISION_ID`),
+  ADD CONSTRAINT `fk_glo_branches_def_contacts` FOREIGN KEY (`BCH_DEF_CONTACTS`) REFERENCES `GLO_BRANCHES` (`BRANCH_ID`);
 
 --
 -- Filtros para la tabla `GLO_BRANCH_CONFIG`
