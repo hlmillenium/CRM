@@ -1,0 +1,24 @@
+# Normalización de texto
+* text=auto
+
+*.php text
+*.md text
+*.yml text
+*.yaml text
+*.json text
+*.css text
+*.js text
+*.sh text
+*.ps1 text
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Archivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.sqlite binary

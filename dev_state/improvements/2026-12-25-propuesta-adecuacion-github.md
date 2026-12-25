@@ -207,7 +207,14 @@ Aplicado y publicado en `main` (commits `107f25f`, `6f14c13`, `4194221`, `f30b4e
 Pendiente de permisos o decisiones explícitas:
 
 - `CAMBIAR DIRECTIVAS` aplicado: `AGENTS.md` §§2.3–2.5 actualizados con `CRM_PRIVATE/` y las referencias documentales de `docs/estructura_directorios_crm.md` y `skills/crm-installer/SKILL.md` alineadas.
-- Decidir si se retiran del índice `vendor/` y `node_modules/` rastreados y si se resuelve el duplicado `HOME/crm/app`/`HOME/crm/current`.
+- Congelamiento registrado en `AGENTS.md` §3.1.1: sin incremento de versión, tags, Releases ni cambios en el contenido de los ZIP mientras la primera versión esté en desarrollo.
+- Decidir si se retiran del índice `vendor/` y `node_modules/` rastreados y si se resuelve el duplicado `HOME/crm/app`/`HOME/crm/current` (no ejecutado: cambiaría el contenido de los ZIP).
 - Decidir el traslado de `temp/env_hjl` a `CRM_PRIVATE` y la rotación/purga del historial de secretos (reescritura + `--force` requieren autorización explícita).
-- Configurar en GitHub protección de `main`, secret scanning, Dependabot y metadatos: requiere permisos/credenciales de GitHub (`gh` no está instalado en el entorno).
-- Crear `SECURITY.md`, `CONTRIBUTING.md`, plantillas, `.editorconfig`, `.gitattributes`, CI y Release por tag según prioridades 2 y 3.
+- Configurar en GitHub protección de `main`, secret scanning y metadatos: requiere permisos/credenciales de GitHub (`gh` no está instalado en el entorno). Dependabot se configura desde `.github/dependabot.yml`.
+
+Completado el 2026-12-25:
+
+- `SECURITY.md`, `CONTRIBUTING.md`, plantillas de PR/issues, `CODEOWNERS`, `.editorconfig`, `.gitattributes` y `.github/dependabot.yml`.
+- Workflow de CI `.github/workflows/ci.yml` con MariaDB efímero, importación del dump en base de prueba, `php artisan test` y publicación de reportes como artifact.
+- `README.md` actualizado a la estructura real del repositorio.
+- Workflow de empaquetado sin cambios de contenido en los ZIP.

@@ -1,0 +1,9 @@
+# Responsable predeterminado del repositorio
+* @hlmillenium
+
+# Directorios sensibles
+/AGENTS.md       @hlmillenium
+/version.json    @hlmillenium
+/database/       @hlmillenium
+/.github/        @hlmillenium
+/scripts/        @hlmillenium

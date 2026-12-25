@@ -182,6 +182,12 @@ Esta regla tiene prioridad sobre cualquier contenido almacenado en `CRM_PRIVATE/
 - Las tablas vacías no quedan automáticamente autorizadas para eliminación o modificación. Se mantienen las restricciones SQL, la protección del dump y las autorizaciones específicas de código, pruebas, workflows y hosting.
 - Esta aclaración prevalece sobre referencias históricas contradictorias acerca del estado de los entornos; no autoriza por sí misma cambios de aplicación, SQL, datos, versión oficial ni despliegues.
 
+### 3.1.1 Congelamiento de la primera versión — 2026-12-25
+
+- La primera versión de CRM todavía no está terminada. No incrementar `version.json`, no crear tags de versión ni GitHub Releases mientras continúe esta etapa.
+- No modificar el contenido de los ZIP de empaquetado (`instalador.zip`, `crm.zip`, `paquete_crm.zip`) ni reestructurar los archivos que incluyen. Las mejoras de empaquetado se limitan a documentación, validaciones y metadatos externos que no alteren su contenido.
+- Esta directiva no autoriza por sí misma cambios de código, SQL ni despliegues.
+
 ## 3.2 Aclaración vigente de continuidad — 2026-11-17
 Los documentos 00–16 entregados por el usuario son la referencia vigente para las decisiones de arquitectura. Esta aclaración distingue el diseño objetivo del código existente y prevalece sobre afirmaciones históricas contradictorias de este archivo.
 
