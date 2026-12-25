@@ -16,6 +16,8 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->usePublicPath(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public');
+        $this->withoutVite();
 
         if (!$this->usesCrmDatabaseTransaction) {
             return;

@@ -9,7 +9,7 @@
 
         <label for="contrasena">Contraseña</label>
         <div x-data="{ visible: false }">
-            <input id="contrasena" name="contrasena" x-bind:type="visible ? 'text' : 'password'"
+            <input id="contrasena" name="contrasena" type="password" x-bind:type="visible ? 'text' : 'password'"
                    wire:model="password" autocomplete="current-password" required
                    @error('password') aria-invalid="true" aria-describedby="error-contrasena" @enderror>
             <button type="button" x-on:click="visible = !visible"

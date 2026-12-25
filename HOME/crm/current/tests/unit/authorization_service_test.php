@@ -31,8 +31,8 @@ final class authorization_service_test extends TestCase
     public function test_explicit_deny_prevails_over_allow(): void
     {
         DB::table('SYS_GROUP_PERMISSIONS')->insert([
-            ['GROUP_ID' => 1, 'RESOURCE' => 'SYS_USERS', 'ACTION' => 'LIST', 'EFFECT' => 'ALLOW', 'SCOPE' => 'GLOBAL'],
-            ['GROUP_ID' => 1, 'RESOURCE' => 'SYS_USERS', 'ACTION' => 'LIST', 'EFFECT' => 'DENY', 'SCOPE' => 'GLOBAL'],
+            ['GROUP_ID' => 1, 'RESOURCE' => 'SYS_USERS', 'ACTION' => 'LIST', 'EFFECT' => 'ALLOW', 'SCOPE' => 'GLOBAL', 'BRANCH_ID' => 900001],
+            ['GROUP_ID' => 1, 'RESOURCE' => 'SYS_USERS', 'ACTION' => 'LIST', 'EFFECT' => 'DENY', 'SCOPE' => 'GLOBAL', 'BRANCH_ID' => 900001],
         ]);
 
         self::assertFalse(app(AuthorizationService::class)->allows($this->sysUser(), 'SYS_USERS', 'LIST'));
@@ -42,7 +42,7 @@ final class authorization_service_test extends TestCase
     public function test_undeclared_permission_is_denied(): void
     {
         DB::table('SYS_GROUP_PERMISSIONS')->insert([
-            'GROUP_ID' => 1, 'RESOURCE' => 'SYS_USERS', 'ACTION' => 'READ', 'EFFECT' => 'ALLOW', 'SCOPE' => 'GLOBAL',
+            'GROUP_ID' => 1, 'RESOURCE' => 'SYS_USERS', 'ACTION' => 'READ', 'EFFECT' => 'ALLOW', 'SCOPE' => 'GLOBAL', 'BRANCH_ID' => 900001,
         ]);
 
         self::assertFalse(app(AuthorizationService::class)->allows($this->sysUser(), 'SYS_USERS', 'DELETE'));

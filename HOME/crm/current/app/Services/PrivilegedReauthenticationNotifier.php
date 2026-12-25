@@ -14,7 +14,7 @@ final class PrivilegedReauthenticationNotifier
         try {
             DB::transaction(function () use ($pausedUserId, $requestId): void {
                 $pausedUser = DB::table('SYS_USERS')
-                    ->select(['USERS_ID', 'LOGIN_ID', 'NAME', 'ROLE'])
+                    ->select(['USERS_ID', 'LOGIN_ID', 'NAME', 'ROLE', 'BRANCH_ID'])
                     ->where('USERS_ID', $pausedUserId)
                     ->first();
                 if ($pausedUser === null) {
@@ -41,7 +41,7 @@ final class PrivilegedReauthenticationNotifier
                     $emailRequestId = (string) Str::uuid();
                     $taskId = DB::table('SYS_USER_TASKS')->insertGetId([
                         'ASSIGNED_TO_USERS_ID' => (int) $administrator->USERS_ID,
-                        'BRANCH_ID' => null,
+                        'BRANCH_ID' => (int) $pausedUser->BRANCH_ID,
                         'CREATOR_TYPE' => 'SYSTEM',
                         'CREATOR_COMPONENT' => 'AUTH',
                         'CREATOR_EVENT' => 'PRIVILEGED_REAUTHENTICATION_FAILED',
