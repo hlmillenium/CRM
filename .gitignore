@@ -1,2 +1,33 @@
 # Material temporal: no forma parte del estado vigente y no se versiona.
 /temp/
+
+# Material histórico/privado que no debe versionarse dentro del repositorio.
+/LEGACY/
+/zbaul/
+
+# Resultados y caché de pruebas (privados; usar ../CRM_PRIVATE/testing/).
+/HOME/crm/shared/storage/testing/results/
+/HOME/crm/shared/storage/testing/phpunit-cache/
+
+# Dependencias y artefactos generados.
+node_modules/
+vendor/
+*.log
+*.zip
+*.tar.gz
+*.7z
+dist*/
+build/
+
+# Secretos y configuración privada.
+.env
+.env_prod
+.crypto
+*.key
+*.pem
+
+# Herramientas e IDE/SO.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

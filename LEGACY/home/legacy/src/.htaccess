@@ -1,5 +1,0 @@
-SetEnv DB_HOST "localhost"
-SetEnv DB_NAME "c8220_crm"
-SetEnv DB_USER "c8220_crm"
-SetEnv DB_PASS  "1yJOsp9tOEGE"
-SetEnv DB_PORT "3306"
