@@ -120,7 +120,7 @@ Antes de aplicar la transición, revisar referencias, compatibilidad, permisos y
 
 - `WWW/instalador1/instalador.php` contiene el gate autónomo de instalación previa. No tiene helpers PHP externos.
 - `WWW/instalador2/index.php` permanece en el repositorio como selector de releases desde `WWW/instalador2/releases/<versión>/`, leyendo el `version.json` de cada release; el despliegue versionado no depende de una entrada puente `<raíz pública>/instalador2/index.php`.
-- La release local `0.0.2` contiene el diagnóstico nativo anterior. Una copia de trabajo distinta de `preflight.php` y `security.php` se conserva bajo `WWW/instalador2/source/`.
+- La release local `0.0.2` contiene el diagnóstico nativo anterior (`preflight.php` y `security.php`). La copia de trabajo `WWW/instalador2/source/` fue retirada el 2026-12-25: `security.php` era byte-idéntico a la release y `preflight.php` idéntico salvo un comentario, por lo que ambos eran duplicados.
 - El código de instalador se retiró de `HOME/crm/app/installer/`, `HOME/crm/current/installer/` y `WWW/crm/app/installer.php`. La entrada del sitio enlaza a instalador1.
 - En la implementación local actual de instalador1, el HOME registrado se usa directamente como raíz privada y las claves de confirmación se guardan en `<HOME ingresado>/.config/install/`; no deben versionarse. El archivo local `.gitignore` de ese directorio excluye `*.key`. La ubicación definitiva para configuración y claves es `<HOME físico del CRM>/.config/` (`.env` y `.crypto`); véase [estado de configuración de instalador1](desarrollo/directivas/instalador/estado_configuracion_instalador1.md).
 - El wizard completo de instalador2 y la comprobación funcional en un hosting real siguen pendientes.
