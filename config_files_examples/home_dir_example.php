@@ -1,5 +1,23 @@
 <?php
-http_response_code(404);
-exit;
-// NO MODIFICAR ESTE COMENTARIO: CRM_INSTALL_HOME_V2 contiene la configuración de rutas del instalador.
-// CRM_INSTALL_HOME_V2:eyJmb3JtYXQiOiJDUk1fSU5TVEFMTF9IT01FX1YyIiwiaG9tZSI6Ii9ob21lL2hqbC9jcm0iLCJjb25maWdfZGlyIjoiL2hvbWUvaGpsL2NybS8uY29uZmlnIiwicm91dGVzIjp7ImRvY3VtZW50X3Jvb3QiOiIvdmFyL3d3dy9odG1sIiwicHVibGljX3Jvb3QiOiIvdmFyL3d3dy9odG1sL2NybSIsInB1YmxpY191cmxfcGF0aCI6Ii9jcm0vIiwiaW5zdGFsbGVyX2RpcmVjdG9yeSI6Ii92YXIvd3d3L2h0bWwvY3JtIn0sInJlbW90ZV9pcCI6IjEyNy4wLjAuMSIsImNyZWF0ZWRfYXQiOiIyMDI2LTEyLTI1VDE1OjI3OjM2WiJ9
+// Mapa de instalación CRM_INSTALL_HOME_V2 (ejemplo). NO MODIFICAR ESTE ARCHIVO.
+// Solo entrega el mapa a quien lo carga definiendo CRM_INSTALL_MAP;
+// un acceso HTTP directo responde 404 y no expone las rutas.
+if (!defined('CRM_INSTALL_MAP')) {
+    http_response_code(404);
+    exit;
+}
+
+return array (
+  'format' => 'CRM_INSTALL_HOME_V2',
+  'home' => '/home/hjl/crm',
+  'config_dir' => '/home/hjl/crm/.config',
+  'routes' =>
+  array (
+    'document_root' => '/var/www/html',
+    'public_root' => '/var/www/html/crm',
+    'public_url_path' => '/crm/',
+    'installer_directory' => '/var/www/html/crm',
+  ),
+  'remote_ip' => '127.0.0.1',
+  'created_at' => '2026-12-25T15:27:36Z',
+);

@@ -98,13 +98,21 @@ function crm_install1_read_home_map(string $configDirectory): ?array
     if (!is_file($path) || is_link($path) || !is_readable($path)) {
         return null;
     }
-    $contents = @file_get_contents($path);
-    if (!is_string($contents) || strlen($contents) > 8192
-        || preg_match('/^\/\/ CRM_INSTALL_HOME_V2:([A-Za-z0-9+\/=]+)$/m', $contents, $matches) !== 1) {
+    $size = @filesize($path);
+    if (!is_int($size) || $size <= 0 || $size > 8192) {
         return null;
     }
-    $decoded = base64_decode($matches[1], true);
-    $settings = is_string($decoded) ? json_decode($decoded, true) : null;
+    // The map is a PHP file that returns its array only when the loader
+    // defines CRM_INSTALL_MAP first. A direct HTTP request, or any foreign
+    // include, hits the 404 guard and never exposes the routes.
+    if (!defined('CRM_INSTALL_MAP')) {
+        define('CRM_INSTALL_MAP', true);
+    }
+    try {
+        $settings = require $path;
+    } catch (\Throwable $exception) {
+        return null;
+    }
     if (!is_array($settings) || ($settings['format'] ?? null) !== 'CRM_INSTALL_HOME_V2') {
         return null;
     }
@@ -499,14 +507,25 @@ function crm_install1_save_home_file(string $configDirectory, string $home, arra
         'remote_ip' => $remoteIp,
         'created_at' => gmdate('Y-m-d\TH:i:s\Z'),
     ];
-    $json = json_encode($settings, JSON_UNESCAPED_SLASHES);
-    if (!is_string($json)) {
-        crm_install1_add_diagnostic($diagnostics, 'Codificar registro de rutas', false, 'no se pudo generar el contenido JSON.');
+    // The map is a PHP file that returns the array, guarded by a constant
+    // defined by the loader: a direct HTTP request gets 404 and never sees
+    // the routes. No Base64 and no comment parsing on read.
+    $exported = var_export($settings, true);
+    if (!is_string($exported) || $exported === '') {
+        crm_install1_add_diagnostic($diagnostics, 'Generar registro de rutas', false, 'no se pudo generar el contenido del mapa.');
         return false;
     }
-    crm_install1_add_diagnostic($diagnostics, 'Codificar registro de rutas', true, 'contenido generado.');
+    crm_install1_add_diagnostic($diagnostics, 'Generar registro de rutas', true, 'contenido generado.');
     $path = $configDirectory . DIRECTORY_SEPARATOR . 'home_dir.php';
-    $contents = "<?php\nhttp_response_code(404);\nexit;\n// NO MODIFICAR ESTE COMENTARIO: CRM_INSTALL_HOME_V2 contiene la configuración de rutas del instalador.\n// CRM_INSTALL_HOME_V2:" . base64_encode($json) . "\n";
+    $contents = "<?php\n"
+        . "// Mapa de instalación CRM_INSTALL_HOME_V2. NO MODIFICAR ESTE ARCHIVO.\n"
+        . "// Solo entrega el mapa a quien lo carga definiendo CRM_INSTALL_MAP;\n"
+        . "// un acceso HTTP directo responde 404 y no expone las rutas.\n"
+        . "if (!defined('CRM_INSTALL_MAP')) {\n"
+        . "    http_response_code(404);\n"
+        . "    exit;\n"
+        . "}\n\n"
+        . "return " . $exported . ";\n";
     $handle = @fopen($path, 'x+b');
     if ($handle === false) {
         crm_install1_add_diagnostic(
