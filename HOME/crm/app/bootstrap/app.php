@@ -22,10 +22,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Los errores internos no deben exponerse al usuario final.
     })->create();
 
-$homePath = dirname(__DIR__, 2);
-$app->useEnvironmentPath($homePath . '/.config');
+$releasePath = dirname(__DIR__);
+$crmRoot = basename(dirname($releasePath)) === 'releases'
+    ? dirname(dirname($releasePath))
+    : dirname($releasePath);
+$app->useEnvironmentPath($crmRoot . '/.config');
 $app->loadEnvironmentFrom('.env');
-$app->useStoragePath($homePath . '/shared/storage');
-$app->usePublicPath(dirname($homePath) . '/public_html/crm');
+$app->useStoragePath($crmRoot . '/shared/storage');
+$app->usePublicPath(dirname($crmRoot) . '/public_html/crm');
 
 return $app;
