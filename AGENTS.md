@@ -436,11 +436,11 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 - `BRANCH_ID = 0` existe exclusivamente en sesión para la vista consolidada y nunca se persiste en una columna protegida por una FK de sucursal.
 - Antes de crear o corregir una FK se deben validar tipos, signo, tamaño, índices, duplicados y registros huérfanos. `database/cambios7.sql` contiene la política y las consultas de verificación; no autoriza por sí mismo la ejecución de DDL.
 
-## 6.4 Dependencias y empaquetado (aprobado 2026-10-30)
+## 6.4 Dependencias y empaquetado (aprobado 2026-10-30; versiones actualizadas 2026-12-26)
 
-- Antes del empaquetado final se debe validar PHP `>= 8.3`, Laravel 13, Livewire 4, PHPMailer `^7.4` (`>=7.4 <8.0`), PHPUnit 12 para desarrollo y los assets Vite compilados. Esta versión sustituye el requisito anterior de PHPMailer 6.x por los avisos de seguridad publicados para esa rama.
+- Antes del empaquetado final se debe validar PHP `>= 8.4.1`, Laravel 13, Livewire 4, PHPMailer `^7.4` (`>=7.4 <8.0`), PHPUnit 13 para desarrollo y los assets Vite compilados. El mínimo de PHP sube a `>= 8.4.1` porque PHPUnit 13 lo exige en desarrollo. Esta versión sustituye el requisito anterior de PHPMailer 6.x por los avisos de seguridad publicados para esa rama.
 - También deben estar disponibles `PDO`, `pdo_mysql`, `OpenSSL`, `JSON` y `mbstring`.
-- Laravel y Livewire están bloqueados actualmente en `13.48.0` y `4.4.13`; la versión exacta de PHPMailer debe quedar fijada en `composer.lock` y su clase debe poder cargarse.
+- Laravel, Livewire, PHPUnit y `nunomaduro/collision` están bloqueados actualmente en `13.49.0`, `4.4.13`, `13.5.6` y `8.10.0`; sus versiones exactas deben quedar fijadas en `composer.json` (sin rangos `^`) y en `composer.lock`. La versión exacta de PHPMailer debe quedar fijada en `composer.lock` y su clase debe poder cargarse.
 - Vite/npm quedan autorizados únicamente para desarrollo, compilación y empaquetado. El usuario final recibirá `vendor/` y assets compilados y no ejecutará Composer, npm ni Vite.
 - Alpine.js no se cargará dos veces: se utilizará la instancia integrada por Livewire.
 
