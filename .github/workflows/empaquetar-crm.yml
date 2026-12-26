@@ -12,6 +12,21 @@ jobs:
       - name: Descargar código del repositorio
         uses: actions/checkout@v7
 
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql, mbstring, openssl, json, zip, curl, xml
+          coverage: none
+
+      - name: Instalar dependencias PHP (app)
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: HOME/crm/app
+
+      - name: Instalar dependencias PHP (current)
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: HOME/crm/current
+
       - name: Preparar archivos y comprimir
         run: |
           mkdir -p dist_maestro
@@ -21,7 +36,7 @@ jobs:
           zip -r ../../dist_maestro/instalador.zip .
           cd ../..
 
-          zip -r dist_maestro/crm.zip HOME/ WWW/crm/
+          zip -r dist_maestro/crm.zip HOME/ WWW/crm/ -x "*/node_modules/*"
 
           cd dist_maestro
           zip -r ../paquete_crm.zip instalador.php instalador.zip crm.zip
