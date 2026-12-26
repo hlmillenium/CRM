@@ -988,4 +988,11 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - La prueba manual del navegador, la suite integral y la validación de hosting/producción siguen pendientes. No se modificó SQL ni se hizo despliegue.
 - El snapshot vigente es `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.
 
+## 13.12 Sincronización de HOME/crm/app y HOME/crm/current — 2026-12-26
+
+- Se fijó `HOME/crm/app/` como fuente única entre `HOME/crm/app` y `HOME/crm/current` y se sincronizó `current/` desde `app/`; ambos árboles quedaron idénticos (excluyendo `node_modules/`, `vendor/` y `storage/`). `app/bootstrap/app.php` adoptó la lógica *release-aware* de `current` (`basename(...) === 'releases'`), se creó `app/config/view.php` y se alinearon `readme.md` y `tests/README.md`. Publicado en `main` (`d705467`).
+- `HOME/crm/current/version.json` recibió `"desarrollo": true`; el `version.json` de la raíz sigue siendo maestro y las copias (release de instalador2, `app` y `current`) coinciden. Queda pendiente que `scripts/increment_version.ps1` preserve `desarrollo` y los campos desconocidos.
+- La migración de ambos `bootstrap/app.php` al contrato del mapa único (§5.5) con `useEnvironmentPath(CRM_CONFIG_DIR)`, `loadEnvironmentFrom('.env')`, `useStoragePath(CRM_STORAGE_DIR)` y `usePublicPath(CRM_PUBLIC_ROOT)`, más el punto de entrada que define esas constantes, sigue pendiente y requiere autorización separada.
+- Esta sincronización es solo de código y documentación; no autoriza cambios SQL, de esquema, de datos ni despliegues.
+
 // eof
