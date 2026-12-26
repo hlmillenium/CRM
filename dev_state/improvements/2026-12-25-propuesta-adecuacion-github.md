@@ -70,7 +70,7 @@ El estándar propuesto separa tres zonas:
    - en CI, publicar resultados como artifacts del workflow con retención limitada, nunca como commit.
 6. **Decidir dependencias versionadas y duplicado de app**:
    - recomendación: no versionar `vendor/` ni `node_modules/`; generarlos en el empaquetado/CI. El requisito de que el usuario final reciba `vendor/` y assets compilados se cumple igual entregándolos dentro del ZIP de release;
-   - definir una única fuente de verdad entre `HOME/crm/app` y `HOME/crm/current` (hoy duplicados y con `version.json` distinto), y sincronizar las copias derivadas de versión.
+   - definir una única fuente de verdad entre `HOME/crm/app` y `HOME/crm/current` (hoy duplicados y con `version.json` distinto), y sincronizar las copias derivadas de versión. **Resuelto el 2026-12-26:** la fuente única es `HOME/crm/app/`; se sincronizó `current/` ← `app/` (commit `d705467`, publicado en `main`), ambos árboles quedaron idénticos (excluyendo `node_modules/`, `vendor/` y `storage/`) y `current/version.json` recibió `"desarrollo": true`.
 7. **Definir `CRM_PRIVATE/`**:
    - mantenerlo fuera de `CRM_WORK`, con permisos restrictivos (`chmod 700`);
    - nunca copiarlo ni enlazarlo dentro del repo;
@@ -183,7 +183,7 @@ Propuesta pendiente de aprobación; no constituye implementación ni autorizaci�
 
 - `main` = `origin/main` = `7ca0f6c`; cambios locales sin commit: 35 modificados (`M`), 6 nuevos sin rastrear (`??`) y 8.262 borrados (`D`) por el movimiento de `LEGACY/` (8.225) y `zbaul/` (37) a `../CRM_PRIVATE/`; más el archivo de esta propuesta.
 - Rastreados y pesados: `HOME/crm/app/vendor` (8.170), `HOME/crm/current/vendor` (8.338), `HOME/crm/app/node_modules` (904), `HOME/crm/current/node_modules` (904).
-- Copias de versión divergentes: raíz `0.0.2` + `desarrollo: true`; `WWW/instalador2/releases/0.0.2/version.json` y `HOME/crm/app/version.json` con `0.0.2` + `desarrollo: true`; `HOME/crm/current/version.json` con `0.0.2` sin `desarrollo`. `scripts/increment_version.ps1` reescribe `version.json` solo con `version` y por tanto elimina `desarrollo`.
+- Copias de versión divergentes: raíz `0.0.2` + `desarrollo: true`; `WWW/instalador2/releases/0.0.2/version.json` y `HOME/crm/app/version.json` con `0.0.2` + `desarrollo: true`; `HOME/crm/current/version.json` con `0.0.2` sin `desarrollo`. `scripts/increment_version.ps1` reescribe `version.json` solo con `version` y por tanto elimina `desarrollo`. **Actualizado el 2026-12-26:** tras la sincronización del commit `d705467`, `HOME/crm/current/version.json` quedó con `0.0.2` + `desarrollo: true`, por lo que las cuatro copias coinciden; sigue pendiente corregir `scripts/increment_version.ps1` para que preserve `desarrollo` y campos desconocidos.
 - `.github/workflows/empaquetar-crm.yml:` termina en `:`; el empaquetado actual comprime `WWW/instalador2/` completo (con `index.php` y `releases/0.0.2/`) y `HOME/ + WWW/crm/`, sin generar la disposición pública `releases/<versión>/instalador2/installer.php`.
 - `HOME/crm/releases/` no existe en este checkout; `HOME/crm/app`, `HOME/crm/current` y `HOME/crm/shared` son directorios separados.
 
@@ -208,7 +208,7 @@ Pendiente de permisos o decisiones explícitas:
 
 - `CAMBIAR DIRECTIVAS` aplicado: `AGENTS.md` §§2.3–2.5 actualizados con `CRM_PRIVATE/` y las referencias documentales de `docs/estructura_directorios_crm.md` y `skills/crm-installer/SKILL.md` alineadas.
 - Congelamiento registrado en `AGENTS.md` §3.1.1: sin incremento de versión, tags, Releases ni cambios en el contenido de los ZIP mientras la primera versión esté en desarrollo.
-- Decidir si se retiran del índice `vendor/` y `node_modules/` rastreados y si se resuelve el duplicado `HOME/crm/app`/`HOME/crm/current` (no ejecutado: cambiaría el contenido de los ZIP).
+- Decidir si se retiran del índice `vendor/` y `node_modules/` rastreados y el tratamiento del duplicado `HOME/crm/app`/`HOME/crm/current`. **Actualizado el 2026-12-26:** el contenido de ambos árboles ya es idéntico (commit `d705467`, `current/` ← `app/`); queda pendiente solo su tratamiento en el empaquetado (evitar la copia duplicada y `node_modules/` en `crm.zip`) y la retirada de `vendor/`/`node_modules/` del índice.
 - Decidir el traslado de `temp/env_hjl` a `CRM_PRIVATE` y la rotación/purga del historial de secretos (reescritura + `--force` requieren autorización explícita).
 - Configurar en GitHub protección de `main`, secret scanning y metadatos: requiere permisos/credenciales de GitHub (`gh` no está instalado en el entorno). Dependabot se configura desde `.github/dependabot.yml`.
 

@@ -150,3 +150,9 @@ El PHP legado quedó en `home/crm/legacy/src/`; Laravel se ubica en `home/crm/re
 - **Caché/config:** si existe `bootstrap/cache/config.php`, Laravel no relee `.env`; limpiar y regenerar tras cambiar `.env`, rutas o storage. `storage_dir` debe contener `framework/views`, `framework/sessions`, `framework/cache` y `logs` escribibles.
 - **Documentación:** se actualizaron `AGENTS.md` (autorización expresa `CAMBIAR DIRECTIVAS`), directivas de instalador, manuales y estructura; las preguntas abiertas restantes están en `dev_state/questions/2026-12-24-instalador-rutas-y-pendientes.md` y las propuestas en `dev_state/improvements/2026-12-24-mejoras-rutas-documentacion.md`.
 - **Sin cambios SQL en esta actualización.** `WWW/instalador1/instalador.php` y `scripts/compilar_instalador1.php` fueron modificados/creados localmente sin commit. Las pruebas y validaciones en servidor/HTTPS real siguen pendientes.
+
+## Sincronización de `HOME/crm/app` y `HOME/crm/current` — 2026-12-26
+
+- Se fijó `HOME/crm/app/` como **fuente única** y se sincronizó `HOME/crm/current/` desde ella (commit `d705467`, publicado en `main`). Ambos árboles quedaron idénticos (excluyendo `node_modules/`, `vendor/` y `storage/`): `app/bootstrap/app.php` adoptó la lógica *release-aware* de `current` (`basename(...) === 'releases'`), se creó `app/config/view.php` y se alinearon `readme.md` y `tests/README.md`.
+- `HOME/crm/current/version.json` recibió `"desarrollo": true`, por lo que las cuatro copias de versión (raíz, `WWW/instalador2/releases/0.0.2/`, `HOME/crm/app/` y `HOME/crm/current/`) coinciden. Queda pendiente corregir `scripts/increment_version.ps1` para que preserve `desarrollo` y campos desconocidos.
+- Sigue pendiente la migración de ambos `bootstrap/app.php` al mapa único §5.4 (constantes `CRM_CONFIG_DIR`/`CRM_STORAGE_DIR`/`CRM_PUBLIC_ROOT` y el punto de entrada que las define), documentada en `dev_state/questions/2026-12-24-instalador-rutas-y-pendientes.md` §3.15.
