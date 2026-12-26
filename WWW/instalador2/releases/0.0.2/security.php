@@ -25,13 +25,43 @@ function crm_development_read(string $path, bool $private): ?array
     return json_last_error() === JSON_ERROR_NONE && is_array($data) ? $data : null;
 }
 
-function crm_development_config(string $root): ?array
+// Resolves the only paths this gate may read from the validated map:
+// <home>/desarrollo.json and the active release version.json.
+function crm_development_map_paths(array $map): ?array
 {
-    $version = crm_development_read($root . '/current/version.json', false);
-    if (($version['desarrollo'] ?? null) !== true) {
+    $home = $map['home'] ?? null;
+    if (!is_string($home) || $home === '' || $home[0] !== '/' || strpos($home, "\0") !== false) {
         return null;
     }
-    $config = crm_development_read($root . '/desarrollo.json', true);
+    $active = $map['active_release'] ?? null;
+    $releases = $map['releases'] ?? null;
+    if (!is_string($active) || preg_match('/^\d+\.\d+\.\d+$/D', $active) !== 1
+        || !is_array($releases) || !is_array($releases[$active] ?? null)) {
+        return null;
+    }
+    $private = $releases[$active]['private'] ?? null;
+    if (!is_string($private) || $private === '' || $private[0] !== '/'
+        || strpos($private, "\0") !== false) {
+        return null;
+    }
+    return [
+        'development' => rtrim($home, '/') . '/desarrollo.json',
+        'version' => rtrim($private, '/') . '/version.json',
+    ];
+}
+
+function crm_development_config(array $map): ?array
+{
+    $paths = crm_development_map_paths($map);
+    if ($paths === null) {
+        return null;
+    }
+    $version = crm_development_read($paths['version'], false);
+    if (($version['version'] ?? null) !== ($map['active_release'] ?? null)
+        || ($version['desarrollo'] ?? null) !== true) {
+        return null;
+    }
+    $config = crm_development_read($paths['development'], true);
     if (($config['habilitado'] ?? null) !== true
         || !is_string($config['clave_hash'] ?? null)
         || !is_array($config['operaciones'] ?? null)
@@ -50,9 +80,9 @@ function crm_development_config(string $root): ?array
 }
 
 // Call only after HTTPS, CSRF and rate-limit checks at the entry point.
-function crm_development_authorize(string $root, string $operation, string $password): bool
+function crm_development_authorize(array $map, string $operation, string $password): bool
 {
-    $config = crm_development_config($root);
+    $config = crm_development_config($map);
     return $config !== null
         && ($config['operaciones'][$operation] ?? null) === true
         && strlen($password) <= 1024

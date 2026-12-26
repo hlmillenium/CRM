@@ -305,7 +305,7 @@ La paleta predeterminada es `PALETTE_BLUE`. Las paletas alternativas aprobadas s
 - La selección de sucursal se valida contra `GLO_BRANCHES.BCH_CRM = 2`, `BCH_DISABLED` y el alcance de `SYS_USER_BRANCHES`.
 - La administración inicial de usuarios y grupos está implementada en Livewire, pero requiere pruebas contra una copia de desarrollo. La pantalla de acceso visual y el flujo funcional completo quedan planificados para la próxima sesión.
 - `src/template.php` y `src/temp_clear_session.php` fueron eliminados con autorización. No se deben eliminar otros archivos heredados sin una nueva revisión de referencias y reversión.
-- El detalle de preguntas por pantalla se encuentra en `dev_state/questions/2026-11-04-preguntas-pendientes-por-pantalla.md`.
+- El detalle de preguntas por pantalla se encuentra en `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 
 ## Actualización de sesión 2026-11-11
 
@@ -321,7 +321,7 @@ La paleta predeterminada es `PALETTE_BLUE`. Las paletas alternativas aprobadas s
 - Se cerró una ronda de decisiones funcionales sobre login, contraseña, sucursal, vista consolidada, auditoría, errores, menú y plantilla corporativa.
 - La plantilla corporativa solo corresponde a sesiones autenticadas y válidas; login, logout y errores utilizan una interfaz moderna independiente con nombre e imagen de CRM Servicio.
 - Se aprobó el modelo documentado de `SYS_DISABLED_BEHAVIOR` con 18 filas iniciales en el dump actualizado. La aplicación aún no lo consume.
-- Se creó el listado de preguntas pendientes por pantalla en `dev_state/questions/2026-11-12-preguntas-pendientes-por-pantalla.md`.
+- Se creó el listado de preguntas pendientes por pantalla en `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 
 ## Actualización de sesión 2026-11-13
 
@@ -352,4 +352,4 @@ El login de CRM Servicio está listo para pruebas manuales; la suite focalizada 
 - Laravel no debe adivinar rutas: la entrada pública lee el mapa, valida `routes.public_root`, resuelve la release y define constantes (`CRM_PRIVATE_ROOT`, `CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`, `CRM_PUBLIC_URL_PATH`) antes de `bootstrap/app.php`. El bootstrap aplica `useEnvironmentPath(CRM_CONFIG_DIR)`, `loadEnvironmentFrom('.env')`, `useStoragePath(CRM_STORAGE_DIR)` y `usePublicPath(CRM_PUBLIC_ROOT)`; `artisan` y demás entradas cargan el mismo mapa.
 - Caché de Laravel: si existe `bootstrap/cache/config.php`, no se relee `.env`; se debe limpiar y regenerar tras cambiar `.env`, rutas o storage. `storage_dir` debe contener `framework/views`, `framework/sessions`, `framework/cache` y `logs` escribibles.
 - Estado local: instalador1 ya no tiene paso de base de datos ni `db_reviewed.json`; no emite `installer1_handoff` al cerrar fase 1 e implementa localmente el mapa `V2`, la confirmación de rutas y el enlace versionado. Instalador2 implementa localmente el paso 0 con clave privada, sesión propia y bloqueo persistente; la adaptación de instalador2 al mapa `V2` (hoy exige `V1`), las entradas públicas/Laravel, el empaquetado y las constantes de Laravel siguen pendientes de implementación. La prueba del mecanismo de rutas de Laravel 13.48.0 se hizo aislada; falta integración HTTP/CLI en hosting. Los cambios locales están sin commit.
-- Referencias: `docs/manual_instalacion.md`, `docs/estructura_directorios_crm.md`, `docs/desarrollo/directivas/instalador/README.md`, `AGENTS.md` §5.5, `temp/rutas_sin_adivinanza_brainstorm.md`, `temp/instalador2_requerimientos.md` y `temp/instalador2_preguntas.md`.
+- Referencias: `docs/manual_instalacion.md`, `docs/estructura_directorios_crm.md`, `docs/desarrollo/directivas/instalador/README.md`, `AGENTS.md` §5.5, `temp/rutas_sin_adivinanza_brainstorm.md`, `temp/instalador2_requerimientos.md` y `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md`.

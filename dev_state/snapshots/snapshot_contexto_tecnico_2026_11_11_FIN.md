@@ -29,7 +29,7 @@ Construir CRM Servicio como aplicación Laravel nueva sobre la base existente, c
 
 ### Estado y planificación
 
-- `dev_state/questions/2026-11-11-preguntas-pendientes-por-pantalla.md`.
+- `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - `dev_state/improvements/2026-11-11-mejoras-pruebas-y-contexto.md`.
 - Este snapshot.
 
@@ -66,7 +66,7 @@ No se modificaron código funcional PHP, SQL, credenciales ni dependencias gener
 
 ## Pendientes
 
-- Resolver las preguntas por pantalla del archivo `dev_state/questions/2026-11-11-preguntas-pendientes-por-pantalla.md`.
+- Resolver las preguntas por pantalla del archivo `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - Implementar el flujo visual completo de login.
 - Implementar y probar cambio obligatorio de contraseña.
 - Implementar y probar selección de sucursal y vista consolidada.

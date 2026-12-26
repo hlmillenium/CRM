@@ -85,13 +85,13 @@ Conservar el estado técnico y documental de CRM al finalizar la reorganización
 Las preguntas activas están registradas en:
 
 - `dev_state/questions/2026-10-09-pendientes-codigo-servicio.md`
-- `dev_state/questions/preguntas_pendientes_instalador.md`
+- `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md`
 - `dev_state/questions/pregunta_zona_horaria_vista_global.md`
 
 Las sugerencias están registradas en:
 
 - `dev_state/improvements/2026-10-09-mejoras-trabajo-servicio.md`
-- `dev_state/improvements/propuesta_actualizacion_agents.md` (propuesta histórica ya aplicada en `AGENTS.md`)
+- `temp/CAMBIOS_AGENTS.md` (propuesta histórica ya aplicada en `AGENTS.md`)
 
 También queda pendiente confirmar, implementar y validar el siguiente flujo funcional de CRM Servicio después de resolver la base común de autorización y auditoría.
 

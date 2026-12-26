@@ -1,17 +1,17 @@
 # crm_development_authorize
 
-**Estado:** implementada en la release 0.0.2; no invocada por la entrada pública actual.  
+**Estado:** implementada en la release 0.0.2; no invocada por la entrada pública actual. Migrada localmente para recibir el mapa `CRM_INSTALL_HOME_V2` validado.
 **Archivo:** `WWW/instalador2/releases/0.0.2/security.php`.
 
 ## Sintaxis
 
 ```php
-crm_development_authorize(string $root, string $operation, string $password): bool
+crm_development_authorize(array $map, string $operation, string $password): bool
 ```
 
 | Parámetro | Tipo | Descripción |
 | --- | --- | --- |
-| `$root` | string | Ruta privada principal del CRM. |
+| `$map` | array | Mapa `CRM_INSTALL_HOME_V2` validado por el lector de instalador2. |
 | `$operation` | string | Nombre de una operación permitida y habilitada. |
 | `$password` | string | Clave proporcionada para verificar; máximo 1024 bytes. |
 

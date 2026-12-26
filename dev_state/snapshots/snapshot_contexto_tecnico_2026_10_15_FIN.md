@@ -30,8 +30,8 @@ Consolidar el estado de `CRM Servicio` al cierre de la sesión, actualizar la do
 - `specs/spec_roles_rbac.md`
 - `dev_state/manuals/notas_de_desarrollo.md`
 - `dev_state/manuals/diccionario_terminos.md`
-- `dev_state/questions/preguntas_pendientes_instalador.md`
-- `dev_state/questions/2026-10-15-pendientes-actualizacion.md`
+- `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md`
+- `dev_state/questions/2026-10-20-pendientes-actualizacion.md`
 - `dev_state/improvements/2026-10-15-configuracion-sucursales-y-validacion.md`
 
 ## Decisiones vigentes
@@ -66,7 +66,7 @@ Consolidar el estado de `CRM Servicio` al cierre de la sesión, actualizar la do
 - Obtener `ACTUALIZAR SQL` antes de modificar o sincronizar el dump protegido.
 - Implementar las adaptaciones pendientes en `src/` y sus dependencias, con autorización explícita.
 - Confirmar el esquema real y el estado de `CONTENT_TYPE`, `CONTENT`, índices y triggers.
-- Resolver las preguntas registradas en `dev_state/questions/2026-10-15-pendientes-actualizacion.md`.
+- Resolver las preguntas registradas en `dev_state/questions/2026-10-20-pendientes-actualizacion.md`.
 
 ## Próximo paso
 

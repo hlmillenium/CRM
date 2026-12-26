@@ -62,7 +62,7 @@ Los reportes temporales se generarán en `home/crm/shared/storage/testing/`. No 
 
 ## Estado focalizado de acceso y sesión — 2026-11-12
 
-- La última ejecución registrada en `dev_state/snapshots/snapshot_contexto_tecnico_2026-11-12_15-54.md` aprobó 20 pruebas y 167 aserciones en la suite focalizada previa al ajuste del flujo Livewire; la prueba de logout autenticado aprobó 1 prueba y 12 aserciones por separado.
+- La última ejecución registrada en `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_12a.md` aprobó 20 pruebas y 167 aserciones en la suite focalizada previa al ajuste del flujo Livewire; la prueba de logout autenticado aprobó 1 prueba y 12 aserciones por separado.
 - La prueba Livewire del cambio obligatorio de contraseña aún no demuestra la redirección esperada, aunque no reporta errores de validación. El flujo no se considera terminado hasta corregir o explicar el resultado y repetir la suite.
 - La próxima validación debe incluir login inválido `00001`, ausencia de sucursales `0002`, Argon2id con verificación de hashes antiguos, cambio de IP/reautenticación, permisos de pausa y encolado de notificaciones pendientes.
 - Los registros en estado PENDING representan trabajo en cola; no prueban entrega SMTP.

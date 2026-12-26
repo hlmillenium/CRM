@@ -70,7 +70,7 @@ Implementar CRM Servicio como aplicación Laravel 13 nueva sobre la base existen
 
 ## Pendientes
 
-- Resolver las preguntas de `dev_state/questions/2026-11-04-preguntas-pendientes-por-pantalla.md`.
+- Resolver las preguntas de `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - Implementar sesiones simultáneas, cierre confirmado de sesiones y notificaciones.
 - Completar auditoría y `SYS_ERRORLOG` de todos los caminos de error y rollback.
 - Implementar instalador Laravel y verificación posterior.

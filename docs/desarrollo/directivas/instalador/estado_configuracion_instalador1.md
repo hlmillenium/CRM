@@ -14,7 +14,7 @@ Elementos mostrados actualmente:
 
 - Requisitos PHP: PHP 8.0 o superior, extensión ZipArchive, transporte HTTP (cURL o `allow_url_fopen`), sesiones PHP, `random_bytes()`, funciones JSON, funciones Base64, `hash_equals()` y HTTPS efectivo.
 - Directorios: `__DIR__/.config/` del instalador; `<HOME ingresado>/` (creado manualmente por el usuario); `<HOME ingresado>/.config/`; `<HOME ingresado>/.config/install/`; y `<HOME>/descargas/` (implementado localmente; se crea en el paso previo a `.env` y se asegura al mostrar el paso `.env`). El subdirectorio `<HOME>/descargas/<fecha_hora>/` se creará al subir los archivos, no al crear la configuración.
-- Archivos: `__DIR__/.config/home_dir.php` (implementado localmente con formato `CRM_INSTALL_HOME_V2` y mapa de rutas `home`, `config_dir`, `routes.document_root`, `routes.public_root`, `routes.public_url_path`, `routes.installer_directory`; instalador2 completará `storage_dir`, `releases` y `active_release`); `.env` en `<HOME>/.config/.env` (implementado localmente); `.crypto` en `<HOME>/.config/.crypto` (implementado localmente). El mapa es la fuente de verdad para esas rutas; véase el [contrato de rutas](../../../manual_instalacion.md).
+- Archivos: `__DIR__/.config/home_dir.php` (implementado localmente con formato `CRM_INSTALL_HOME_V2` y mapa de rutas `home`, `config_dir`, `routes.document_root`, `routes.public_root`, `routes.public_url_path`, `routes.installer_directory`; instalador2 completa `storage_dir`, `releases` y `active_release` mediante helper atómico local, pendiente de invocar en el flujo); `.env` en `<HOME>/.config/.env` (implementado localmente); `.crypto` en `<HOME>/.config/.crypto` (implementado localmente). El mapa es la fuente de verdad para esas rutas; véase el [contrato de rutas](../../../manual_instalacion.md).
 
 ## Paso .env · Estado y ajustes aprobados (2026-12-23)
 
@@ -89,7 +89,7 @@ Los archivos de claves de acceso no forman parte de la condición de configuraci
 
 ## Pendientes relacionados
 
-- Ubicación definitiva resuelta para `.env` y `.crypto`: `<HOME físico del CRM>/.config/`; véase `dev_state/questions/2026-12-22-instalador-configuracion.md`.
+- Ubicación definitiva resuelta para `.env` y `.crypto`: `<HOME físico del CRM>/.config/`; véase `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md`.
 - Validar en hosting el paso `.crypto` (implementado localmente con formato JSON `CRM_CRYPTO_V1`, `key_id` aleatorio, botón **Crear Crypto y Guardar** y estado Ok en verde).
 - Implementar el Paso 2 de verificación.
 - Validar el flujo completo en hosting.

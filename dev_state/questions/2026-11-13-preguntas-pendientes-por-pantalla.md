@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-Este listado consolida las preguntas que siguen abiertas tras la validación de acceso y sesión del 2026-11-13. Complementa el histórico `2026-11-12-preguntas-pendientes-por-pantalla.md` y pasa a ser la referencia actual. CRM Ventas permanece fuera de alcance.
+Este listado consolida las preguntas que siguen abiertas tras la validación de acceso y sesión del 2026-11-13. Reemplaza a los listados anteriores (2026-11-04, 2026-11-10, 2026-11-11 y 2026-11-12), retirados el 2026-12-26, y pasa a ser la referencia actual. CRM Ventas permanece fuera de alcance.
 
 No se modifica código funcional, dependencias, SQL ni archivos protegidos mediante este documento. La recuperación administrativa sin sucursales activas requiere respuestas antes de implementar la pantalla.
 

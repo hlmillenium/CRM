@@ -36,7 +36,7 @@ Desarrollar CRM Servicio como una aplicación Laravel nueva sobre la base existe
 
 ### Estado y planificación
 
-- `dev_state/questions/2026-11-11-preguntas-pendientes-por-pantalla.md`.
+- `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - `dev_state/improvements/2026-11-11-mejoras-pruebas-y-contexto.md`.
 - `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_11_FIN.md`.
 - `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_11a_FIN.md`.
@@ -88,7 +88,7 @@ Desarrollar CRM Servicio como una aplicación Laravel nueva sobre la base existe
 
 ## Pendientes
 
-- Resolver las preguntas por pantalla del archivo `dev_state/questions/2026-11-11-preguntas-pendientes-por-pantalla.md`.
+- Resolver las preguntas por pantalla del archivo `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - Implementar el flujo visual completo de login.
 - Implementar y probar el cambio obligatorio de contraseña.
 - Implementar y probar la selección de sucursal y la vista consolidada.

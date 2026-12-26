@@ -20,7 +20,7 @@ Continuar el instalador nativo de prueba y resolver cómo la entrada localiza La
 
 - En sesiones previas se generaron las versiones de prueba `instalador_prueba.php` y `entrada_crm_prueba.php` incluidas en el paquete mencionado; no inferir que hayan reemplazado código en GitHub o en el servidor.
 - En este cierre se actualizan notas de continuidad en `agents/instalador_dos_niveles.md`, `specs/spec_rutina_instalacion.md`, `docs/estructura_directorios_crm.md`, `docs/desarrollo/directivas/instalador/README.md`, `docs/desarrollo/directivas/instalador/01_localizacion_privada.md` y `dev_state/manuals/instalador_estado_2026-11-30.md`.
-- Se agregan este snapshot, `dev_state/questions/2026-12-12-instalador.md` y `dev_state/improvements/2026-12-12-instalador.md`. `AGENTS.md` se actualizó el 12-12-2026 con autorización expresa. El código de `HOME/`, SQL, configuración y demás archivos protegidos no se modificaron.
+- Se agregan este snapshot, `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md` y `dev_state/improvements/2026-12-12-instalador.md`. `AGENTS.md` se actualizó el 12-12-2026 con autorización expresa. El código de `HOME/`, SQL, configuración y demás archivos protegidos no se modificaron.
 
 ## 4. Decisiones
 
@@ -51,7 +51,7 @@ Continuar el instalador nativo de prueba y resolver cómo la entrada localiza La
 - Probar modalidad sin versiones, rutas personalizadas y errores; revisar PHP 8.4 y el PHP 8.5 observado.
 - Verificar carga del .env, APP_KEY existente, caché, storage y recursos públicos. No borrar caché ni regenerar claves como reacción automática.
 - Definir selección y cambio de versiones, protección de archivos de ruta y acceso a diagnósticos. Validar o actualizar la documentación histórica y la integración en el proyecto tras las autorizaciones correspondientes.
-- La conexión de base de datos, usuarios y siguientes fases del instalador requieren pruebas y definiciones propias. Consultar `dev_state/questions/2026-12-12-instalador.md`.
+- La conexión de base de datos, usuarios y siguientes fases del instalador requieren pruebas y definiciones propias. Consultar `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md`.
 
 ## 8. Próximo paso
 

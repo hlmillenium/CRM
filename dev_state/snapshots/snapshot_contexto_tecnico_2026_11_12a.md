@@ -22,7 +22,7 @@ Continuar el desarrollo de CRM Servicio como aplicación Laravel nueva sobre la 
 - Se actualizaron las especificaciones relevantes de `specs/`.
 - Se actualizaron `docs/crm_service_manual_proyecto.md` y `docs/manual_mantenimiento.md`.
 - Se actualizaron `dev_state/manuals/notas_de_desarrollo.md` y `dev_state/manuals/diccionario_terminos.md`.
-- Se creó `dev_state/questions/2026-11-12-preguntas-pendientes-por-pantalla.md`.
+- Se creó `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - Se creó `dev_state/improvements/2026-11-12-mejoras-y-ideas.md`.
 - Se creó este snapshot.
 
@@ -64,7 +64,7 @@ Continuar el desarrollo de CRM Servicio como aplicación Laravel nueva sobre la 
 
 ## Pendientes
 
-- Resolver las preguntas de `dev_state/questions/2026-11-12-preguntas-pendientes-por-pantalla.md`.
+- Resolver las preguntas de `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - Preparar la matriz decisión → tabla → módulo → acción → rol → alcance → prueba.
 - Implementar login moderno y selección de sucursal en una tarea separada.
 - Implementar códigos numéricos seguros y su manual administrativo.

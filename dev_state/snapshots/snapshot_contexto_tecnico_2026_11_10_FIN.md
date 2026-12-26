@@ -28,7 +28,7 @@ Implementar CRM Servicio como una aplicación Laravel 13 nueva sobre la base exi
 - `docs/crm_service_manual_proyecto.md`
 - `docs/manual_mantenimiento.md`
 - `dev_state/manuals/notas_de_desarrollo.md`
-- `dev_state/questions/2026-11-10-preguntas-pendientes-por-pantalla.md`
+- `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`
 - `dev_state/improvements/2026-11-10-mejoras-pruebas-documentacion.md`
 
 No se modificaron `src/`, dependencias, `vendor/`, base de datos ni archivos protegidos.
@@ -62,7 +62,7 @@ No se modificaron `src/`, dependencias, `vendor/`, base de datos ni archivos pro
 
 ## Pendientes
 
-- Resolver las preguntas de `dev_state/questions/2026-11-10-preguntas-pendientes-por-pantalla.md`.
+- Resolver las preguntas de `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 - Implementar la pantalla de acceso en la próxima sesión.
 - Preparar la estructura real de tests y la matriz requisito → prueba.
 - Obtener y validar una copia autorizada de desarrollo de MySQL/MariaDB.

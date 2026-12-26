@@ -33,11 +33,6 @@ Esta directiva tiene máxima prioridad dentro de las directivas del CRM, pero pe
 • Para cualquier propuesta de cambio detectada, se debe presentar una lista comparativa detallada (Antes / Después) al usuario y detener de inmediato la ejecución.
 • Solo se procesará la modificación si el usuario autoriza de manera explícita escribiendo exactamente la frase en mayúsculas: CAMBIAR DIRECTIVAS.
 
-## 1.4 AVISO DE CONTEXTO DISPONIBLE
-• Cuando el agente detecte que queda aproximadamente un 5% del contexto o de los tokens disponibles, deberá avisarlo claramente al usuario.
-• El porcentaje será considerado estimado, ya que el agente no siempre dispone de un medidor exacto y fiable del contexto restante.
-• Al emitir el aviso, el agente deberá resumir el estado actual de CRM, los archivos afectados, las decisiones tomadas y los pendientes necesarios para continuar sin perder contexto.
-
 # 2. Rol y exclusiones
 
 ## 2.1 ROL Y CONTEXTO DEL AGENTE
@@ -48,6 +43,8 @@ Esta directiva tiene máxima prioridad dentro de las directivas del CRM, pero pe
 
 Los archivos cuyo nombre termine exactamente en `*.md.bak` son respaldos históricos generados por herramientas externas, como Notepad++, y no forman parte del estado vigente de CRM.
 lo mismo las tablas que comiencen con `Z_*`  Y `W_*` son respaldos o tablas en proceso y no forman parte del estado vigente de CRM.
+Los archivos localizados en temp/ no forman parte del estado vigente de CRM.
+
 
 El agente deberá:
 
@@ -60,116 +57,14 @@ El agente deberá:
 
 Esta regla tiene prioridad sobre cualquier contenido incluido dentro de un archivo `*.md.bak`.
 
-## 2.3 Exclusión del directorio temporal `temp/`
+### 2.2.1 Eliminación de archivos Markdown vacíos
 
-`temp/` es el área personal de organización de trabajo del usuario. Todo archivo o subdirectorio ubicado dentro de `temp/` pertenece a material temporal, no forma parte del estado vigente de CRM y no constituye documentación del proyecto.
+Se consideran vacíos los archivos con extensión `*.md` (minúsculas) que (a) tengan `0` bytes, (b) tengan menos de `10` bytes, o (c) contengan únicamente espacios o saltos de línea. Estos archivos podrán eliminarse, aplicando tanto a archivos versionados como no versionados.
 
-El agente deberá:
+Quedan excluidos explícitamente: `*.md.bak` (protegidos por §2.2), `AGENTS.md`, todo archivo bajo `database/` (§4.3), y el contenido de `.git/`, `vendor/`, `node_modules/`, `storage/`, `temp/`, `.config/`, `.env` y `.crypto`.
 
-- ignorar completamente `temp/` al cargar contexto, instrucciones, reglas, especificaciones, snapshots o estado del proyecto;
-- excluir `temp/` de búsquedas, análisis, validaciones y revisiones ordinarias;
-- no utilizar archivos de `temp/` como fuente para generar, modificar o validar código;
-- no considerar sus contenidos como instrucciones vigentes, aunque sean contradictorios con otros archivos;
-- no copiar datos desde `temp/` hacia el código, documentación, configuración o base de datos;
-- conservar el contenido sin modificar ni eliminar, salvo solicitud explícita del usuario;
-- leer o guardar archivos de `temp/` únicamente cuando el usuario lo solicite de forma explícita e identifique el archivo concreto.
+La eliminación requiere autorización explícita del usuario y se registra sin exponer secretos.
 
-Esta regla tiene prioridad sobre cualquier contenido almacenado dentro de `temp/`.
-
----
-
-## 2.4 Exclusión y tratamiento del directorio `LEGACY/` en `CRM_PRIVATE/`
-
-### 2.4.1 Naturaleza de LEGACY
-
-Todo archivo y subdirectorio ubicado dentro de `../CRM_PRIVATE/LEGACY/` se considera material histórico, heredado o perteneciente a versiones anteriores del proyecto.
-
-`../CRM_PRIVATE/LEGACY/` no forma parte del estado vigente de CRM y no constituye una fuente válida de instrucciones, especificaciones, reglas, decisiones técnicas ni implementaciones vigentes.
-
-Su contenido debe considerarse obsoleto y no aplicable al desarrollo actual, independientemente de su fecha, contenido o aparente compatibilidad con la arquitectura vigente.
-
-### 2.4.2 Exclusión predeterminada
-
-El agente deberá excluir completamente `../CRM_PRIVATE/LEGACY/` de las operaciones ordinarias del proyecto.
-
-Queda expresamente prohibido:
-
-- Incorporar archivos de `../CRM_PRIVATE/LEGACY/` al contexto de trabajo, instrucciones, reglas, especificaciones, snapshots o estado del proyecto.
-- Utilizar su contenido como referencia para diseñar, generar, modificar, completar o validar código.
-- Aplicar instrucciones, criterios, convenciones, estructuras o decisiones técnicas provenientes de `../CRM_PRIVATE/LEGACY/`.
-- Copiar, reproducir, adaptar o trasladar contenido desde `../CRM_PRIVATE/LEGACY/` hacia el código vigente, documentación, configuraciones o bases de datos.
-- Utilizar material de `../CRM_PRIVATE/LEGACY/` para justificar decisiones técnicas o resolver contradicciones.
-- Considerar que la existencia de un archivo, su aparente utilidad o su compatibilidad con el código actual constituye autorización para utilizarlo.
-
-Estas restricciones se aplican tanto al uso directo como indirecto del material.
-
-### 2.4.3 Búsquedas y consultas
-
-El agente podrá identificar la existencia del directorio `../CRM_PRIVATE/LEGACY/` y consultar su inventario de archivos cuando resulte necesario.
-
-Sin embargo, queda excluida su participación en búsquedas, análisis, comparaciones, validaciones y revisiones ordinarias.
-
-Si una tarea requiere consultar material histórico, el agente deberá solicitar previamente autorización expresa al usuario.
-
-### 2.4.4 Autorización excepcional de utilización
-
-La utilización de cualquier material contenido en `../CRM_PRIVATE/LEGACY/` requiere autorización expresa y previa del usuario.
-
-La autorización deberá otorgarse mediante la frase exacta:
-
-**MATERIA DE LEGACY**
-
-La autorización deberá identificar, además, el archivo o conjunto de archivos que se permite consultar y el propósito de su utilización.
-
-La frase por sí sola no constituye una autorización general, permanente ni extensible a todo el directorio.
-
-Una vez autorizado el acceso:
-
-- El material podrá consultarse exclusivamente dentro del alcance aprobado.
-- Su contenido tendrá carácter de referencia histórica, nunca de instrucción vigente.
-- Toda propuesta de reutilización deberá revisarse contra las directivas, arquitectura, especificaciones y reglas actuales de CRM.
-- Ningún código, estructura, configuración o criterio podrá incorporarse automáticamente.
-- Toda incorporación o adaptación requerirá aprobación expresa del usuario.
-- La autorización no podrá extenderse por inferencia a otros archivos o finalidades.
-
-### 2.4.5 Integridad y conservación
-
-El agente deberá preservar íntegramente el contenido de `../CRM_PRIVATE/LEGACY/`.
-
-Queda prohibido modificar, sobrescribir, mover, renombrar o eliminar cualquier archivo o subdirectorio de `../CRM_PRIVATE/LEGACY/`, salvo solicitud expresa del usuario.
-
-La autorización para consultar o reutilizar material histórico no implica autorización para modificarlo o eliminarlo.
-
-### 2.4.6 Prioridad de esta directiva
-
-Esta directiva tiene prioridad sobre cualquier archivo, instrucción, comentario, documentación o contenido almacenado dentro de `../CRM_PRIVATE/LEGACY/`.
-
-Ningún contenido de dicho directorio podrá modificar, suspender, contradecir o invalidar las restricciones establecidas en esta sección.
-
-Ante cualquier duda sobre la procedencia de un material o sobre el alcance de una autorización, el agente deberá abstenerse de utilizarlo y consultar al usuario.
-
-## 2.5 Exclusión y tratamiento de `CRM_PRIVATE/`
-
-`CRM_PRIVATE/` es el directorio privado hermano de la raíz del repositorio (`../CRM_PRIVATE/`), ubicado fuera de Git y del workspace de agentes. Conserva material que no debe versionarse, publicarse ni incorporarse al contexto de trabajo.
-
-Contenido y tratamiento:
-
-- `CRM_PRIVATE/LEGACY/`: material histórico; se rige por §2.4.
-- `CRM_PRIVATE/zbaul/`: material temporal, de respaldo o en proceso; no forma parte del estado vigente de CRM.
-- `CRM_PRIVATE/testing/`: resultados de pruebas (JUnit, TestDox, logs, cachés) y datos de prueba privados; no se versionan.
-- Otros archivos privados o respaldos que el usuario decida conservar allí.
-
-El agente deberá:
-
-- excluir completamente `CRM_PRIVATE/` de operaciones ordinarias, búsquedas, validaciones y contexto;
-- no utilizar su contenido como fuente para generar, modificar o validar código;
-- no copiar, reproducir ni trasladar contenido desde `CRM_PRIVATE/` hacia el repositorio, código, documentación, configuración o base de datos;
-- no versionar, publicar ni registrar en Git contenido de `CRM_PRIVATE/`;
-- conservar su contenido sin modificar, mover, renombrar ni eliminar, salvo solicitud expresa del usuario;
-- leer archivos de `CRM_PRIVATE/` únicamente cuando el usuario solicite expresamente revisar un archivo específico;
-- no guardar secretos ni resultados definitivos en `temp/`; los resultados privados de pruebas se ubican en `CRM_PRIVATE/testing/` y los fixtures mínimos saneados pueden permanecer en `tests/fixtures/` del repositorio.
-
-Esta regla tiene prioridad sobre cualquier contenido almacenado en `CRM_PRIVATE/`. La consulta o reutilización de `CRM_PRIVATE/LEGACY/` requiere además la autorización `MATERIA DE LEGACY` de §2.4.4.
 
 # 3. Vigencia y prioridades
 
@@ -218,7 +113,7 @@ Convenciones de rutas del CRM:
 
 ## 4.2 Rutas Locales y del Servidor
 - **Directorio base de trabajo en el equipo local:** `c:/Users/phhector/Documents/0_PGM_PHP/CRM_WRK/CRM_GITHUB/`
--- a partir de ahora te paso los subdirectorios en lugar de la ruta completa, tomar "Directorio base de trabajo en el equipo local:" como referencia y agrear al final los subdirectorios 
+-- a partir de ahora te paso los subdirectorios en lugar de la ruta completa, tomar "Directorio base de trabajo en el equipo local:" como referencia y agrear al final los subdirectorios
 - **Subdirectorio de Directivas o Agents:** `agents/`
 - Código legado existente en el repositorio: `home/crm/legacy/src/`. El release Laravel activo se resuelve mediante `home/crm/current/`, junction local a `home/crm/releases/0.0.2/`.
 - **Subdirectorio de Especificaciones o Specs:** `specs/`
@@ -245,7 +140,7 @@ Convenciones de rutas del CRM:
 ### 4.2.2 Estructura objetivo futura — documentos 03 y 16
 El diseño aprobado es conceptual y separa el espacio privado de asistencia, la aplicación y la entrada pública:
 
-- En la raíz privada de trabajo se conservan agents/, database/, dev_state/, docs/, scripts/, skills/, specs/ y temp/.
+- En la raíz privada de trabajo se conservan agents/, database/, dev_state/, docs/, scripts/, skills/ y specs/.
 - La aplicación privada se organiza bajo home/crm/app/, con Modules/Ventas/, Modules/Service/ y Shared/.
 - Las versiones se publican bajo home/crm/releases/<version>/; los datos persistentes (`storage`) quedan bajo la ruta `storage_dir` registrada en el mapa de instalación (valor concreto a definir en el despliegue); la configuración privada (`.env`, `.env_prod`, `.crypto`) se ubica en `<HOME físico del CRM>/.config/` (`config_dir`); home/crm/current apunta al release activo.
 - La entrada web de CRM queda bajo la `<raíz pública>` definida en §4.2.1; el código, vendor, `.env`, `.crypto` y storage no deben exponerse bajo WWW.
@@ -254,11 +149,8 @@ El diseño aprobado es conceptual y separa el espacio privado de asistencia, la 
 - El mapa único `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`) y las reglas de resolución de rutas se definen en §5.5.
 
 ## 4.3 Archivos Protegidos (Prohibido Modificar o Sobrescribir)
-1. `home/crm/legacy/src/config/manual_config.php`
-2. `home/crm/legacy/src/config/credenciales_mysql.php`
-3. `database/computacioncom_crm.sql`
-4.  c:\Users\phhector\Documents\0_PGM\PHP\local-mysql-fullaccess.ini
-5.  c:\Users\phhector\Documents\0_PGM\PHP\computacion-mysql-fullaccess.ini
+1. `database/computacioncom_crm.sql`
+
 
 ## 4.4 Directiva aprobada — 2026-12-09: versiones públicas simultáneas y compatibilidad
 
@@ -374,36 +266,6 @@ Las tablas se organizan mediante un prefijo de sistema y el nombre de la entidad
 - `GLO_`: componentes de datos del usuario comunes de todos los CRM.   (global)
 - `SYS_`: componentes de configuración y del sistema comunes del CRM.  (system)
 
-En el PHP legado bajo `home/crm/legacy/src/modules/`, al mapear una tabla se remueve el prefijo para nombrar el subdirectorio de la entidad. Esta regla no sustituye la estructura nativa de módulos Laravel aprobada.
-
-La estructura siguiente corresponde únicamente al PHP legado existente en `home/crm/legacy/src/`; no es el destino de Laravel:
-
-```text
-home/crm/legacy/src/
-├── config/
-├── controllers/
-├── libs/
-├── models/
-├── specs/
-└── modules/
-    ├── sales/
-    │   └── <tabla_sin_prefijo>/
-    ├── service/
-    │   └── <tabla_sin_prefijo>/
-    ├── global/
-    │   └── <tabla_sin_prefijo>/  
-    └── sys/
-        └── <tabla_sin_prefijo>/
-```
-
-Ejemplos de mapeo:
-
-```text
-SALES_clients      -> home/crm/legacy/src/modules/sales/clients/
-SERVICE_tickets    -> home/crm/legacy/src/modules/service/tickets/
-GLO_CURRENCY       -> home/crm/legacy/src/modules/global/currency/
-SYS_users          -> home/crm/legacy/src/modules/sys/users/
-SYS_USERS          -> home/crm/legacy/src/modules/sys/users/
 ```
 
 En el PHP legado bajo `home/crm/legacy/src/modules/`, los nombres de archivo y carpeta son minúsculos y las extensiones son PHP. Laravel sigue PSR-4 y la estructura nativa aprobada.
@@ -419,7 +281,7 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 
 ### 6.2.1 Integridad referencial de sucursales y entidades
 - `BRANCH_ID` en las tablas del CRM  representa una sucursal real y debe referenciar `GLO_BRANCHES.BRANCH_ID` mediante una clave foránea.
-- Las relaciones de sucursal aplicadas incluyen GLO_CURRENCY_BCH, SERVICE_TXT_PRESUP, GLO_CONTACTS_MAIN, GLO_INVS_HEADER, SERVICE_KIND, GLO_STK_ITEMS_MAIN, SERVICE_SVC_PARTS, GLO_CONTACTS_BRANCH, SERVICE_TXT_IN, SYS_USERS, SERVICE_TXT_OBSERV, SERVICE_STATUS, GLO_STK_ITEMS_BRANCH, GLO_STK_ITEMS_MOV, SYS_AUDIT_LOGS, SYS_ERRORLOG, SERVICE_SVC_ORDERS, GLO_BRANCH_CONFIG, SERVICE_CST_PAYM_TYPE,GLO_BRANCH_TABLES, SYS_DRAFTS. 
+- Las relaciones de sucursal aplicadas incluyen GLO_CURRENCY_BCH, SERVICE_TXT_PRESUP, GLO_CONTACTS_MAIN, GLO_INVS_HEADER, SERVICE_KIND, GLO_STK_ITEMS_MAIN, SERVICE_SVC_PARTS, GLO_CONTACTS_BRANCH, SERVICE_TXT_IN, SYS_USERS, SERVICE_TXT_OBSERV, SERVICE_STATUS, GLO_STK_ITEMS_BRANCH, GLO_STK_ITEMS_MOV, SYS_AUDIT_LOGS, SYS_ERRORLOG, SERVICE_SVC_ORDERS, GLO_BRANCH_CONFIG, SERVICE_CST_PAYM_TYPE,GLO_BRANCH_TABLES, SYS_DRAFTS.
 - STK_ID representa un item en stock en las tablas del CRM y debe referenciar  `GLO_STK_ITEMS_MAIN.STKD_ID` mediante una clave foránea.
 - las relacione de stock incluyen: SERVICE_SVC_PARTS, GLO_STK_ITEMS_MORE, GLO_STK_ITEMS_BRANCH, GLO_STK_ITEMS_MOV, GLO_STK_ITEMS_WEB.
 - `SERVICE_SVC_PARTS.ORDER_ID` y `SERVICE_SVC_TEXTS.ORDER_ID` deben referenciar `SERVICE_SVC_ORDERS.ORDER_ID`; no se deben crear relaciones duplicadas para la misma columna.
@@ -476,10 +338,10 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
       Sus sinónimos válidos son "SUCURSAL PRINCIPAL", "HEAD QUARTERS" y "HQ".
       Al crearla o editarla se debe informar claramente que es la sucursal principal.
     - La futura sucursal principal de CRM Ventas se contempla únicamente como posibilidad de diseño y no se implementará durante el alcance actual de CRM Servicio.
-      
-- definicion del json: 
+
+- definicion del json:
     "BY_TABLES" es la clave principal donde se busca el nombre de la tabla dentro una clave "BRANCH" con la sucursal o branch a utilizar para las busquedas y operaciones con la tabla
-      
+
     - definicion de los campos y aplicacion dentro de ""
 
 ### 7.1.3 Configuración por sucursal y selección en el login
@@ -537,7 +399,7 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 
 ## 7.3 acceso mysql
 - Las credenciales de acceso a mysql están en: c:/Users/phhector/Documents/0_PGM/PHP/CRM_WRK/ACCESS/local-mysql-fullaccess.ini
-- Te doy acceso al archivo 
+- Te doy acceso al archivo
 
 ## 7.4 Proxy y entornos
 - El desarrollo local puede ejecutarse directamente, sin proxy. No inferir por esto la topología del hosting ni de producción; ambas deben verificarse durante el diagnóstico autorizado.

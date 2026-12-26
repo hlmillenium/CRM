@@ -15,7 +15,7 @@ Las descripciones anteriores con fechas se conservan como historial. La arquitec
 - El instalador1 es un único `instalador.php` que reside en `<raíz pública>/instalador.php`; la entrada pública versionada de instalador2 es `<raíz pública>/releases/<versión>/instalador2/installer.php`. Todos los componentes públicos se instalan bajo la misma `<raíz pública>` sin moverlos, con versiones en `releases/<versión>/`.
 - `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`) es el mapa único: `home` privado, `config_dir`, `storage_dir`, `routes.public_root`, `routes.public_url_path`, `releases` y `active_release`. Instalador1 confirma raíz pública y URL en Rutas y permisos; instalador2 y Laravel leen el mapa y Laravel recibe las rutas como constantes (`CRM_CONFIG_DIR`, `CRM_STORAGE_DIR`, `CRM_PUBLIC_ROOT`, etc.).
 - Instalador1 ya no tiene paso de base de datos ni `db_reviewed.json` y no emite `installer1_handoff` al cerrar fase 1; se compila con `scripts/compilar_instalador1.php` (versión de `version.json` en `CRM_INSTALL1_VERSION`) y enlaza a la URL versionada de instalador2. Instalador2 implementa localmente el paso 0 con clave privada, sesión propia y bloqueo persistente.
-- `WWW/instalador1/instalador.php` implementa localmente el mapa `V2`, la confirmación de rutas y el enlace versionado. La adaptación de instalador2 a `CRM_INSTALL_HOME_V2` (hoy lee `V1`), las entradas públicas/Laravel, la alineación del empaquetado, el bloqueo HTTP de archivos internos y las pruebas en hosting están pendientes. El contrato completo está en el [Manual de instalación](manual_instalacion.md) y en [estructura de directorios](estructura_directorios_crm.md).
+- `WWW/instalador1/instalador.php` implementa localmente el mapa `V2`, la confirmación de rutas y el enlace versionado. `WWW/instalador2/releases/0.0.2/` implementa localmente la lectura/validación de `CRM_INSTALL_HOME_V2`, el completado atómico de `storage_dir`/`releases`/`active_release` y el diagnóstico/seguridad por mapa; las entradas públicas/Laravel, la alineación del empaquetado, el bloqueo HTTP de archivos internos, el wizard y las pruebas en hosting están pendientes. El contrato completo está en el [Manual de instalación](manual_instalacion.md) y en [estructura de directorios](estructura_directorios_crm.md).
 - El estado documental histórico siguiente se conserva como antecedente y no prevalece sobre esta actualización.
 
 ## Organización documental
@@ -68,7 +68,7 @@ Este registro describe el estado de aquel día. El alcance y el estado más reci
 
 - Registro histórico del 2026-11-12: el alcance activo entonces se limitaba a Servicio; la arquitectura objetivo vigente incluye Ventas y Administración Central.
 - Las decisiones de esta sesión se encuentran en el snapshot `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_12a.md`.
-- Las preguntas vigentes por pantalla se encuentran en `dev_state/questions/2026-11-12-preguntas-pendientes-por-pantalla.md`.
+- Las preguntas vigentes por pantalla se encuentran en `dev_state/questions/2026-11-13-preguntas-pendientes-por-pantalla.md`.
 
 ## Estado histórico de Acceso y sesión — 2026-11-13
 

@@ -88,53 +88,282 @@ function crm_install2_render_page(
         . '<tbody>' . $statusRows . '</tbody></table></aside></div></body></html>';
 }
 
-function crm_install2_home_base(string $home): string
+function crm_install2_absolute_path($value): bool
 {
-    $trimmed = rtrim($home, "/\\");
-    return $trimmed === '' ? DIRECTORY_SEPARATOR : $trimmed;
+    return is_string($value) && $value !== '' && $value[0] === '/'
+        && strpos($value, "\0") === false;
 }
 
-function crm_install2_config_path(string $home, string $file): string
+function crm_install2_release_version_valid($value): bool
 {
-    return crm_install2_home_base($home) . DIRECTORY_SEPARATOR . '.config' . DIRECTORY_SEPARATOR . $file;
+    return is_string($value) && preg_match('/^\d+\.\d+\.\d+$/D', $value) === 1;
+}
+
+function crm_install2_public_root(): ?string
+{
+    $publicRoot = @realpath(dirname(__DIR__, 3));
+    return is_string($publicRoot) && is_dir($publicRoot) ? $publicRoot : null;
 }
 
 function crm_install2_home_dir_path(): string
 {
-    // Definición: home_dir.php vive en __DIR__/.config/home_dir.php junto al
-    // archivo único de instalador1 colocado en la raíz pública (por ejemplo,
-    // /crm/instalador.php). Instalador2 comparte esa raíz pública.
-    $publicRoot = dirname(__DIR__, 3);
+    // Definición: home_dir.php vive en <raíz pública>/.config/home_dir.php,
+    // donde __DIR__ es <raíz pública>/releases/<versión>/instalador2.
+    $publicRoot = crm_install2_public_root();
+    if ($publicRoot === null) {
+        $publicRoot = dirname(__DIR__, 3);
+    }
     return $publicRoot . DIRECTORY_SEPARATOR . '.config' . DIRECTORY_SEPARATOR . 'home_dir.php';
+}
+
+function crm_install2_config_path(string $configDir, string $file): string
+{
+    return rtrim($configDir, "/\\") . DIRECTORY_SEPARATOR . $file;
+}
+
+function crm_install2_completed_fields_valid(array $settings): bool
+{
+    if (!crm_install2_absolute_path($settings['storage_dir'] ?? null)) {
+        return false;
+    }
+    $releases = $settings['releases'] ?? null;
+    $active = $settings['active_release'] ?? null;
+    if (!is_array($releases) || $releases === [] || !crm_install2_release_version_valid($active)
+        || !array_key_exists($active, $releases)) {
+        return false;
+    }
+    foreach ($releases as $version => $paths) {
+        if (!crm_install2_release_version_valid($version) || !is_array($paths)
+            || !crm_install2_absolute_path($paths['private'] ?? null)
+            || !crm_install2_absolute_path($paths['public'] ?? null)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 function crm_install2_read_home(): array
 {
+    $result = ['status' => 'FALTA', 'home' => null, 'map' => null, 'complete' => false];
+    $publicRoot = crm_install2_public_root();
+    if ($publicRoot === null) {
+        $result['status'] = 'NO VÁLIDO';
+        return $result;
+    }
     $path = crm_install2_home_dir_path();
     if (!file_exists($path) && !is_link($path)) {
-        return ['status' => 'FALTA', 'home' => null];
+        return $result;
     }
+    $result['status'] = 'NO VÁLIDO';
     if (is_link($path) || is_link(dirname($path)) || !is_file($path) || !is_readable($path)) {
-        return ['status' => 'NO VÁLIDO', 'home' => null];
+        return $result;
     }
-    $contents = @file_get_contents($path, false, null, 0, 4097);
-    if (!is_string($contents) || strlen($contents) > 4096
-        || preg_match('/^\/\/ CRM_INSTALL_HOME_V1:([A-Za-z0-9+\/=]+)$/m', $contents, $matches) !== 1) {
-        return ['status' => 'NO VÁLIDO', 'home' => null];
+    clearstatcache(true, $path);
+    $size = @filesize($path);
+    $mode = @fileperms($path);
+    if (!is_int($size) || $size <= 0 || $size > 8192
+        || $mode === false || ($mode & 0777) !== 0600) {
+        return $result;
     }
-    $decoded = base64_decode($matches[1], true);
-    $settings = is_string($decoded) ? json_decode($decoded, true) : null;
-    $home = is_array($settings) && ($settings['format'] ?? null) === 'CRM_INSTALL_HOME_V1'
-        ? ($settings['home'] ?? null)
-        : null;
-    if (!is_string($home) || $home === '' || $home[0] !== '/') {
-        return ['status' => 'NO VÁLIDO', 'home' => null];
+    if (!defined('CRM_INSTALL_MAP')) {
+        define('CRM_INSTALL_MAP', true);
     }
-    $resolved = @realpath($home);
-    if (!is_string($resolved) || !is_dir($resolved)) {
-        return ['status' => 'NO VÁLIDO', 'home' => null];
+    try {
+        $settings = require $path;
+    } catch (Throwable $exception) {
+        return $result;
     }
-    return ['status' => 'OK', 'home' => $home];
+    if (!is_array($settings) || ($settings['format'] ?? null) !== 'CRM_INSTALL_HOME_V2') {
+        return $result;
+    }
+    $home = $settings['home'] ?? null;
+    if (!crm_install2_absolute_path($home)) {
+        return $result;
+    }
+    $resolvedHome = @realpath($home);
+    if (!is_string($resolvedHome) || !is_dir($resolvedHome)) {
+        return $result;
+    }
+    $configDir = $settings['config_dir'] ?? null;
+    if (!crm_install2_absolute_path($configDir)
+        || rtrim($configDir, '/') !== rtrim($home, '/') . '/.config') {
+        return $result;
+    }
+    $routes = $settings['routes'] ?? null;
+    if (!is_array($routes)) {
+        return $result;
+    }
+    foreach (['document_root', 'public_root', 'public_url_path', 'installer_directory'] as $field) {
+        if (!crm_install2_absolute_path($routes[$field] ?? null)) {
+            return $result;
+        }
+    }
+    if (!str_ends_with($routes['public_url_path'], '/')
+        || $routes['public_root'] !== $routes['installer_directory']
+        || $routes['public_root'] !== $publicRoot) {
+        return $result;
+    }
+    $hasStorage = array_key_exists('storage_dir', $settings);
+    $hasReleases = array_key_exists('releases', $settings);
+    $hasActive = array_key_exists('active_release', $settings);
+    if ($hasStorage || $hasReleases || $hasActive) {
+        if (!($hasStorage && $hasReleases && $hasActive)
+            || !crm_install2_completed_fields_valid($settings)) {
+            return $result;
+        }
+        $result['complete'] = true;
+    }
+    $result['status'] = 'OK';
+    $result['home'] = $home;
+    $result['map'] = $settings;
+    return $result;
+}
+
+function crm_install2_complete_map(string $storageDir, array $releases, string $activeRelease): array
+{
+    $result = ['ok' => false, 'error' => null, 'map' => null];
+    $publicRoot = crm_install2_public_root();
+    if ($publicRoot === null) {
+        $result['error'] = 'No se pudo resolver la raíz pública derivada.';
+        return $result;
+    }
+    $current = crm_install2_read_home();
+    if (($current['status'] ?? null) !== 'OK' || !is_array($current['map'] ?? null)) {
+        $result['error'] = 'El mapa de instalación no existe o no es válido.';
+        return $result;
+    }
+    if (($current['complete'] ?? false) === true) {
+        $result['error'] = 'El mapa de instalación ya está completo y no se sobrescribe automáticamente.';
+        return $result;
+    }
+    $map = $current['map'];
+    $resolvedHome = @realpath((string) $map['home']);
+    $resolvedDocumentRoot = @realpath((string) ($map['routes']['document_root'] ?? ''));
+    if (!is_string($resolvedHome) || !is_dir($resolvedHome)
+        || !is_string($resolvedDocumentRoot) || !is_dir($resolvedDocumentRoot)) {
+        $result['error'] = 'Las rutas base del mapa de instalación no son válidas.';
+        return $result;
+    }
+    $home = rtrim($resolvedHome, '/');
+    $documentRoot = rtrim($resolvedDocumentRoot, '/');
+    $resolvedStorage = @realpath($storageDir);
+    if (!crm_install2_absolute_path($storageDir) || !is_string($resolvedStorage) || !is_dir($resolvedStorage)) {
+        $result['error'] = 'El storage_dir debe ser un directorio absoluto existente.';
+        return $result;
+    }
+    $storageNormalized = rtrim($resolvedStorage, '/');
+    if ($storageNormalized === rtrim($publicRoot, '/')
+        || str_starts_with($storageNormalized . '/', rtrim($publicRoot, '/') . '/')
+        || ($documentRoot !== '' && ($storageNormalized === $documentRoot
+            || str_starts_with($storageNormalized . '/', $documentRoot . '/')))) {
+        $result['error'] = 'El storage_dir debe quedar fuera de la raíz pública y del DocumentRoot.';
+        return $result;
+    }
+    if ($releases === [] || !crm_install2_release_version_valid($activeRelease)) {
+        $result['error'] = 'Debe informar releases válidas y una active_release existente.';
+        return $result;
+    }
+    $normalizedReleases = [];
+    foreach ($releases as $version => $paths) {
+        if (!crm_install2_release_version_valid($version) || !is_array($paths)) {
+            $result['error'] = 'Cada release debe identificarse con MAJOR.MINOR.PATCH y rutas private/public.';
+            return $result;
+        }
+        $private = $paths['private'] ?? null;
+        $public = $paths['public'] ?? null;
+        if (!crm_install2_absolute_path($private) || !crm_install2_absolute_path($public)) {
+            $result['error'] = 'Las rutas private y public de cada release deben ser absolutas.';
+            return $result;
+        }
+        $resolvedPrivate = @realpath($private);
+        $resolvedPublic = @realpath($public);
+        if (!is_string($resolvedPrivate) || !is_dir($resolvedPrivate)
+            || !is_string($resolvedPublic) || !is_dir($resolvedPublic)) {
+            $result['error'] = 'Las rutas de cada release deben existir.';
+            return $result;
+        }
+        $privateNormalized = rtrim($resolvedPrivate, '/');
+        $publicNormalized = rtrim($resolvedPublic, '/');
+        if ($privateNormalized === $home || !str_starts_with($privateNormalized, $home . '/')) {
+            $result['error'] = 'La release privada debe residir dentro de la raíz privada del CRM.';
+            return $result;
+        }
+        $expectedPublic = @realpath(rtrim($publicRoot, '/') . '/releases/' . $version);
+        if (!is_string($expectedPublic) || rtrim($expectedPublic, '/') !== $publicNormalized) {
+            $result['error'] = 'La release pública debe corresponder a <raíz pública>/releases/<versión>.';
+            return $result;
+        }
+        $normalizedReleases[$version] = [
+            'private' => $privateNormalized,
+            'public' => $publicNormalized,
+        ];
+    }
+    if (!array_key_exists($activeRelease, $normalizedReleases)) {
+        $result['error'] = 'La active_release debe existir en releases.';
+        return $result;
+    }
+    $newMap = $map;
+    $newMap['storage_dir'] = $storageNormalized;
+    $newMap['releases'] = $normalizedReleases;
+    $newMap['active_release'] = $activeRelease;
+    $exported = var_export($newMap, true);
+    if (!is_string($exported) || $exported === '') {
+        $result['error'] = 'No se pudo generar el contenido del mapa.';
+        return $result;
+    }
+    $contents = "<?php\n"
+        . "// Mapa de instalación CRM_INSTALL_HOME_V2. NO MODIFICAR ESTE ARCHIVO.\n"
+        . "// Solo entrega el mapa a quien lo carga definiendo CRM_INSTALL_MAP;\n"
+        . "// un acceso HTTP directo responde 404 y no expone las rutas.\n"
+        . "if (!defined('CRM_INSTALL_MAP')) {\n"
+        . "    http_response_code(404);\n"
+        . "    exit;\n"
+        . "}\n\n"
+        . "return " . $exported . ";\n";
+    $path = crm_install2_home_dir_path();
+    $directory = dirname($path);
+    if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
+        $result['error'] = 'No se pudo escribir el directorio del mapa de instalación.';
+        return $result;
+    }
+    try {
+        $temporary = $path . '.tmp.' . bin2hex(random_bytes(6));
+    } catch (Throwable $exception) {
+        $result['error'] = 'No se pudo preparar la actualización del mapa.';
+        return $result;
+    }
+    $handle = @fopen($temporary, 'x+b');
+    if ($handle === false) {
+        $result['error'] = 'No se pudo crear el archivo temporal del mapa.';
+        return $result;
+    }
+    $chmodOk = @chmod($temporary, 0600);
+    $written = fwrite($handle, $contents);
+    fflush($handle);
+    fclose($handle);
+    if (!$chmodOk || $written !== strlen($contents)) {
+        @unlink($temporary);
+        $result['error'] = 'No se pudo escribir el mapa de forma completa.';
+        return $result;
+    }
+    if (!@rename($temporary, $path)) {
+        @unlink($temporary);
+        $result['error'] = 'No se pudo reemplazar el mapa de forma atómica.';
+        return $result;
+    }
+    @chmod($path, 0600);
+    if (function_exists('opcache_invalidate')) {
+        @opcache_invalidate($path, true);
+    }
+    $verified = crm_install2_read_home();
+    if (($verified['status'] ?? null) !== 'OK' || ($verified['complete'] ?? false) !== true
+        || !is_array($verified['map'] ?? null) || $verified['map'] != $newMap) {
+        $result['error'] = 'El mapa actualizado no superó la verificación.';
+        return $result;
+    }
+    $result['ok'] = true;
+    $result['map'] = $newMap;
+    return $result;
 }
 
 function crm_install2_app_key_valid(string $key): bool
@@ -183,21 +412,20 @@ function crm_install2_parse_env(string $contents): array
     return ['values' => $values, 'occurrences' => $occurrences];
 }
 
-function crm_install2_config_directory_safe(string $home): bool
+function crm_install2_config_directory_safe(string $configDir): bool
 {
-    $config = crm_install2_home_base($home) . DIRECTORY_SEPARATOR . '.config';
-    if (is_link($config)) {
+    if (crm_install2_absolute_path($configDir) === false || is_link($configDir)) {
         return false;
     }
-    return !file_exists($config) || is_dir($config);
+    return !file_exists($configDir) || is_dir($configDir);
 }
 
-function crm_install2_check_env(string $home): string
+function crm_install2_check_env(string $configDir): string
 {
-    if (!crm_install2_config_directory_safe($home)) {
+    if (!crm_install2_config_directory_safe($configDir)) {
         return 'NO VÁLIDO';
     }
-    $path = crm_install2_config_path($home, '.env');
+    $path = crm_install2_config_path($configDir, '.env');
     if (!file_exists($path) && !is_link($path)) {
         return 'FALTA';
     }
@@ -252,12 +480,12 @@ function crm_install2_crypto_data_valid(array $data): bool
     return true;
 }
 
-function crm_install2_check_crypto(string $home): string
+function crm_install2_check_crypto(string $configDir): string
 {
-    if (!crm_install2_config_directory_safe($home)) {
+    if (!crm_install2_config_directory_safe($configDir)) {
         return 'NO VÁLIDO';
     }
-    $path = crm_install2_config_path($home, '.crypto');
+    $path = crm_install2_config_path($configDir, '.crypto');
     if (!file_exists($path) && !is_link($path)) {
         return 'FALTA';
     }
@@ -276,10 +504,16 @@ function crm_install2_check_crypto(string $home): string
     return 'OK';
 }
 
-function crm_install2_key_directory(string $home): array
+function crm_install2_key_directory(array $map): array
 {
-    $config = crm_install2_home_base($home) . DIRECTORY_SEPARATOR . '.config';
-    $install = $config . DIRECTORY_SEPARATOR . 'install';
+    $config = $map['config_dir'] ?? null;
+    $publicRoot = $map['routes']['public_root'] ?? null;
+    $documentRoot = $map['routes']['document_root'] ?? null;
+    if (!crm_install2_absolute_path($config) || !crm_install2_absolute_path($publicRoot)
+        || !crm_install2_absolute_path($documentRoot)) {
+        return ['ok' => false, 'path' => null];
+    }
+    $install = rtrim($config, "/\\") . DIRECTORY_SEPARATOR . 'install';
     if (is_link($config) || is_link($install)) {
         return ['ok' => false, 'path' => null];
     }
@@ -290,11 +524,16 @@ function crm_install2_key_directory(string $home): array
     if (!is_string($resolved) || !is_dir($resolved) || !is_writable($resolved)) {
         return ['ok' => false, 'path' => null];
     }
-    $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? null;
-    $docroot = is_string($documentRoot) && $documentRoot !== '' ? @realpath($documentRoot) : false;
-    if (is_string($docroot)
-        && ($resolved === $docroot || str_starts_with($resolved, $docroot . DIRECTORY_SEPARATOR))) {
-        return ['ok' => false, 'path' => null];
+    foreach ([$publicRoot, $documentRoot] as $forbidden) {
+        $resolvedForbidden = @realpath($forbidden);
+        if (!is_string($resolvedForbidden)) {
+            continue;
+        }
+        $resolvedForbidden = rtrim($resolvedForbidden, DIRECTORY_SEPARATOR);
+        if ($resolved === $resolvedForbidden
+            || str_starts_with($resolved, $resolvedForbidden . DIRECTORY_SEPARATOR)) {
+            return ['ok' => false, 'path' => null];
+        }
     }
     return ['ok' => true, 'path' => $install];
 }
@@ -589,19 +828,13 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
         $storedWarnings = $_SESSION['installer2_warnings'] ?? [];
         unset($_SESSION['installer2_warnings']);
 
-        $base = dirname(__DIR__, 4);
-        $root = null;
-        foreach ([$base . '/crm', $base . '/HOME/crm'] as $candidate) {
-            if (is_dir($candidate . '/current') && is_readable($candidate . '/current/version.json')) {
-                $root = $candidate;
-                break;
-            }
-        }
+        $authMapCheck = crm_install2_read_home();
         $ready = false;
-        if (PHP_VERSION_ID >= 80000 && $root !== null) {
+        $authMap = is_array($authMapCheck['map'] ?? null) ? $authMapCheck['map'] : null;
+        if (PHP_VERSION_ID >= 80000 && $authMap !== null) {
             try {
                 require_once __DIR__ . '/preflight.php';
-                $ready = !in_array(false, crm_preflight($root), true);
+                $ready = !in_array(false, crm_preflight($authMap), true);
             } catch (Throwable $exception) {
                 $ready = false;
             }
@@ -639,9 +872,11 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
 
 $homeDirPath = crm_install2_home_dir_path();
 $homeCheck = crm_install2_read_home();
-$home = $homeCheck['home'];
-$envPathLabel = is_string($home) ? crm_install2_config_path($home, '.env') : '<HOME>/.config/.env';
-$cryptoPathLabel = is_string($home) ? crm_install2_config_path($home, '.crypto') : '<HOME>/.config/.crypto';
+$map = is_array($homeCheck['map'] ?? null) ? $homeCheck['map'] : null;
+$home = is_string($homeCheck['home'] ?? null) ? $homeCheck['home'] : null;
+$configDir = is_string($map['config_dir'] ?? null) ? (string) $map['config_dir'] : null;
+$envPathLabel = is_string($configDir) ? crm_install2_config_path($configDir, '.env') : '<HOME>/.config/.env';
+$cryptoPathLabel = is_string($configDir) ? crm_install2_config_path($configDir, '.crypto') : '<HOME>/.config/.crypto';
 $envLabel = 'Archivo .env (' . $envPathLabel . ')';
 $cryptoLabel = 'Archivo .crypto (' . $cryptoPathLabel . ')';
 $envStatus = 'PENDIENTE';
@@ -652,9 +887,9 @@ $statuses = [
     $cryptoLabel => $cryptoStatus,
 ];
 $allArtifactsOk = false;
-if (is_string($home)) {
-    $envStatus = crm_install2_check_env($home);
-    $cryptoStatus = crm_install2_check_crypto($home);
+if (is_string($configDir)) {
+    $envStatus = crm_install2_check_env($configDir);
+    $cryptoStatus = crm_install2_check_crypto($configDir);
     $statuses[$envLabel] = $envStatus;
     $statuses[$cryptoLabel] = $cryptoStatus;
     $allArtifactsOk = $homeCheck['status'] === 'OK'
@@ -686,9 +921,11 @@ if (!$allArtifactsOk || !is_string($home)) {
     exit;
 }
 
-$installDirPath = crm_install2_home_base($home) . DIRECTORY_SEPARATOR . '.config' . DIRECTORY_SEPARATOR . 'install';
+$installDirPath = is_string($configDir)
+    ? crm_install2_config_path($configDir, 'install')
+    : '<HOME>/.config/install';
 $keyDirectoryLabel = 'Directorio privado de claves (' . $installDirPath . ')';
-$keyDirectory = crm_install2_key_directory($home);
+$keyDirectory = is_array($map) ? crm_install2_key_directory($map) : ['ok' => false, 'path' => null];
 if (($keyDirectory['ok'] ?? false) !== true || !is_string($keyDirectory['path'] ?? null)) {
     $statuses[$keyDirectoryLabel] = 'NO VÁLIDO';
     crm_install2_render_auth_page(

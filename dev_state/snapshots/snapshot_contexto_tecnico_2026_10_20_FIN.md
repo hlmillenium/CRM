@@ -28,7 +28,7 @@ Consolidar el estado de CRM Servicio después de actualizar las directivas y la 
 - `dev_state/manuals/diccionario_terminos.md`
 - `dev_state/manuals/notas_de_desarrollo.md`
 - `dev_state/manuals/roles.md`
-- `dev_state/questions/2026-10-15-pendientes-actualizacion.md`
+- `dev_state/questions/2026-10-20-pendientes-actualizacion.md`
 - `docs/crm_service_manual_proyecto.md`
 - `docs/crm_ventas_manual_proyecto.md`
 - `docs/manual_configuracion_comun.md`

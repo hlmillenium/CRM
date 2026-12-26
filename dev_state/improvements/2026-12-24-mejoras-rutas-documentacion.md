@@ -17,7 +17,7 @@ Propuestas no vinculantes; no acreditan implementación ni pruebas y cualquier c
 - **Evitar duplicación en `HOME/crm/app` y `HOME/crm/current`:** documentar que `current` es un espejo/junction del release; los README pueden divergir (ya ocurrió con la sección de continuidad). Un enlace simbólico o copia controlada en empaquetado reduciría el mantenimiento manual.
 - **Marcar documentos históricos:** añadir una cabecera de vigencia con fecha y enlace al documento actual en `specs/spec_rutina_instalacion.md` y manuales que aún describen `src/`/`BASE_URL` antiguos; así se evita confundir historia con contrato vigente.
 - **Checklist de empaquetado:** incluir una comprobación que verifique que `instalador.php` es archivo único en la raíz pública de destino, que la entrada versionada `releases/<versión>/instalador2/installer.php` existe y se corresponde con la versión compilada en `CRM_INSTALL1_VERSION`, y que las entradas/recursos públicos de CRM se ubican bajo `releases/<versión>/`; documentar la diferencia entre rutas del repositorio (`WWW/...`) y rutas de despliegue. El empaquetado actual aún no genera esa disposición pública versionada y el workflow termina en `:`.
-- **Registro de decisiones:** mantener `dev_state/questions/2026-12-24-instalador-rutas-y-pendientes.md` actualizado y cerrar P-06/P-07/P-09/P-28 en `temp/instalador2_preguntas.md` a medida que se aprueben.
+- **Registro de decisiones:** mantener `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md` actualizado y cerrar P-06/P-07/P-09/P-28 en `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md` a medida que se aprueben.
 
 ## Gobernanza
 
