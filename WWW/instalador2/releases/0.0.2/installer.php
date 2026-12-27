@@ -30,6 +30,7 @@ body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:76rem
 h1{font-size:1.45rem;font-weight:700;margin:0 0 1rem}
 h2{font-size:1.05rem;font-weight:600;margin:0 0 .75rem}
 .layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:2rem;align-items:start}
+.layout-invert{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 section,aside{border-top:1px solid #333;padding-top:1rem}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid #2a2a2a;vertical-align:top}
@@ -59,7 +60,8 @@ function crm_install2_render_page(
     ?string $error,
     array $warnings,
     array $statuses,
-    string $contentHtml
+    string $contentHtml,
+    bool $swapColumns = false
 ): void {
     http_response_code($statusCode);
     $statusTable = crm_install2_status_table($statuses, 'Requisitos');
@@ -70,12 +72,14 @@ function crm_install2_render_page(
     $safeHeading = crm_install2_escape($heading);
     $safeMessage = crm_install2_escape($message);
     $safeError = $error === null ? '' : '<p class="error">' . crm_install2_escape($error) . '</p>';
+    $sectionHtml = '<section><p>' . $safeMessage . '</p>' . $safeError . $warningHtml . $contentHtml . '</section>';
+    $asideHtml = '<aside><h2>Estado de la instalación</h2>' . $statusTable . '</aside>';
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>Instalador CRM · fase 2</title><style>' . crm_install2_css() . '</style></head><body>'
-        . '<h1>' . $safeHeading . '</h1><div class="layout"><section><p>' . $safeMessage . '</p>'
-        . $safeError . $warningHtml . $contentHtml . '</section><aside><h2>Estado de la instalación</h2>'
-        . $statusTable . '</aside></div></body></html>';
+        . '<h1>' . $safeHeading . '</h1><div class="layout' . ($swapColumns ? ' layout-invert' : '') . '">'
+        . ($swapColumns ? $asideHtml . $sectionHtml : $sectionHtml . $asideHtml)
+        . '</div></body></html>';
 }
 
 function crm_install2_status_class(string $value): string
@@ -969,7 +973,8 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
                 'Sesión autorizada' => 'OK',
                 'Diagnóstico preliminar' => $ready ? 'OK' : 'PENDIENTE',
             ],
-            $contentHtml
+            $contentHtml,
+            true
         );
         exit;
     }

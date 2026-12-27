@@ -37,6 +37,6 @@
 
 1. Con la sesión autorizada (paso 1), se lee/valida `home_dir.php`. Si falta o es inválido, no se muestra ninguna lista.
 2. Se lee `?fase` (`1` o `2`; por defecto `2`).
-3. Se renderiza la **pantalla dividida**: a la izquierda el selector y la **lista de verificación** de la fase elegida; a la derecha el estado general (acceso, sesión, diagnóstico).
+3. Se renderiza la **pantalla dividida** con las columnas **invertidas** respecto de instalador1 (`layout-invert`): a la **izquierda** el estado general (acceso, sesión, diagnóstico) y a la **derecha** el selector **Fase 1 / Fase 2** con la **lista de verificación** de la fase elegida. La pantalla de acceso **no** se invierte.
 
 **Límites:** no se ejecutan pruebas funcionales en hosting; el resto del wizard de instalador2 (módulos de Fase 2) sigue pendiente. La versión (`0.0.2`) y `version.json` no se modifican.
