@@ -749,20 +749,28 @@ Consultar `dev_state/sqlite/OPERACION.md` al iniciar tareas. Usar las trece base
 
 SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y continuidad según `dev_state/sqlite/README.md`. MariaDB sigue siendo el motor operativo. Sin secretos ni datos reales; excluir bases de desarrollo del ZIP; exigir evidencia de pruebas. No amplía permisos de código o SQL de cada tarea.
 
-# 13. Historial de estado
 
-## 13.1 Estado técnico verificado al 2026-11-10
+## 13.00 funciones duplicadas  — 2026-12-26
+
+- Antes de crear una función, buscá si ya existe una que haga lo mismo y llamala.
+- Nunca uses `git commit --no-verify`. Si `tools/duplicadas.php` falla, eliminá el duplicado.
+
+
+
+# 14. Historial de estado
+
+## 14.1 Estado técnico verificado al 2026-11-10
 - El espacio aislado `src/laravel/` ya contiene una aplicación Laravel mínima y reversible, sin mover ni sobrescribir la aplicación PHP heredada.
 - Se instalaron Laravel `13.39.0` y Livewire `4.4.8` mediante Composer y se generó `src/laravel/composer.lock`.
 - `php artisan about`, `php artisan route:list`, `php artisan package:discover` y la validación de sintaxis PHP fueron correctos.
-- La aplicación Laravel contiene el proveedor `SYS_USERS`, login, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica. La primera versión del login está disponible en el release activo; su estado y cobertura de pruebas se actualizan en la sección 13.11. La aceptación manual, cobertura integral y validación de producción siguen pendientes.
+- La aplicación Laravel contiene el proveedor `SYS_USERS`, login, cambio obligatorio de contraseña, selección de sucursal, contexto de sesión, usuarios, grupos, permisos y auditoría básica. La primera versión del login está disponible en el release activo; su estado y cobertura de pruebas se actualizan en la sección 14.11. La aceptación manual, cobertura integral y validación de producción siguen pendientes.
 - Vite/npm están autorizados para configurarse en desarrollo y generar assets finales preempaquetados. Al 2026-10-30 su configuración y validación final siguen pendientes; el usuario final no ejecutará npm ni Vite.
 - `SYS_SESSIONS` y `SYS_DRAFTS` forman parte del estado técnico confirmado y cualquier cambio posterior requiere revisión y autorización separada conforme a las reglas SQL.
 - La regla de nombres minúsculos se mantiene para rutas, módulos y archivos de la aplicación CRM. Las clases Laravel deberán resolver explícitamente la tensión entre PSR-4, sensibilidad de mayúsculas del sistema de archivos y la nomenclatura histórica antes del empaquetado final.
 - La batería de pruebas se organizará en `src/laravel/tests/unit/`, `feature/`, `integration/`, `livewire/`, `security/`, `fixtures/` y `support/`. Los reportes temporales se conservarán en `src/laravel/storage/testing/` y no contendrán secretos.
 - Las pruebas funcionales e integración utilizarán una copia de desarrollo de MySQL/MariaDB. No se ejecutarán `DROP`, `TRUNCATE`, `migrate:fresh`, reemplazos masivos ni migraciones sobre la base real.
 
-## 13.2 Estado técnico verificado al 2026-11-10
+## 14.2 Estado técnico verificado al 2026-11-10
 
 - La aplicación Laravel aislada contiene autenticación directa sobre `SYS_USERS`, autorización normalizada, cambio obligatorio de contraseña, selección de sucursal, administración básica de usuarios, grupos y permisos, y auditoría funcional inicial.
 - La autorización vigente consulta `SYS_USERS.ROLE`, `SYS_USER_GROUPS` y `SYS_GROUP_PERMISSIONS`; no se debe volver a utilizar `SYS_USERS.PRIVILEGES` como fuente de autorización.
@@ -774,7 +782,7 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - Las sesiones simultáneas, la implementación de instalador1 e instalador2, SMTP, backups, purgas, restauración, plantilla corporativa final y verificación de rollback continúan pendientes.
 - El snapshot vigente de esta sesión es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_10_FIN.md`.
 
-## 13.3 Estado técnico verificado al 2026-11-11
+## 14.3 Estado técnico verificado al 2026-11-11
 
 - La batería inicial de CRM Servicio se ejecuta contra MySQL/MariaDB de desarrollo mediante `DB_DATABASE=crm_service_test`.
 - Las pruebas con acceso a CRM usan transacciones y rollback; no crean tablas ni ejecutan `DROP`, `TRUNCATE` o `migrate:fresh`.
@@ -785,14 +793,14 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - La decisión de modificar código funcional de `src/` y actualizar dependencias queda pendiente de autorización específica.
 - El snapshot vigente de esta sesión es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_11_FIN.md`.
 
-## 13.4 Estado técnico verificado al 2026-11-12
+## 14.4 Estado técnico verificado al 2026-11-12
 
 - Se revisó `specs/plantilla_corporativa.html` como referencia visual. La plantilla contiene barra superior, cabecera corporativa de tres renglones, área de contenido y pie, con ancho del 90% en escritorio y 100% hasta 900px.
 - `database/computacioncom_crm.sql` contiene `SYS_DISABLED_BEHAVIOR`, sus índices y 18 filas iniciales. El dump conserva cambios adicionales realizados por el usuario para preparar tablas futuras; no se revierten ni se interpretan como módulos implementados.
 - No se modificó código funcional de `src/`, `vendor/`, dependencias ni configuraciones protegidas durante esta actualización documental.
 - El snapshot vigente de esta sesión es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_12a.md`.
 
-## 13.5 Estado técnico verificado al 2026-11-13
+## 14.5 Estado técnico verificado al 2026-11-13
 
 - Registro histórico: esa tarea se limitó a CRM Servicio. La arquitectura objetivo vigente abarca CRM Ventas, CRM Servicio y Administración Central; cada etapa conserva autorización propia.
 - El cambio obligatorio de contraseña quedó validado mediante la ruta Livewire real. `EnsureCrmContext` permite el update firmado del componente `PasswordChange` en la ruta prevista, con cero o una llamada `save`; rechaza otros componentes, métodos y llamadas múltiples.
@@ -804,7 +812,7 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - No se modificó SQL ni el dump protegido; la aceptación para uso continúa pendiente.
 - El snapshot vigente es `dev_state/snapshots/snapshot_contexto_tecnico_2026_11_13_FIN.md`.
 
-## 13.6 Directiva y estado al 2026-11-17
+## 14.6 Directiva y estado al 2026-11-17
 
 - La documentación vigente y el plan de reorganización se actualizaron; el plan de movimientos sigue pendiente de aprobación explícita.
 - Se actualizó la documentación de alcance, autenticación común Ventas/Service, estructura objetivo y topología de proxy no verificada.
@@ -812,7 +820,7 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - El inventario de src/ y composer.json se hizo en modo de solo lectura. Los cambios de código/dependencias requieren autorización separada y alcance concreto.
 - El snapshot de esta actualización se guarda en snapshots/snapshot_contexto_tecnico_2026_11_17_FIN.md.
 
-## 13.7 Reorganización física local ejecutada — 2026-11-18
+## 14.7 Reorganización física local ejecutada — 2026-11-18
 
 - La raíz Git continúa siendo `CRM_GITHUB/`; las áreas de asistencia, aplicación privada y entrada HTTP permanecen dentro del mismo repositorio. Se conservan versionados `.env` y `.env_prod` conforme a la instrucción explícita del usuario; nunca se publican bajo la raíz HTTP.
 - El PHP legado está en `home/crm/legacy/src/`. Sus entradas, configuración y dependencias permanecen privadas. No se publica el flujo legado.
@@ -821,7 +829,7 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - `home/public_html/crm/` contiene el front controller Laravel y recursos HTTP de CRM. La raíz `home/public_html/` permanece disponible para otros usos y no redirige a CRM. El front controller apunta a `home/crm/current/`, que no existe en el checkout Windows: el symlink se creará durante el despliegue después de verificar el hosting. DocumentRoot y permisos de producción siguen pendientes.
 - No se hicieron cambios SQL, pruebas de aplicación, commits ni operaciones en GitHub remoto, hosting o producción. La reorganización quedó preparada en el índice local de Git, sin commit.
 
-## 13.8 Cierre documental — 2026-11-20
+## 14.8 Cierre documental — 2026-11-20
 
 - El dump revisado contiene el campo DIVISION_ID en la tabla de sucursales con su nombre anterior y BCH_HQ. Las referencias históricas a BCH_CRM no describen ese dump; GLO_BRANCHES es el nombre objetivo y el estado efectivo del renombrado requiere verificación.
 - La reingeniería de Stock se implementará en una etapa futura. El detalle se conserva en agents/stock_multideposito.md; las preguntas pendientes están en dev_state/questions/2026-11-20-pendientes-stock.md.
@@ -829,20 +837,20 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - La revisión documental de cierre no autoriza modificar código, dependencias, SQL instalado ni archivos protegidos. La ubicación actual del legado y Laravel es home/crm/legacy/src/ y home/crm/releases/0.0.1/.
 - El snapshot de esta sesión es snapshots/snapshot_contexto_tecnico_2026_11_20_FIN.md.
 
-## 13.9 Diagnóstico de código — 2026-11-20
+## 14.9 Diagnóstico de código — 2026-11-20
 
 - La revisión de solo lectura identificó referencias activas de Laravel a GLO_BRANCHES y BCH_CRM en autorización, sesión, selección de sucursal y administración; el dump revisado utiliza DIVISION_ID. El cambio de nombre de tabla también afecta recursos RBAC y pruebas.
 - El inventario de archivos, riesgos y plan propuesto se conserva en dev_state/manuals/diagnostico_sucursales_divisiones_2026-11-20.md. No se ejecutaron pruebas ni se confirmó el estado remoto.
 - Antes de implementar, verificar el esquema instalado y definir compatibilidad de sesión, permisos y auditoría. La revisión de lectura no autoriza cambios de código, SQL o dependencias.
 
-## 13.10 Reorganización bajo home/crm — 2026-11-24
+## 14.10 Reorganización bajo home/crm — 2026-11-24
 
 - La estructura local vigente agrupa módulos fuente, legado, releases y datos compartidos bajo `home/crm/`; la entrada web permanece en `home/public_html/crm/`.
 - En Windows, `home/crm/current` es una junction local hacia `home/crm/releases/0.0.2/`. El front controller carga Laravel mediante esa ruta.
 - El symlink de producción, DocumentRoot y permisos siguen pendientes de verificar con el hosting. La junction local no cambia el hosting ni la base de datos.
-- En la reorganización de directorios no se ejecutaron pruebas; la verificación posterior del login queda registrada en la sección 13.11.
+- En la reorganización de directorios no se ejecutaron pruebas; la verificación posterior del login queda registrada en la sección 14.11.
 
-## 13.11 Estado de login y pruebas — 2026-11-24
+## 14.11 Estado de login y pruebas — 2026-11-24
 
 - El release activo es `home/crm/releases/0.0.2/`, alcanzado localmente mediante la junction `home/crm/current`.
 - La vista del login ofrece mostrar/ocultar contraseña y deshabilita el envío durante la autenticación. `bootstrap/app.php` apunta los assets públicos a `home/public_html/crm/`; el front controller carga Laravel por `home/crm/current/`.
@@ -850,18 +858,24 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - La prueba manual del navegador, la suite integral y la validación de hosting/producción siguen pendientes. No se modificó SQL ni se hizo despliegue.
 - El snapshot vigente es `snapshots/snapshot_contexto_tecnico_2026_11_24_FIN.md`.
 
-## 13.12 Sincronización de HOME/crm/app y HOME/crm/current — 2026-12-26
+## 14.12 Sincronización de HOME/crm/app y HOME/crm/current — 2026-12-26
 
 - Se fijó `HOME/crm/app/` como fuente única entre `HOME/crm/app` y `HOME/crm/current` y se sincronizó `current/` desde `app/`; ambos árboles quedaron idénticos (excluyendo `node_modules/`, `vendor/` y `storage/`). `app/bootstrap/app.php` adoptó la lógica *release-aware* de `current` (`basename(...) === 'releases'`), se creó `app/config/view.php` y se alinearon `readme.md` y `tests/README.md`. Publicado en `main` (`d705467`).
 - `HOME/crm/current/version.json` recibió `"desarrollo": true`; el `version.json` de la raíz sigue siendo maestro y las copias (release de instalador2, `app` y `current`) coinciden. Queda pendiente que `scripts/increment_version.ps1` preserve `desarrollo` y los campos desconocidos.
 - La migración de ambos `bootstrap/app.php` al contrato del mapa único (§5.5) con `useEnvironmentPath(CRM_CONFIG_DIR)`, `loadEnvironmentFrom('.env')`, `useStoragePath(CRM_STORAGE_DIR)` y `usePublicPath(CRM_PUBLIC_ROOT)`, más el punto de entrada que define esas constantes, sigue pendiente y requiere autorización separada.
 - Esta sincronización es solo de código y documentación; no autoriza cambios SQL, de esquema, de datos ni despliegues.
 
+## 14.13 Estado técnico — 2026-12-27
 
-## 14.00 funciones duplicadas  — 2026-12-26
+- Se consolidó la documentación del instalador en `dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md` (preguntas abiertas; IDs `I1/I2/R/DB/OP`; sección F «no volver a preguntar») y `dev_state/CRM_INSTALADORES_INSTRUCCIONES.md` (instrucciones/decisiones; §5 = pasos 1 y 2 de instalador2).
+- Se eliminaron 37 archivos obsoletos/duplicados (snapshots de ráfaga 2026-11-12, preguntas iterativas, preguntas de instalador ya consolidadas, propuestas históricas de AGENTS y temporales) y se corrigieron las referencias colgantes en 19 `*.md`.
+- Directivas: `§2.2` (`temp/` → `out_of_scope_crm/`, conservar sin modificar ni eliminar), `§2.2.1` (política de eliminación de `*.md` vacíos) y `§14.00` (funciones duplicadas). Herramientas: `tools/duplicadas.php` y `.githooks/pre-commit` (`core.hooksPath=.githooks`).
+- Redefinición de pasos de instalador2: **paso 1 = Acceso** (mecanismo propio, independiente de instalador1); **paso 2 = localizar/leer `home_dir.php` + verificación** (pantalla dividida, selector Fase 1/Fase 2). Pasos 3+ pendientes. Corregidos `docs/manual_instalacion.md §3`, `docs/desarrollo/directivas/instalador/README.md` y `04_base_de_datos.md`.
+- **Implementado local:** en `WWW/instalador2/releases/0.0.2/installer.php` el **paso 2** (Fase 1 = lista de verificación de instalador1; Fase 2 primer renglón `home_dir` = «Leído ok»; columnas invertidas `layout-invert` respecto de instalador1). Versión `0.0.2` y `version.json` sin cambios.
+- **Validaciones:** `php -l` OK y `tools/duplicadas.php` OK. **No** hay prueba en hosting/HTTPS/MariaDB. **Sin cambios SQL.**
+- Documentación asociada: `docs/desarrollo/modulos/instalador/funciones/instalador2_paso2.md` (nueva), `docs/desarrollo/modulos/instalador/README.md`, `dev_state/manuals/notas_de_desarrollo.md`. Snapshot en `out_of_scope_crm/snapshot_instalador2_paso2_2026-12-27_FIN.md`.
+- `AGENTS.md §5.1` todavía numera pasos con la secuencia anterior; su corrección queda pendiente de autorización `CAMBIAR DIRECTIVAS`.
 
-- Antes de crear una función, buscá si ya existe una que haga lo mismo y llamala.
-- Nunca uses `git commit --no-verify`. Si `tools/duplicadas.php` falla, eliminá el duplicado.
 
 
 // eof

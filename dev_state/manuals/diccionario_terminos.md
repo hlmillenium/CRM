@@ -61,6 +61,20 @@ Inventario y Stock:
 - STK___NEGATIVE_STOCK / STK_NEGATIVE_ENABLED
 - Agrupamientos de producto
 
+Instaladores:
+- instalador1
+- instalador2
+- raíz pública
+- mapa de instalación / home_dir.php
+- CRM_INSTALL_HOME_V2
+- CRM_INSTALL_MAP
+- paso 0 / paso 1 / paso 2 (instalador2)
+- Fase 1 / Fase 2 (verificación)
+- throttle de intentos
+- __Host-Installer2SessionID
+- out_of_scope_crm
+- tools/duplicadas.php
+
 Versionado y estado técnico:
 - Versión
 - version.json
@@ -122,7 +136,7 @@ Base de datos y seguridad:
 - Plantilla corporativa persistente
 -->
 
-Manual contextual del proyecto CRM. Este documento reúne términos usados en la arquitectura, la documentación, el código y las instrucciones de desarrollo. Actualizado el 2026-11-20: las ubicaciones y términos históricos se distinguen del diseño objetivo de divisiones y Stock.
+Manual contextual del proyecto CRM. Este documento reúne términos usados en la arquitectura, la documentación, el código y las instrucciones de desarrollo. Actualizado el 2026-12-27: se agregan los términos del instalador (raíz pública, mapa `home_dir.php`, fases) y se corrigen `AES-256-GCM` y `PHPMailer`; se conservan las distinciones históricas de divisiones y Stock (2026-11-20).
 
 ## Actualización 2026-10-27
 
@@ -371,7 +385,7 @@ Regla referencial aprobada para CRM Servicio. Impide eliminar o modificar identi
 
 ### `PHPMailer`
 
-Dependencia PHP para SMTP externo. Debe quedar incluida en el paquete final con versión exacta fijada en `composer.lock`, dentro del rango `^6.9`.
+Dependencia PHP para SMTP externo. Debe quedar incluida en el paquete final con versión exacta fijada en `composer.lock`, dentro del rango `^7.4` (`>=7.4 <8.0`); sustituye al rango `^6.9` por los avisos de seguridad de esa rama (2026-12-26).
 
 ### Vite/npm
 
@@ -457,9 +471,9 @@ Ataque de falsificación de solicitudes entre sitios (*Cross-Site Request Forger
 
 Ataque de inyección de contenido ejecutable en páginas web (*Cross-Site Scripting*). CRM debe escapar los datos antes de mostrarlos en HTML.
 
-### AES-256-CBC
+### AES-256-GCM (antes AES-256-CBC)
 
-Modo de cifrado simétrico utilizado por CRM para determinados datos protegidos. La clave AES-256 y el IV se resuelven globalmente y se comparten entre las sucursales conforme a la regla vigente.
+Algoritmo vigente de cifrado simétrico para datos nuevos propios del CRM: **AES-256-GCM** con clave de 32 bytes, guardado en el mismo campo como `v1:` + Base64; se prohíben los IV fijos. La clave es **global y compartida** por todas las sucursales y se custodia en el directorio privado. El término `AES-256-CBC` corresponde a una referencia histórica.
 
 ### `USER_DISABLED`
 
@@ -544,3 +558,57 @@ Interfaz visible únicamente después de autenticación, autorización y selecci
 ### Junction `home/crm/current`
 
 En Windows, acceso al release activo mediante una junction local; actualmente apunta a `home/crm/releases/0.0.2/`. En producción se utilizará el symlink compatible con el hosting, pendiente de verificación.
+
+## Instaladores — 2026-12-27
+
+Términos del instalador en dos fases (instalador1 e instalador2), del contrato del mapa y de la verificación por fases.
+
+### instalador1
+
+Fase primaria de la instalación. Es un **único archivo** PHP nativo (`<raíz pública>/instalador.php`), autónomo de Laravel y Composer. Realiza las comprobaciones, captura el HOME privado, prepara directorios, crea `.env` y `.crypto`, y cierra la fase 1. En el repositorio reside en `WWW/instalador1/`.
+
+### instalador2
+
+Fase posterior, PHP nativo y multiarchivo. Su entrada pública **versionada** es `<raíz pública>/releases/<versión>/instalador2/installer.php`. Implementa el acceso (paso 1), la lectura del mapa y la verificación por fases (paso 2). En el repositorio reside en `WWW/instalador2/`.
+
+### raíz pública
+
+Directorio público **único**, contenido en el `DocumentRoot`, donde se instalan todos los componentes públicos del CRM (`instalador.php`, `releases/<versión>/instalador2/installer.php`, las entradas/recursos de CRM y `.config/home_dir.php`). Se obtiene con `realpath(__DIR__)` y se contrasta con `realpath(DOCUMENT_ROOT)`.
+
+### mapa de instalación / `home_dir.php`
+
+Archivo `<raíz pública>/.config/home_dir.php`, **única fuente de verdad** de rutas. Formato objetivo `CRM_INSTALL_HOME_V2`. Archivo regular, `0600`, sin enlace simbólico; responde 404 a acceso directo y `.config/` está denegado por el servidor. No contiene secretos.
+
+### `CRM_INSTALL_HOME_V2`
+
+Formato objetivo del mapa de instalación. Campos: `format`, `home`, `config_dir`, `storage_dir`, `routes.document_root`, `routes.public_root`, `routes.public_url_path`, `routes.installer_directory`, `releases`, `active_release`, `remote_ip`, `created_at`.
+
+### `CRM_INSTALL_MAP`
+
+Constante guard del mapa: el archivo del mapa responde 404 si la constante no está definida. El lector la define y hace `require` (nunca `require_once`).
+
+### paso 0 / paso 1 / paso 2 (instalador2)
+
+- **paso 0:** referencia histórica del acceso de instalador2 (hoy **paso 1**).
+- **paso 1 — acceso:** mecanismo propio de instalador2 (`crm_install2_issue_key()`): crea `installer2_*.key`, muestra la ruta y pide ingresarlo; valida con `hash_equals`, vigencia de 15 minutos y throttle. Independiente de instalador1.
+- **paso 2 — verificación:** localiza/lee `home_dir.php` (con `dirname(__DIR__, 3)`) y muestra la **pantalla dividida** con el selector **Fase 1 / Fase 2**.
+
+### Fase 1 / Fase 2 (verificación)
+
+En la pantalla del paso 2: **Fase 1** = lista de verificación de instalador1 (requisitos PHP, directorios, `home_dir.php`, `.env`, `.crypto`); **Fase 2** = módulos de instalador2, con el primer renglón `home_dir` = «Leído ok».
+
+### throttle de intentos
+
+Control persistente de intentos fallidos de acceso de instalador2 (`installer2_throttle.json`, `CRM_INSTALL2_THROTTLE_V1`): al tercer fallo se bloquea 30 minutos.
+
+### `__Host-Installer2SessionID`
+
+Nombre de la cookie/sesión propia de instalador2 (`Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, sin `Domain`).
+
+### `out_of_scope_crm`
+
+Directorio excluido del estado vigente de CRM (`AGENTS.md §2.2`): sus archivos y subdirectorios no forman parte del estado vigente y deben conservarse sin modificar ni eliminar.
+
+### herramientas de duplicadas (`tools/duplicadas.php`)
+
+Script que detecta funciones PHP con el mismo cuerpo y distinto nombre. Se ejecuta en el hook `pre-commit` (`core.hooksPath=.githooks`); `AGENTS.md §14.00` prohíbe `git commit --no-verify`.
