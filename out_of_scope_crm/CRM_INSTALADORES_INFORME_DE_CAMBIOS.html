@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Informe de cambios - Documentacion de instaladores CRM</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; margin: 2cm; color: #000; }
+  h1 { font-size: 1.7em; font-weight: 700; }
+  h2 { font-size: 1.3em; font-weight: 600; border-bottom: 1px solid #999; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  th, td { border: 1px solid #888; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; }
+  .warn { border-left: 4px solid #b00; background: #fff5f5; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<h1>Informe de cambios &mdash; Documentaci&oacute;n de instaladores CRM</h1>
+<p><strong>Fecha:</strong> 2026-12-26. <strong>Ámbito:</strong> consolidación de la documentación del instalador y limpieza de obsoletos/duplicados.
+<strong>Estado:</strong> ejecutado (documental). Sin cambios de código ni SQL.</p>
+<p class="warn"><strong>Aviso:</strong> no acredita implementación de código ni pruebas en hosting/MariaDB. No se modificó <code>AGENTS.md</code>.</p>
+
+<h2>1. Resumen</h2>
+<p>Se crearon 5 archivos, se eliminaron <strong>37</strong> archivos obsoletos/duplicados (borrado físico + <code>git rm</code>) y se corrigieron las referencias colgantes en el resto de <code>*.md</code>.</p>
+
+<h2>2. Archivos creados</h2>
+<table>
+  <tr><th>#</th><th>Ruta</th><th>Función</th><th>Estado</th></tr>
+  <tr><td>1</td><td><code>dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md</code></td><td>Preguntas abiertas de instalador1/2 (consolidadas, deduplicadas)</td><td>Creado</td></tr>
+  <tr><td>2</td><td><code>dev_state/CRM_INSTALADORES_INSTRUCCIONES.md</code></td><td>Instrucciones/decisiones vigentes del instalador</td><td>Creado</td></tr>
+  <tr><td>3</td><td><code>temp/CRM_INSTALADORES_INFORME_DE_CAMBIOS.PDF</code></td><td>Este informe (se crea, se usa y se descarta)</td><td>Generado</td></tr>
+  <tr><td>4</td><td><code>temp/CAMBIOS_AGENTS.md</code></td><td>Propuesta Antes/Después de cambios a <code>AGENTS.md</code></td><td>Creado (no aplicado)</td></tr>
+  <tr><td>5</td><td><code>temp/LISTADO_ARCHIVOS_A_BORRAR.md</code></td><td>Registro del listado ejecutado</td><td>Creado</td></tr>
+</table>
+
+<h2>2.b Cambio aplicado a AGENTS.md</h2>
+<p>Con autorización explícita <code>CAMBIAR DIRECTIVAS</code> se agregó <code>§2.2.1</code> a <code>AGENTS.md</code>: política de eliminación de archivos <code>*.md</code> vacíos (0 bytes, &lt;10 bytes o solo whitespace), con exclusiones (<code>*.md.bak</code>, <code>AGENTS.md</code>, <code>database/</code>, <code>.git/</code>, <code>vendor/</code>, <code>node_modules/</code>, <code>storage/</code>, <code>temp/</code>, <code>.config/</code>, <code>.env</code>, <code>.crypto</code>) y autorización explícita. El Cambio 2 (opcional) no se aplicó.</p>
+
+<h2>3. Archivos eliminados (37)</h2>
+<table>
+  <tr><th>Grupo</th><th>Cantidad</th><th>Detalle</th></tr>
+  <tr><td>G1. Snapshots ráfaga 2026-11-12</td><td>18</td><td><code>dev_state/snapshots/snapshot_contexto_tecnico_2026-11-12_15-*</code></td></tr>
+  <tr><td>G2. Preguntas "por pantalla" iterativas</td><td>4</td><td>2026-11-04, 11-10, 11-11, 11-12 (conservados 10-30 y 11-13)</td></tr>
+  <tr><td>G3. "pendientes-actualizacion"</td><td>1</td><td>2026-10-15 (conservado 10-20)</td></tr>
+  <tr><td>G4. Preguntas del instalador consolidadas</td><td>7</td><td>6 en <code>dev_state/questions/</code> + <code>temp/instalador2_preguntas.md</code></td></tr>
+  <tr><td>G5. Propuestas históricas de AGENTS</td><td>2</td><td><code>propuesta_actualizacion_agents.md</code>, <code>2026-11-27-propuesta-cambio-agents.md</code></td></tr>
+  <tr><td>G6. Material temporal</td><td>5</td><td>implementar instalador.md, tirabotas.md, tirabotas_snap.md, snapshot_github_2026-12-25.md, snapshot_instaladores_2026-12-25.md</td></tr>
+  <tr><td>0. <code>*.md</code> vacíos</td><td>0</td><td>No existían</td></tr>
+</table>
+<p>Detalle completo en <code>temp/LISTADO_ARCHIVOS_A_BORRAR.md</code>.</p>
+
+<h2>4. Referencias corregidas</h2>
+<p>Se redirigieron las referencias colgantes (vivos y snapshots históricos) hacia lo que sobrevive o lo consolidado:</p>
+<table>
+  <tr><th>Referencia eliminada</th><th>Destino</th></tr>
+  <tr><td>Preguntas de instalador (6 archivos)</td><td><code>dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md</code></td></tr>
+  <tr><td><code>temp/instalador2_preguntas.md</code></td><td><code>dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md</code></td></tr>
+  <tr><td>Preguntas "por pantalla" 11-04/10/11/12</td><td><code>2026-11-13-preguntas-pendientes-por-pantalla.md</code></td></tr>
+  <tr><td><code>2026-10-15-pendientes-actualizacion.md</code></td><td><code>2026-10-20-pendientes-actualizacion.md</code></td></tr>
+  <tr><td>Snapshots 11-12 ráfaga (15-54 citado)</td><td><code>snapshot_contexto_tecnico_2026_11_12a.md</code></td></tr>
+  <tr><td>Propuestas históricas de AGENTS</td><td><code>temp/CAMBIOS_AGENTS.md</code></td></tr>
+</table>
+<p>Archivos con referencias corregidas: <code>agents/desarrollo_notas_importantes.md</code>; <code>dev_state/questions/{2026-11-13-...}</code>; <code>dev_state/improvements/2026-12-24-mejoras-rutas-documentacion.md</code>; <code>dev_state/manuals/{instalador_estado_2026-11-30,notas_de_desarrollo}.md</code>; <code>dev_state/snapshots/*</code> (8 archivos); <code>docs/{crm_service_manual_proyecto,manual_mantenimiento,manual_proyecto}.md</code>; <code>docs/desarrollo/directivas/instalador/{README,estado_configuracion_instalador1}.md</code>; <code>specs/spec_pruebas_crm_servicio.md</code>; <code>snapshots/snapshot_contexto_tecnico_2026_12_12_FIN.md</code>.</p>
+
+<h2>5. Validaciones ejecutadas</h2>
+<table>
+  <tr><th>Validación</th><th>Resultado</th></tr>
+  <tr><td>Borrado físico + <code>git rm</code></td><td>37 archivos eliminados</td></tr>
+  <tr><td>Búsqueda de referencias colgantes</td><td>Corregidas; sin enlaces activos a archivos eliminados</td></tr>
+  <tr><td>Pruebas funcionales / hosting / MariaDB / SQL</td><td>No ejecutadas</td></tr>
+</table>
+
+<h2>6. Pendientes</h2>
+<ul>
+  <li>Revisión de contenido de los consolidados por el usuario.</li>
+  <li>Cambio 2 opcional de <code>AGENTS.md</code> (nota de vigencia de la documentación de instaladores): no aplicado.</li>
+</ul>
+
+<h2>7. Autorización</h2>
+<p>Los borrados y ajustes documentales de este informe se realizaron con la autorización explícita del usuario. La aplicación de cambios a <code>AGENTS.md</code> y cualquier cambio de código/SQL siguen requiriendo autorización separada.</p>
+
+</body>
+</html>
