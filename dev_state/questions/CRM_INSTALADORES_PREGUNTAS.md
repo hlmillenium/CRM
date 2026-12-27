@@ -61,7 +61,10 @@
 - **I2-14.** Conflictos al extraer/actualizar con instalación previa: ¿se detiene, respalda, ofrece sobreescribir o instala versión paralela? ¿Qué es conflicto y cuál es el rollback? (P-23)
 - **I2-15.** Pruebas en hosting/HTTPS/proxy: quién las ejecuta, qué evidencia se exige, entorno autorizado, y si el proxy del hosting está confirmado o sigue siendo suposición. (P-24)
 - **I2-16.** Cobertura de pruebas del instalador nativo: ¿automatizada (PHPUnit/scripts) o basta manual documentada? (P-25)
-- **I2-17.\*** **[SUSPENDIDA]** Creación controlada de base inexistente y validación posterior contra el listado de estructura/objetos de una base existente conservada (E-05/E-06/E-08). (P-28)
+- **I2-17.\*** **[SUSPENDIDA]** Creación controlada de base inexistente y validación posterior contra el listado de estructura/objetos de una base existente conservada (E-05/E-06/E-08).
+
+- **I2-18.\*** **Redefinición de la numeración de pasos (2026-12-27).** Definidos hasta ahora: paso 1 = Acceso; paso 2 = leer `home_dir.php` + verificación (pantalla dividida Fase 1/Fase 2; en Fase 2 el primer renglón es `home_dir` = «Leído ok»). Falta la **lista completa** para renumerar `manual_instalacion.md`, `directivas/instalador/README.md` y los archivos `#NN_`. `AGENTS.md §5.1` también numera pasos → requiere `CAMBIAR DIRECTIVAS`.
+- **I2-19.\*** **Contenido de cada lista de verificación:** confirmar los ítems de **Fase 1** (artefactos de instalador1: `home_dir.php`, `.env`, `.crypto`, rutas/permisos) y de **Fase 2** (módulos de instalador2), y los estados (`OK`, `FALTA`, `PENDIENTE`, «Leído ok»). (P-28)
 
 ---
 

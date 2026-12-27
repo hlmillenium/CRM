@@ -1,6 +1,6 @@
 # 04 · Base de datos
 
-> **Vigencia 2026-12-19:** Es el paso 4. El nombre del archivo se conserva para mantener enlaces existentes. Las rutas y referencias antiguas que aparecen debajo son antecedentes; consultar [índice vigente](README.md) y [preparación inicial](01_acceso.md). `.env` se ubica en `<HOME físico del CRM>/.config/.env` y `.crypto` en `<HOME físico del CRM>/.config/.crypto`. No se acredita implementación.
+> **Vigencia 2026-12-27:** la numeración de pasos está en redefinición; este archivo (Base de datos) **ya no se numera como «paso 4»**. El nombre del archivo se conserva para mantener enlaces existentes. Las rutas y referencias antiguas que aparecen debajo son antecedentes; consultar [índice vigente](README.md) y [preparación inicial](01_acceso.md). `.env` se ubica en `<HOME físico del CRM>/.config/.env` y `.crypto` en `<HOME físico del CRM>/.config/.crypto`. No se acredita implementación.
 
 
 Solicitar y validar la configuración de conexión sin exponer credenciales. Comprobar conexión, esquema existente y dependencias; conservar todos los datos. Cualquier cambio de esquema o carga requiere autorización aplicable, respaldo y pruebas previas.

@@ -103,7 +103,15 @@ La estructura por versión es un objetivo aprobado, no una configuración verifi
 
 ## 3. Pasos del segundo instalador
 
-El segundo instalador recorre esta secuencia. Los requisitos de cada fase se mantienen en los archivos enlazados:
+> **Redefinición de pasos en curso — 2026-12-27.** Los pasos de instalador2 se están definiendo de nuevo. Numeración vigente **definida hasta ahora**:
+
+| Paso | Fase |
+| --- | --- |
+| 1 | **Acceso al instalador** — mecanismo **propio** de instalador2 (`crm_install2_issue_key()`): crea `installer2_*.key`, muestra la ruta lógica y pide ingresarlo; sesión `__Host-Installer2SessionID`, vigencia 15 min y throttle 3/30 min. **Independiente** de instalador1. |
+| 2 | **Localizar/leer `home_dir.php` + verificación.** Deriva `<raíz pública>` con `dirname(__DIR__, 3)`, lee y valida `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`). Pantalla dividida con el mismo esquema de colores y formato de instalador1: arriba-izquierda, botones **`Fase 1`** y **`Fase 2`** (por defecto `Fase 2`); al pulsar `Fase 1` se invierte el estado. Con el mapa leído: bajo **`Fase 1`** se muestra la **lista de verificación de instalador1**; bajo **`Fase 2`** el **primer renglón es `home_dir`** con estado **«Leído ok»**. |
+| 3+ | **Pendiente de redefinición.** |
+
+**Antecedente (numeración anterior, se conserva como referencia):**
 
 | Paso | Fase | Referencia |
 | --- | --- | --- |

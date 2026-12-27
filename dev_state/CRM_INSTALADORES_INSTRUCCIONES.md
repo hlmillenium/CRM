@@ -26,6 +26,7 @@
 - **Nombre de archivos:** se conservan nombres históricos para no romper enlaces; `WWW/instalador1/`, `WWW/instalador2/`, `WWW/crm/` son ubicaciones de origen/empaquetado, no URL ni contrato de despliegue.
 - **Compatibilidad mínima:** PHP 8.0 para el instalador nativo; CRM en PHP 8.4. Requiere `PDO`, `pdo_mysql`, `OpenSSL`, `JSON`, `mbstring`.
 - **Sesiones independientes:** instalador1 e instalador2 usan sesiones propias. instalador2 usa `__Host-Installer2SessionID` (`Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, sin `Domain`) y regenera el ID tras validar la clave.
+- **Independencia entre fases:** instalador1 e instalador2 son procesos **independientes**. Cada uno tiene su **propio** mecanismo de clave privada en archivo: instalador1 usa `crm_install1_issue_confirmation()` (`confirm_*.key`); instalador2 usa `crm_install2_issue_key()` (`installer2_*.key`). Ninguno reutiliza ni depende del código del otro.
 
 ---
 
@@ -64,8 +65,11 @@ HOME/rutas/permisos → `<HOME>/descargas/` → `.env` → `.crypto` (**Crear Cr
 
 ---
 
-## 5. Autorización y paso 0 de instalador2 (aprobado 2026-12-24)
+## 5. Pasos 1 y 2 de instalador2 (redefinición 2026-12-27)
 
+- **Paso 1 — acceso (mecanismo propio e independiente).** instalador2 usa su **propio** código, **independiente** de instalador1: `crm_install2_issue_key()` crea `<HOME>/.config/install/installer2_YYYYMMDD_HHMMSS_<8hex>.key`, muestra la ruta lógica y **pide ingresarlo**; valida con comparación de tiempo constante (`hash_equals`), vigencia de 15 minutos y throttle persistente (3 fallos → 30 minutos), con sesión propia `__Host-Installer2SessionID`. **No** reutiliza ni depende del código de instalador1.
+- **Paso 2 — localizar/leer `home_dir.php` + verificación (pantalla dividida).** Deriva `<raíz pública>` con `dirname(__DIR__, 3)` y lee/valida `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`). Pantalla dividida con el **mismo esquema de colores y formato de instalador1**: arriba-izquierda, botones **`Fase 1`** y **`Fase 2`** (por defecto `Fase 2`); al pulsar `Fase 1` se invierte el estado. Con el mapa leído: bajo **`Fase 1`** se muestra la **lista de verificación de instalador1**; bajo **`Fase 2`** el **primer renglón es `home_dir`** con estado **«Leído ok»**. Si el mapa falta o es inválido, no se muestran listas y se detiene de forma segura.
+- **Numeración:** los pasos 3+ quedan pendientes de redefinición. Correcciones aplicadas en `docs/manual_instalacion.md` §3 y `docs/desarrollo/directivas/instalador/README.md`.
 - **D-01.** instalador2 genera su propia clave privada en archivo bajo `<HOME>/.config/install/`.
 - **D-02/§F.** Resolución de raíz por `dirname(__DIR__, 3)` y validación de `routes.public_root`.
 - **D-03.** Exige `home_dir.php` válido, `.env` válido y `.crypto` válido. **No** exige `db_reviewed.json`. Si falta alguno, muestra estado y no emite clave.

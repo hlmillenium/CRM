@@ -2,6 +2,8 @@
 
 Secuencia solicitada el 2026-12-10. Los pasos describen objetivos; su documentación no acredita implementación o pruebas. Se conservan nombres históricos de archivos para no romper enlaces.
 
+> **Redefinición de pasos en curso (2026-12-27).** Definidos hasta ahora para instalador2: **paso 1 = Acceso** (clave propia `crm_install2_issue_key()`); **paso 2 = Localizar/leer `home_dir.php` + verificación** (pantalla dividida Fase 1/Fase 2). La lista siguiente conserva la **numeración anterior** como antecedente; los pasos 3+ quedan pendientes de redefinición.
+
 1. [Bootstrap, localización y preparación de directorios](01_localizacion_privada.md) — subpasos 1a, 1b y 1c; gate, comprobaciones básicas de 1a, captura de HOME de 1b y creación manual/verificación del directorio implementados localmente; selección de paquetes, descargas, revisión completa de rutas y verificación en hosting pendientes.
 2. [Acceso al instalador](01_acceso.md) — autorización independiente con clave privada en archivo y sesión propia `__Host-Installer2SessionID` implementada localmente en instalador2; wizard e integración completa pendientes.
 3. [Archivo .env y APP_KEY](02_env.md) — implementado localmente en instalador1 con pantalla dividida, diseño Minimalista, desplegables, `APP_KEY` protegida, `APP_URL` dinámica, `DB_PASSWORD` con repetición y `SESSION_TABLE` fijo; entrada general versionada y pruebas en hosting pendientes.

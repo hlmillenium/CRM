@@ -41,6 +41,9 @@ label{display:block;font-weight:600;margin-bottom:.25rem}
 input[type=password]{width:100%;max-width:30rem;padding:.65rem .7rem;margin:.35rem 0 .9rem;border:1px solid #666;background:#111;color:#fff;border-radius:4px;font:inherit}
 button{padding:.7rem 1.1rem;border:1px solid #fff;border-radius:4px;background:#000;color:#fff;font-weight:700;cursor:pointer}
 button:hover{background:#111}
+.phase-tabs{display:flex;gap:.5rem;margin:0 0 1rem}
+.phase-tab{display:inline-block;padding:.5rem 1rem;border:1px solid #666;border-radius:4px;color:#ccc;text-decoration:none;font-weight:600}
+.phase-tab-active{border-color:#fff;background:#fff;color:#000;font-weight:700}
 code{color:#e5e5e5;background:#161616;padding:.1rem .3rem;border-radius:3px;word-break:break-word}
 .error{color:#ff8080;font-weight:600}
 .warning{color:#f3c36b;font-weight:600}
@@ -59,19 +62,7 @@ function crm_install2_render_page(
     string $contentHtml
 ): void {
     http_response_code($statusCode);
-    $statusRows = '';
-    foreach ($statuses as $label => $value) {
-        $valueText = (string) $value;
-        if ($valueText === 'OK') {
-            $class = 'result-ok';
-        } elseif ($valueText === 'PENDIENTE') {
-            $class = 'result-pending';
-        } else {
-            $class = 'result-error';
-        }
-        $statusRows .= '<tr><td>' . crm_install2_escape((string) $label) . '</td><td class="' . $class . '">'
-            . crm_install2_escape($valueText) . '</td></tr>';
-    }
+    $statusTable = crm_install2_status_table($statuses, 'Requisitos');
     $warningHtml = '';
     foreach ($warnings as $warning) {
         $warningHtml .= '<p class="warning">' . crm_install2_escape((string) $warning) . '</p>';
@@ -84,8 +75,116 @@ function crm_install2_render_page(
         . '<title>Instalador CRM · fase 2</title><style>' . crm_install2_css() . '</style></head><body>'
         . '<h1>' . $safeHeading . '</h1><div class="layout"><section><p>' . $safeMessage . '</p>'
         . $safeError . $warningHtml . $contentHtml . '</section><aside><h2>Estado de la instalación</h2>'
-        . '<table><thead><tr><th scope="col">Requisitos</th><th scope="col">Resultado</th></tr></thead>'
-        . '<tbody>' . $statusRows . '</tbody></table></aside></div></body></html>';
+        . $statusTable . '</aside></div></body></html>';
+}
+
+function crm_install2_status_class(string $value): string
+{
+    if ($value === 'OK' || $value === 'Leído ok') {
+        return 'result-ok';
+    }
+    if ($value === 'PENDIENTE') {
+        return 'result-pending';
+    }
+    return 'result-error';
+}
+
+function crm_install2_status_table(array $statuses, string $columnLabel): string
+{
+    $rows = '';
+    foreach ($statuses as $label => $value) {
+        $valueText = (string) $value;
+        $rows .= '<tr><td>' . crm_install2_escape((string) $label) . '</td><td class="'
+            . crm_install2_status_class($valueText) . '">' . crm_install2_escape($valueText) . '</td></tr>';
+    }
+    return '<table><thead><tr><th scope="col">' . crm_install2_escape($columnLabel)
+        . '</th><th scope="col">Resultado</th></tr></thead><tbody>' . $rows . '</tbody></table>';
+}
+
+function crm_install2_php_requirements(): array
+{
+    return [
+        'PHP 8.0 o superior' => PHP_VERSION_ID >= 80000,
+        'Extensión ZipArchive' => class_exists('ZipArchive'),
+        'Transporte HTTP (cURL o allow_url_fopen)' => function_exists('curl_init') || (bool) ini_get('allow_url_fopen'),
+        'Sesiones PHP' => function_exists('session_start'),
+        'random_bytes()' => function_exists('random_bytes'),
+        'Funciones JSON' => function_exists('json_encode'),
+        'Funciones Base64' => function_exists('base64_encode'),
+        'hash_equals()' => function_exists('hash_equals'),
+        'HTTPS efectivo' => crm_install2_https(),
+    ];
+}
+
+function crm_install2_directory_status(string $directory): string
+{
+    if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
+        return 'FALTA';
+    }
+    return 'OK';
+}
+
+function crm_install2_fase1_statuses(?array $map, array $homeCheck): array
+{
+    $statuses = [];
+    foreach (crm_install2_php_requirements() as $label => $passed) {
+        $statuses['Requisito PHP · ' . $label] = $passed ? 'OK' : 'FALTA';
+    }
+    $publicRoot = crm_install2_public_root() ?? dirname(__DIR__, 3);
+    $installerConfig = rtrim($publicRoot, "/\\") . DIRECTORY_SEPARATOR . '.config';
+    $statuses['Directorio <raíz pública>/.config (instalador): ' . $installerConfig]
+        = crm_install2_directory_status($installerConfig);
+
+    $home = is_array($map) ? ($map['home'] ?? null) : null;
+    $configDir = is_array($map) ? ($map['config_dir'] ?? null) : null;
+    if (is_string($home) && $home !== '') {
+        $crmHome = rtrim($home, "/\\");
+        $statuses['Directorio HOME privado del CRM: ' . $crmHome] = crm_install2_directory_status($crmHome);
+        $statuses['Directorio HOME/.config: ' . $crmHome . DIRECTORY_SEPARATOR . '.config']
+            = crm_install2_directory_status($crmHome . DIRECTORY_SEPARATOR . '.config');
+        $statuses['Directorio HOME/.config/install: ' . $crmHome . DIRECTORY_SEPARATOR . '.config' . DIRECTORY_SEPARATOR . 'install']
+            = crm_install2_directory_status($crmHome . DIRECTORY_SEPARATOR . '.config' . DIRECTORY_SEPARATOR . 'install');
+        $statuses['Directorio HOME/descargas: ' . $crmHome . DIRECTORY_SEPARATOR . 'descargas']
+            = crm_install2_directory_status($crmHome . DIRECTORY_SEPARATOR . 'descargas');
+    } else {
+        $statuses['Directorio HOME privado del CRM'] = 'PENDIENTE';
+        $statuses['Directorio HOME/.config'] = 'PENDIENTE';
+        $statuses['Directorio HOME/.config/install'] = 'PENDIENTE';
+        $statuses['Directorio HOME/descargas'] = 'PENDIENTE';
+    }
+    if (is_string($configDir)) {
+        $statuses['Archivo .env (' . crm_install2_config_path($configDir, '.env') . ')'] = crm_install2_check_env($configDir);
+        $statuses['Archivo .crypto (' . crm_install2_config_path($configDir, '.crypto') . ')'] = crm_install2_check_crypto($configDir);
+    } else {
+        $statuses['Archivo .env'] = 'PENDIENTE';
+        $statuses['Archivo .crypto'] = 'PENDIENTE';
+    }
+    return $statuses;
+}
+
+function crm_install2_fase2_statuses(): array
+{
+    return [
+        'home_dir' => 'Leído ok',
+        'Base de datos' => 'PENDIENTE',
+        'División y sucursal' => 'PENDIENTE',
+        'Configuración general' => 'PENDIENTE',
+        'Usuarios y permisos' => 'PENDIENTE',
+        'Notificaciones y respaldo' => 'PENDIENTE',
+        'Verificación final y cierre' => 'PENDIENTE',
+    ];
+}
+
+function crm_install2_phase_tabs(string $selected): string
+{
+    $html = '<div class="phase-tabs" role="tablist">';
+    foreach (['1' => 'Fase 1', '2' => 'Fase 2'] as $key => $label) {
+        $active = $key === $selected;
+        $html .= '<a class="phase-tab' . ($active ? ' phase-tab-active' : '') . '" role="tab"'
+            . ' aria-selected="' . ($active ? 'true' : 'false') . '" href="?fase=' . $key . '">'
+            . crm_install2_escape($label) . '</a>';
+    }
+    return $html . '</div>';
 }
 
 function crm_install2_absolute_path($value): bool
@@ -840,14 +939,25 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
             }
         }
         $message = $ready
-            ? 'Acceso autorizado. Las comprobaciones preliminares resultaron correctas.'
-            : 'Acceso autorizado. El diagnóstico preliminar requiere revisión; el wizard completo sigue pendiente.';
+            ? 'Paso 2 · Verificación. home_dir.php leído correctamente.'
+            : 'Paso 2 · Verificación. El diagnóstico preliminar requiere revisión.';
         $warnings = [];
         if (is_array($storedWarnings)) {
             foreach (crm_install2_unique_names($storedWarnings) as $name) {
                 $warnings[] = crm_install2_key_warning($name);
             }
         }
+        $selectedFase = (string) ($_GET['fase'] ?? '2');
+        if ($selectedFase !== '1' && $selectedFase !== '2') {
+            $selectedFase = '2';
+        }
+        $faseStatuses = $selectedFase === '1'
+            ? crm_install2_fase1_statuses($authMap, $authMapCheck)
+            : crm_install2_fase2_statuses();
+        $contentHtml = '<p class="hint">Elegí la fase cuya lista de verificación querés ver. '
+            . 'La autorización caduca tras 15 minutos de inactividad.</p>'
+            . crm_install2_phase_tabs($selectedFase)
+            . crm_install2_status_table($faseStatuses, 'Verificación');
         crm_install2_render_page(
             $ready ? 200 : 503,
             'Instalador CRM · fase 2',
@@ -859,7 +969,7 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
                 'Sesión autorizada' => 'OK',
                 'Diagnóstico preliminar' => $ready ? 'OK' : 'PENDIENTE',
             ],
-            '<p class="hint">La autorización caduca tras 15 minutos de inactividad.</p>'
+            $contentHtml
         );
         exit;
     }
