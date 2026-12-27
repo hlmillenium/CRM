@@ -16,68 +16,67 @@
 </head>
 <body>
 <h1>Informe de cambios &mdash; Documentaci&oacute;n de instaladores CRM</h1>
-<p><strong>Fecha:</strong> 2026-12-26. <strong>Ámbito:</strong> consolidación de la documentación del instalador y limpieza de obsoletos/duplicados.
-<strong>Estado:</strong> ejecutado (documental). Sin cambios de código ni SQL.</p>
-<p class="warn"><strong>Aviso:</strong> no acredita implementación de código ni pruebas en hosting/MariaDB. No se modificó <code>AGENTS.md</code>.</p>
+<p><strong>Fecha:</strong> 2026-12-27. <strong>&Aacute;mbito:</strong> documentaci&oacute;n del instalador, limpieza de obsoletos, redefinici&oacute;n de pasos y paso 2 de instalador2.
+<strong>Estado:</strong> ejecutado (documental + c&oacute;digo local).</p>
+<p class="warn"><strong>Aviso:</strong> no acredita pruebas en hosting/MariaDB. Sin cambios SQL. <code>version.json</code> sin cambios.</p>
 
 <h2>1. Resumen</h2>
-<p>Se crearon 5 archivos, se eliminaron <strong>37</strong> archivos obsoletos/duplicados (borrado físico + <code>git rm</code>) y se corrigieron las referencias colgantes en el resto de <code>*.md</code>.</p>
+<p>Se consolid&oacute; la documentaci&oacute;n del instalador; se eliminaron 37 archivos obsoletos/duplicados; se redefinieron los pasos 1 y 2 de instalador2; se implement&oacute; el paso 2 (Fase 1/Fase 2) con columnas invertidas; y se actualizaron las directivas, el diccionario y las notas.</p>
 
 <h2>2. Archivos creados</h2>
 <table>
-  <tr><th>#</th><th>Ruta</th><th>Función</th><th>Estado</th></tr>
-  <tr><td>1</td><td><code>dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md</code></td><td>Preguntas abiertas de instalador1/2 (consolidadas, deduplicadas)</td><td>Creado</td></tr>
-  <tr><td>2</td><td><code>dev_state/CRM_INSTALADORES_INSTRUCCIONES.md</code></td><td>Instrucciones/decisiones vigentes del instalador</td><td>Creado</td></tr>
-  <tr><td>3</td><td><code>temp/CRM_INSTALADORES_INFORME_DE_CAMBIOS.PDF</code></td><td>Este informe (se crea, se usa y se descarta)</td><td>Generado</td></tr>
-  <tr><td>4</td><td><code>temp/CAMBIOS_AGENTS.md</code></td><td>Propuesta Antes/Después de cambios a <code>AGENTS.md</code></td><td>Creado (no aplicado)</td></tr>
-  <tr><td>5</td><td><code>temp/LISTADO_ARCHIVOS_A_BORRAR.md</code></td><td>Registro del listado ejecutado</td><td>Creado</td></tr>
+  <tr><th>Ruta</th><th>Funci&oacute;n</th></tr>
+  <tr><td><code>dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md</code></td><td>Preguntas abiertas de instalador1/2 (IDs I1/I2/R/DB/OP; secci&oacute;n F &laquo;no volver a preguntar&raquo;)</td></tr>
+  <tr><td><code>dev_state/CRM_INSTALADORES_INSTRUCCIONES.md</code></td><td>Instrucciones/decisiones vigentes (incl. pasos 1 y 2)</td></tr>
+  <tr><td><code>docs/desarrollo/modulos/instalador/funciones/instalador2_paso2.md</code></td><td>Ficha de funciones del paso 2</td></tr>
+  <tr><td><code>out_of_scope_crm/snapshot_instalador2_paso2_2026-12-27_FIN.md</code></td><td>Snapshot de contexto t&eacute;cnico</td></tr>
+  <tr><td><code>temp/CAMBIOS_AGENTS.md</code> y <code>temp/LISTADO_ARCHIVOS_A_BORRAR.md</code> y este PDF</td><td>Registros de trabajo (movidos a <code>out_of_scope_crm/</code>)</td></tr>
 </table>
 
-<h2>2.b Cambio aplicado a AGENTS.md</h2>
-<p>Con autorización explícita <code>CAMBIAR DIRECTIVAS</code> se agregó <code>§2.2.1</code> a <code>AGENTS.md</code>: política de eliminación de archivos <code>*.md</code> vacíos (0 bytes, &lt;10 bytes o solo whitespace), con exclusiones (<code>*.md.bak</code>, <code>AGENTS.md</code>, <code>database/</code>, <code>.git/</code>, <code>vendor/</code>, <code>node_modules/</code>, <code>storage/</code>, <code>temp/</code>, <code>.config/</code>, <code>.env</code>, <code>.crypto</code>) y autorización explícita. El Cambio 2 (opcional) no se aplicó.</p>
+<h2>3. Archivos eliminados (2026-12-26)</h2>
+<p><strong>37 archivos</strong> (borrado f&iacute;sico + <code>git rm</code>): 18 snapshots de r&aacute;faga <code>2026-11-12_15-*</code>; preguntas iterativas (&laquo;por pantalla&raquo; 11-04/10/11/12 y &laquo;pendientes-actualizacion&raquo; 10-15); 6 preguntas de instalador consolidadas + <code>temp/instalador2_preguntas.md</code>; 2 propuestas hist&oacute;ricas de AGENTS; 5 temporales. Referencias colgantes corregidas en 19 <code>*.md</code>.</p>
 
-<h2>3. Archivos eliminados (37)</h2>
+<h2>4. Directivas (AGENTS.md)</h2>
 <table>
-  <tr><th>Grupo</th><th>Cantidad</th><th>Detalle</th></tr>
-  <tr><td>G1. Snapshots ráfaga 2026-11-12</td><td>18</td><td><code>dev_state/snapshots/snapshot_contexto_tecnico_2026-11-12_15-*</code></td></tr>
-  <tr><td>G2. Preguntas "por pantalla" iterativas</td><td>4</td><td>2026-11-04, 11-10, 11-11, 11-12 (conservados 10-30 y 11-13)</td></tr>
-  <tr><td>G3. "pendientes-actualizacion"</td><td>1</td><td>2026-10-15 (conservado 10-20)</td></tr>
-  <tr><td>G4. Preguntas del instalador consolidadas</td><td>7</td><td>6 en <code>dev_state/questions/</code> + <code>temp/instalador2_preguntas.md</code></td></tr>
-  <tr><td>G5. Propuestas históricas de AGENTS</td><td>2</td><td><code>propuesta_actualizacion_agents.md</code>, <code>2026-11-27-propuesta-cambio-agents.md</code></td></tr>
-  <tr><td>G6. Material temporal</td><td>5</td><td>implementar instalador.md, tirabotas.md, tirabotas_snap.md, snapshot_github_2026-12-25.md, snapshot_instaladores_2026-12-25.md</td></tr>
-  <tr><td>0. <code>*.md</code> vacíos</td><td>0</td><td>No existían</td></tr>
+  <tr><th>Cambio</th><th>Detalle</th></tr>
+  <tr><td>&sect;2.2</td><td><code>temp/</code> &rarr; <code>out_of_scope_crm/</code> (y subdirectorios): conservar sin modificar ni eliminar. <em>CAMBIAR DIRECTIVAS</em></td></tr>
+  <tr><td>&sect;2.2.1</td><td>Pol&iacute;tica de eliminaci&oacute;n de archivos <code>*.md</code> vac&iacute;os. <em>CAMBIAR DIRECTIVAS</em></td></tr>
+  <tr><td><code>## 13.00</code></td><td>Funciones duplicadas (era <code>## 14.00</code>): reutilizar; nunca <code>git commit --no-verify</code>; si falla <code>tools/duplicadas.php</code>, eliminar el duplicado</td></tr>
+  <tr><td>Reorg</td><td><code># 14. Historial de estado</code>; subitems renumerados <code>14.1&hellip;14.13</code></td></tr>
 </table>
-<p>Detalle completo en <code>temp/LISTADO_ARCHIVOS_A_BORRAR.md</code>.</p>
+<p>Herramientas: <code>tools/duplicadas.php</code> + <code>.githooks/pre-commit</code> (<code>core.hooksPath=.githooks</code>).</p>
 
-<h2>4. Referencias corregidas</h2>
-<p>Se redirigieron las referencias colgantes (vivos y snapshots históricos) hacia lo que sobrevive o lo consolidado:</p>
+<h2>5. Instalador2 &mdash; redefinici&oacute;n de pasos y c&oacute;digo</h2>
 <table>
-  <tr><th>Referencia eliminada</th><th>Destino</th></tr>
-  <tr><td>Preguntas de instalador (6 archivos)</td><td><code>dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md</code></td></tr>
-  <tr><td><code>temp/instalador2_preguntas.md</code></td><td><code>dev_state/questions/CRM_INSTALADORES_PREGUNTAS.md</code></td></tr>
-  <tr><td>Preguntas "por pantalla" 11-04/10/11/12</td><td><code>2026-11-13-preguntas-pendientes-por-pantalla.md</code></td></tr>
-  <tr><td><code>2026-10-15-pendientes-actualizacion.md</code></td><td><code>2026-10-20-pendientes-actualizacion.md</code></td></tr>
-  <tr><td>Snapshots 11-12 ráfaga (15-54 citado)</td><td><code>snapshot_contexto_tecnico_2026_11_12a.md</code></td></tr>
-  <tr><td>Propuestas históricas de AGENTS</td><td><code>temp/CAMBIOS_AGENTS.md</code></td></tr>
+  <tr><th>Paso</th><th>Detalle</th></tr>
+  <tr><td>Paso 1 &mdash; Acceso</td><td>Mecanismo propio <code>crm_install2_issue_key()</code>; sesi&oacute;n <code>__Host-Installer2SessionID</code>; clave 15 min; throttle 3/30 min. Independiente de instalador1.</td></tr>
+  <tr><td>Paso 2 &mdash; Verificaci&oacute;n</td><td>Lee <code>home_dir.php</code> (<code>dirname(__DIR__, 3)</code>); pantalla dividida con selector <b>Fase 1 / Fase 2</b>; columnas <b>invertidas</b> (<code>layout-invert</code>); Fase 1 = lista de instalador1; Fase 2 primer rengl&oacute;n <code>home_dir</code> = &laquo;Le&iacute;do ok&raquo;.</td></tr>
+  <tr><td>Pasos 3+</td><td>Pendientes de redefinici&oacute;n</td></tr>
 </table>
-<p>Archivos con referencias corregidas: <code>agents/desarrollo_notas_importantes.md</code>; <code>dev_state/questions/{2026-11-13-...}</code>; <code>dev_state/improvements/2026-12-24-mejoras-rutas-documentacion.md</code>; <code>dev_state/manuals/{instalador_estado_2026-11-30,notas_de_desarrollo}.md</code>; <code>dev_state/snapshots/*</code> (8 archivos); <code>docs/{crm_service_manual_proyecto,manual_mantenimiento,manual_proyecto}.md</code>; <code>docs/desarrollo/directivas/instalador/{README,estado_configuracion_instalador1}.md</code>; <code>specs/spec_pruebas_crm_servicio.md</code>; <code>snapshots/snapshot_contexto_tecnico_2026_12_12_FIN.md</code>.</p>
+<p>C&oacute;digo: <code>WWW/instalador2/releases/0.0.2/installer.php</code> (versi&oacute;n <code>0.0.2</code>).</p>
 
-<h2>5. Validaciones ejecutadas</h2>
-<table>
-  <tr><th>Validación</th><th>Resultado</th></tr>
-  <tr><td>Borrado físico + <code>git rm</code></td><td>37 archivos eliminados</td></tr>
-  <tr><td>Búsqueda de referencias colgantes</td><td>Corregidas; sin enlaces activos a archivos eliminados</td></tr>
-  <tr><td>Pruebas funcionales / hosting / MariaDB / SQL</td><td>No ejecutadas</td></tr>
-</table>
-
-<h2>6. Pendientes</h2>
+<h2>6. Otros registros actualizados</h2>
 <ul>
-  <li>Revisión de contenido de los consolidados por el usuario.</li>
-  <li>Cambio 2 opcional de <code>AGENTS.md</code> (nota de vigencia de la documentación de instaladores): no aplicado.</li>
+  <li><code>dev_state/manuals/diccionario_terminos.md</code>: bloque <b>Instaladores</b> (13 fichas); correcciones <code>AES-256-GCM</code> y <code>PHPMailer ^7.4</code>.</li>
+  <li><code>dev_state/manuals/notas_de_desarrollo.md</code>: bloque 2026-12-27; correcci&oacute;n V1&rarr;V2.</li>
+  <li><code>docs/manual_instalacion.md &sect;3</code>, <code>docs/desarrollo/directivas/instalador/README.md</code>, <code>04_base_de_datos.md</code>: pasos redefinidos (resto pendiente).</li>
 </ul>
 
-<h2>7. Autorización</h2>
-<p>Los borrados y ajustes documentales de este informe se realizaron con la autorización explícita del usuario. La aplicación de cambios a <code>AGENTS.md</code> y cualquier cambio de código/SQL siguen requiriendo autorización separada.</p>
+<h2>7. Commits (2026-12-26/27)</h2>
+<p><code>c6c5571</code> &middot; <code>d6c9f0f</code> &middot; <code>eccafc6</code> &middot; <code>45c6aa5</code> &middot; <code>26cde49</code> &middot; <code>e2a9d15</code> &middot; <code>8bcf5a4</code> &middot; <code>18707ba</code> &middot; <code>a05dd44</code> &middot; <code>49dad43</code>.</p>
+
+<h2>8. Validaciones</h2>
+<p><code>php -l</code> OK en <code>installer.php</code>; <code>tools/duplicadas.php</code> OK (sin duplicados nuevos). <strong>No</strong> se ejecutaron pruebas en hosting/HTTPS/MariaDB. <strong>Sin cambios SQL.</strong></p>
+
+<h2>9. Pendientes</h2>
+<ul>
+  <li>Pasos 3+ de instalador2 y contenido de la lista de Fase 2 (I2-18/I2-19).</li>
+  <li>Integraci&oacute;n Laravel por constantes; bloqueo HTTP de archivos internos; pruebas en hosting.</li>
+  <li><code>AGENTS.md &sect;5.1</code> a&uacute;n numera pasos (requiere <em>CAMBIAR DIRECTIVAS</em>).</li>
+</ul>
+
+<h2>10. Autorizaci&oacute;n</h2>
+<p>Los cambios documentales y de c&oacute;digo local se realizaron con autorizaci&oacute;n expl&iacute;cita del usuario. NO se autoriza por s&iacute; mismo SQL ni despliegues.</p>
 
 </body>
 </html>

@@ -20,7 +20,7 @@
 ## 4. Directivas y herramientas (AGENTS.md)
 - **§2.2:** `temp/` → **`out_of_scope_crm/`** (y subdirectorios) excluidos; "conservar sin modificar ni eliminar" (`CAMBIAR DIRECTIVAS`).
 - **§2.2.1:** política de eliminación de archivos `*.md` vacíos (`CAMBIAR DIRECTIVAS`).
-- **§14.00:** funciones duplicadas — buscar/reutilizar; nunca `git commit --no-verify`; si falla `tools/duplicadas.php`, eliminar el duplicado.
+- **`## 13.00` funciones duplicadas** (era `## 14.00`; reorg 2026-12-27) — buscar/reutilizar; nunca `git commit --no-verify`; si falla `tools/duplicadas.php`, eliminar el duplicado.
 - **Herramientas:** `tools/duplicadas.php` + `.githooks/pre-commit` (`core.hooksPath=.githooks`). PHP del entorno 8.6.1.
 
 ## 5. Redefinición de pasos de instalador2 (2026-12-27)
@@ -51,6 +51,8 @@
 - `e2a9d15` AGENTS §14.00 + hook pre-commit
 - `8bcf5a4` instalador2 paso 2 (Fase 1/Fase 2) + corrección de pasos
 - `18707ba` invertir columnas de la pantalla del paso 2
+- `a05dd44` snapshot en `out_of_scope_crm/`
+- `49dad43` reorg `AGENTS.md` (13.00/14) + diccionario + notas
 
 ## 9. Validaciones y evidencias
 - `php -l` OK en `WWW/instalador2/releases/0.0.2/installer.php`.
@@ -61,6 +63,15 @@
 - Pasos 3+ de instalador2 (I2-18); contenido de la lista de Fase 2 (I2-19).
 - `AGENTS.md §5.1` también numera pasos → requiere `CAMBIAR DIRECTIVAS`.
 - **Nota de coherencia:** el snapshot se creó en `out_of_scope_crm/`, cuya regla `§2.2` dice "conservar sin modificar". Se hizo con autorización explícita; para uso habitual convendría exceptuar snapshots en `§2.2` (`CAMBIAR DIRECTIVAS`) o ubicarlos en `dev_state/snapshots/`.
+
+## 11. Cierre documental y reorg de AGENTS.md — 2026-12-27 (cont.)
+
+- **AGENTS.md reorganizado:** `## 13.00 funciones duplicadas` quedó antes de `# 14. Historial de estado`; sub-ítems renumerados `14.1…14.13`. Sin referencias colgantes a `13.x`.
+- **Diccionario** (`dev_state/manuals/diccionario_terminos.md`): bloque **Instaladores** (13 fichas) y correcciones `AES-256-GCM` y `PHPMailer ^7.4`.
+- **Notas** (`dev_state/manuals/notas_de_desarrollo.md`): bloque 2026-12-27 y corrección V1→V2.
+- **Informe de cambios** (`out_of_scope_crm/Depuracion Instaladores/CRM_INSTALADORES_INFORME_DE_CAMBIOS.PDF`): regenerado con el estado al cierre.
+- **Git:** árbol limpio; `temp/` sin archivos rastreados.
+- **Pendiente:** `AGENTS.md §5.1` aún numera pasos (requiere `CAMBIAR DIRECTIVAS`) cuando se definan los pasos 3+.
 
 ---
 
