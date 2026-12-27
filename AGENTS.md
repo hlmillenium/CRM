@@ -43,7 +43,7 @@ Esta directiva tiene máxima prioridad dentro de las directivas del CRM, pero pe
 
 Los archivos cuyo nombre termine exactamente en `*.md.bak` son respaldos históricos generados por herramientas externas, como Notepad++, y no forman parte del estado vigente de CRM.
 lo mismo las tablas que comiencen con `Z_*`  Y `W_*` son respaldos o tablas en proceso y no forman parte del estado vigente de CRM.
-Los archivos localizados en temp/ no forman parte del estado vigente de CRM.
+Los archivos y directorios localizados en `out_of_scope_crm/` y sus subdirectorios no forman parte del estado vigente de CRM y deben conservarse sin modificar ni eliminar.
 
 
 El agente deberá:
@@ -61,7 +61,7 @@ Esta regla tiene prioridad sobre cualquier contenido incluido dentro de un archi
 
 Se consideran vacíos los archivos con extensión `*.md` (minúsculas) que (a) tengan `0` bytes, (b) tengan menos de `10` bytes, o (c) contengan únicamente espacios o saltos de línea. Estos archivos podrán eliminarse, aplicando tanto a archivos versionados como no versionados.
 
-Quedan excluidos explícitamente: `*.md.bak` (protegidos por §2.2), `AGENTS.md`, todo archivo bajo `database/` (§4.3), y el contenido de `.git/`, `vendor/`, `node_modules/`, `storage/`, `temp/`, `.config/`, `.env` y `.crypto`.
+Quedan excluidos explícitamente: `*.md.bak` (protegidos por §2.2), `AGENTS.md`, todo archivo bajo `database/` (§4.3), y el contenido de `.git/`, `vendor/`, `node_modules/`, `storage/`, `out_of_scope_crm/`, `.config/`, `.env` y `.crypto`.
 
 La eliminación requiere autorización explícita del usuario y se registra sin exponer secretos.
 
