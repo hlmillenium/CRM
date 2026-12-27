@@ -857,4 +857,11 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - La migración de ambos `bootstrap/app.php` al contrato del mapa único (§5.5) con `useEnvironmentPath(CRM_CONFIG_DIR)`, `loadEnvironmentFrom('.env')`, `useStoragePath(CRM_STORAGE_DIR)` y `usePublicPath(CRM_PUBLIC_ROOT)`, más el punto de entrada que define esas constantes, sigue pendiente y requiere autorización separada.
 - Esta sincronización es solo de código y documentación; no autoriza cambios SQL, de esquema, de datos ni despliegues.
 
+
+## 14.00 funciones duplicadas  — 2026-12-26
+
+- Antes de crear una función, buscá si ya existe una que haga lo mismo y llamala.
+- Nunca uses `git commit --no-verify`. Si `tools/duplicadas.php` falla, eliminá el duplicado.
+
+
 // eof
