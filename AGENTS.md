@@ -76,6 +76,7 @@ La eliminación requiere autorización explícita del usuario y se registra sin 
 - Antes de cualquier cambio de esquema o instalación que pueda afectar datos existentes, identificar los riesgos, disponer de un respaldo verificable y planificar una transición que conserve los datos y su integridad referencial. No ejecutar DROP, TRUNCATE, migrate:fresh, borrados masivos ni operaciones destructivas sobre la base existente. Las pruebas destructivas solo podrán realizarse sobre bases descartables aisladas y expresamente autorizadas.
 - Las tablas vacías no quedan automáticamente autorizadas para eliminación o modificación. Se mantienen las restricciones SQL, la protección del dump y las autorizaciones específicas de código, pruebas, workflows y hosting.
 - Esta aclaración prevalece sobre referencias históricas contradictorias acerca del estado de los entornos; no autoriza por sí misma cambios de aplicación, SQL, datos, versión oficial ni despliegues.
+- **Alcance de la prohibición SQL:** la prohibición de ejecutar cambios SQL, `DROP`, `TRUNCATE`, `migrate:fresh`, borrados masivos o modificar el dump aplica al **agente de IA durante el desarrollo** (análisis, generación o modificación del proyecto). No rige para la **lógica autorizada de instalador1 e instalador2** ni para el **software CRM en funcionamiento**, que pueden ejecutar sentencias SQL conforme a su flujo y controles de seguridad. El software CRM tiene como objetivo realizar `INSERT`, `UPDATE`, `DELETE` controlados y demás operaciones de escritura propias de la aplicación, y debe evitar `DROP`, `TRUNCATE` y borrados destructivos, salvo sobre **tablas temporales** creadas para una operación concreta. Las operaciones de esquema o datos del instalador requieren autorización del operador, respaldo y verificación antes/después cuando corresponda.
 
 ### 3.1.1 Congelamiento de la primera versión — 2026-12-25
 
@@ -235,7 +236,7 @@ El diseño aprobado es conceptual y separa el espacio privado de asistencia, la 
 - El código Laravel existente corresponde a CRM Service; el trabajo sobre cada módulo futuro se limita a la etapa aprobada.
 - CRM Ventas forma parte de la arquitectura objetivo y no queda excluido permanentemente; su implementación se autoriza por etapas.
 - Los servicios comunes pueden atender los tres módulos objetivo dentro de la etapa aprobada, conservando sus límites y contratos.
-- La implementación y ejecución de cambios directos en la base SQL está pausada. Las decisiones SQL pendientes deben documentarse en `dev_state\questions\` y no convertirse en migraciones o cambios del dump sin autorización posterior.
+- La implementación y ejecución de cambios directos en la base SQL por parte del **agente de IA durante el desarrollo** está pausada. Las decisiones SQL pendientes deben documentarse en `dev_state\questions\` y no convertirse en migraciones o cambios del dump sin autorización posterior. El **instalador** y el **software CRM en ejecución** son casos distintos: pueden realizar las operaciones SQL definidas para su flujo, en particular `INSERT`, `UPDATE`, `DELETE` y demás escrituras funcionales, evitando `DROP`, `TRUNCATE` y borrados destructivos salvo en tablas temporales creadas para una operación concreta. El instalador debe contar con respaldo, verificación y autorización previa del operador cuando corresponda.
 - El archivo `database/computacioncom_crm.sql` continúa protegido y no debe modificarse durante este período.
 - El estado técnico vigente se conserva en `dev_state\snapshots\2026-10-09-crm-servicio-prioridad.md`.
 - La implementación funcional objetivo se realizará en Laravel por etapas. La decisión de no migrar lógica PHP heredada no impide clasificar y mover archivos físicos según el plan de reorganización aprobado; no reutilizar ni modificar lógica heredada sin autorización.
@@ -398,8 +399,9 @@ Las restricciones de nombres anteriores aplican al PHP legado. Laravel puede inc
 - El desarrollo local opera sin proxy. La topología de hosting/producción debe verificarse; no asumir HTTPS directo ni proxy activo.
 
 ## 7.3 acceso mysql
-- Las credenciales de acceso a mysql están en: c:/Users/phhector/Documents/0_PGM/PHP/CRM_WRK/ACCESS/local-mysql-fullaccess.ini
-- Te doy acceso al archivo
+- Las credenciales de MariaDB/MySQL se obtienen de la configuración privada `<HOME físico del CRM>/.config/.env`: `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
+- La ubicación `config_dir` se obtiene del mapa `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`).
+- No mostrar ni registrar credenciales; el archivo es privado (`0600`) y no se versiona.
 
 ## 7.4 Proxy y entornos
 - El desarrollo local puede ejecutarse directamente, sin proxy. No inferir por esto la topología del hosting ni de producción; ambas deben verificarse durante el diagnóstico autorizado.
@@ -875,6 +877,16 @@ SQLite autorizado para QA, incidencias, decisiones, tareas, diagnósticos y cont
 - **Validaciones:** `php -l` OK y `tools/duplicadas.php` OK. **No** hay prueba en hosting/HTTPS/MariaDB. **Sin cambios SQL.**
 - Documentación asociada: `docs/desarrollo/modulos/instalador/funciones/instalador2_paso2.md` (nueva), `docs/desarrollo/modulos/instalador/README.md`, `dev_state/manuals/notas_de_desarrollo.md`. Snapshot en `out_of_scope_crm/snapshot_instalador2_paso2_2026-12-27_FIN.md`.
 - `AGENTS.md §5.1` todavía numera pasos con la secuencia anterior; su corrección queda pendiente de autorización `CAMBIAR DIRECTIVAS`.
+
+## 14.14 Directiva de instalador2 como controlador — 2026-12-29
+
+- **Controlador y auxiliares:** `WWW/instalador2/releases/<versión>/installer.php` actúa como controlador (enrutado, sesión, CSRF, autorización del operador, estado de trabajos y presentación). Las tareas pesadas —extracción del ZIP de datos, extracción de `crm.zip` y actualización/verificación de base de datos— se ejecutan en programas auxiliares PHP reanudables por lotes, incluidos o invocados por el controlador, sin `exec` ni `proc_open`.
+- **Ubicación y limpieza:** al ejecutarse instalador2, los auxiliares se mueven a `<HOME>/.config/install` y se invocan por ruta física; el controlador no expone URLs de invocación directa. Al finalizar, instalador2 borra sus propios archivos o indica mediante un PDF la lista exacta que debe borrar el operador. No se aplican permisos restrictivos generales al finalizar.
+- **Reanudación:** la extracción procesa entre archivo y archivo y se detiene al alcanzar el corte configurable por defecto de 60 segundos; guarda el progreso (hash del ZIP, entradas extraídas, total, porcentaje, último archivo) en `<HOME>/.config/install/jobs/`, valida rutas internas, límites y permisos legibles (`0644`/`0777`), y no reanuda si el ZIP cambió.
+- **Base de datos (dos ramas):** (1) informe: compara el esquema contra `blank_database.sql` del ZIP extraído y genera el plan y PDF clasificado por riesgo sin tocar la base; (2) aplicación: usa el mismo plan, exige autorización explícita del operador, respaldo verificado, verificación antes/después y vuelta atrás documentada. Si la base existe no se ejecutan `INSERT`/`UPDATE`/`DELETE`; los cambios riesgosos muestran advertencia y dejan decidir al operador; un fallo deja estado parcial visible y opción de restaurar el respaldo.
+- **`crm.zip`:** detección manual en el directorio que indica la pantalla de instalador2, validando nombre, versión y estructura cuando se defina. El instalador indica la ruta concreta donde subir o colocar el ZIP y no asume `REQUEST_URI` ni rutas fijas. La estructura del ZIP queda pendiente de alinear primero con lo que produce GitHub.
+- **Seguridad y auditoría:** registrar cada acción con código seguro e ID de solicitud; nunca mostrar ni registrar credenciales, `.env`, claves AES, tokens ni trazas. Los archivos y directorios creados por el instalador deben ser legibles por otros (`o+r` y `o+rx`), salvo secretos existentes que conservan `0600`.
+- **Alcance:** estas decisiones se refieren a instalador2; la prohibición SQL del agente de IA en desarrollo no alcanza a la lógica autorizada del instalador (§3.1 y §6.1.2). El paso 5 (despliegue de `crm.zip`) y los pasos 3+ continúan pendientes de definición/implementación.
 
 
 
