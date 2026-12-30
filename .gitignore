@@ -14,6 +14,8 @@ node_modules/
 vendor/
 *.log
 *.zip
+# Paquetes de datos de instalador2 de público conocimiento.
+!WWW/instalador2/releases/0.0.2/blank_data_export_*.zip
 *.tar.gz
 *.7z
 dist*/
