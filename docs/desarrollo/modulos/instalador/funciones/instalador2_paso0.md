@@ -23,6 +23,8 @@
 | `crm_install2_release_version_valid($value): bool` | Acepta versiones `MAJOR.MINOR.PATCH` numéricas. |
 | `crm_install2_public_root(): ?string` | Deriva `<raíz pública>` con desplazamiento fijo de tres niveles desde `__DIR__` (`dirname(__DIR__, 3)`) y `realpath`; devuelve `null` si no existe. No busca ancestros ni usa `REQUEST_URI`/`SCRIPT_NAME`. |
 | `crm_install2_home_dir_path(): string` | Construye `<raíz pública>/.config/home_dir.php` a partir de la raíz derivada. |
+| `crm_install2_install_path_check(): array` | Valida que `__DIR__` respete `<raíz pública>/releases/<versión>/instalador2` (último directorio `instalador2`, padre con versión `MAJOR.MINOR.PATCH`, abuelo `releases` y bisabuelo existente). Devuelve `ok`, `status` (`OK` o `FUERA DE LUGAR`), `current`, `expected` y `detail`. Si detecta el layout `<raíz pública>/releases/<versión>` sin `instalador2`, sugiere el destino exacto y explica en qué ruta se busca hoy `home_dir.php` y en cuál se buscará tras mover. No emite clave ni permite continuar si falla. |
+| `crm_install2_install_path_html(array $check): string` | Genera el detalle HTML escapado con ruta actual, ruta esperada y explicación para mostrar en la pantalla de acceso y en la sesión autorizada cuando la ruta no es válida. |
 | `crm_install2_config_path(string $configDir, string $file): string` | Construye `<config_dir>/<file>` usando `config_dir` del mapa. |
 | `crm_install2_read_home(): array` | Devuelve `status` (`FALTA`, `NO VÁLIDO`, `OK`), `home`, `map` y `complete`. Para leer define `CRM_INSTALL_MAP` y usa `require` (nunca `require_once`), exige archivo regular legible sin enlace en archivo ni `.config/`, tamaño máximo 8192 y permisos `0600`, formato `CRM_INSTALL_HOME_V2`, `home` absoluto existente, `config_dir = <home>/.config`, `routes` absolutas con `public_url_path` terminada en `/`, `routes.installer_directory = routes.public_root` y `routes.public_root` igual a la raíz derivada. Si existen `storage_dir`, `releases` o `active_release` exige los tres completos y coherentes (`complete = true`); un V1, incompleto o no coincidente devuelve `NO VÁLIDO` sin completarlo ni modificarlo. |
 | `crm_install2_completed_fields_valid(array $settings): bool` | Valida estructuralmente `storage_dir` absoluto, `releases` no vacío con claves de versión y rutas `private`/`public` absolutas, y `active_release` presente en `releases`. |
@@ -55,10 +57,11 @@
 ## Flujo de autorización
 
 1. Exige HTTPS y sesión propia `__Host-Installer2SessionID` con `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`.
-2. Deriva la raíz pública y lee `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`); valida artefactos de fase 1 usando `config_dir` del mapa; si faltan o son inválidos no emite clave.
-3. Lee o crea desafío de 15 minutos; si venció o falta, limpia claves previas y emite una nueva.
-4. En POST con CSRF válido compara la clave en tiempo constante; cada fallo registra el bloqueo persistente. Al tercer fallo invalida la clave y bloquea 30 minutos.
-5. Al validar correctamente intenta eliminar la clave, regenera la sesión y autoriza 15 minutos de inactividad; los avisos de borrado fallido se muestran sin abortar.
-6. La sesión autorizada ejecuta `preflight.php` (`crm_preflight($map)`) con las rutas del mapa, sin búsqueda de `$root` por candidatos.
+2. Valida primero su propia ruta física (`crm_install2_install_path_check`): debe ser `<raíz pública>/releases/<versión>/instalador2`. Si es `FUERA DE LUGAR`, la tabla de estado lo muestra, indica ruta actual, ruta esperada y destino sugerido, y responde 403 sin emitir clave; la misma comprobación bloquea la sesión autorizada con 503.
+3. Deriva la raíz pública y lee `<raíz pública>/.config/home_dir.php` (`CRM_INSTALL_HOME_V2`); valida artefactos de fase 1 usando `config_dir` del mapa; si faltan o son inválidos no emite clave.
+4. Lee o crea desafío de 15 minutos; si venció o falta, limpia claves previas y emite una nueva.
+5. En POST con CSRF válido compara la clave en tiempo constante; cada fallo registra el bloqueo persistente. Al tercer fallo invalida la clave y bloquea 30 minutos.
+6. Al validar correctamente intenta eliminar la clave, regenera la sesión y autoriza 15 minutos de inactividad; los avisos de borrado fallido se muestran sin abortar.
+7. La sesión autorizada ejecuta `preflight.php` (`crm_preflight($map)`) con las rutas del mapa, sin búsqueda de `$root` por candidatos.
 
 **Límites:** el paso 0 no conecta a MariaDB ni inicia Laravel. La lectura/validación del mapa `V2`, el completado atómico y la migración de `preflight.php`/`security.php` están implementados localmente; el bloqueo HTTP de archivos internos, el empaquetado alineado, el wizard y la verificación en hosting siguen pendientes. `crm_install2_complete_map` no se invoca aún desde la pantalla HTTP.

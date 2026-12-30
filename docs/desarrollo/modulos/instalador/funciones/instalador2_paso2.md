@@ -39,4 +39,6 @@
 2. Se lee `?fase` (`1` o `2`; por defecto `2`).
 3. Se renderiza la **pantalla dividida** con las columnas **invertidas** respecto de instalador1 (`layout-invert`): a la **izquierda** el estado general (acceso, sesión, diagnóstico) y a la **derecha** el selector **Fase 1 / Fase 2** con la **lista de verificación** de la fase elegida. La pantalla de acceso **no** se invierte.
 
+**Acceso a base de datos:** cuando el mapa es válido, la pantalla del paso 2 muestra el botón **«Probar ingreso a MariaDB»** hacia `?paso=base-datos` (ver [funciones de base de datos](instalador2_base_datos.md)). La pestaña activa (`Fase 1`/`Fase 2`) usa fondo celeste `#7dd3fc`; la inactiva conserva el estilo oscuro.
+
 **Límites:** no se ejecutan pruebas funcionales en hosting; el resto del wizard de instalador2 (módulos de Fase 2) sigue pendiente. La versión (`0.0.2`) y `version.json` no se modifican.

@@ -31,6 +31,7 @@ Preparar `<HOME físico del CRM>/.config/.env`, donde se guardará la configurac
   - `DB_PASSWORD`: campo oculto con un segundo campo para repetir la contraseña; deben coincidir. Si ambos quedan vacíos se conserva la contraseña existente; nunca se muestra el valor.
   - `SESSION_DRIVER`: desplegable con `database` y `file`. Con `database`, `SESSION_TABLE` se muestra con el formato normal pero no editable y fijo en `SYS_SESSIONS`. Con `file`, `SESSION_TABLE` se oculta/deshabilita y el resto de campos de sesión se ajusta a la elección.
   - `SESSION_TABLE`: nunca editable; en modo `database` muestra `SYS_SESSIONS`.
+- **Después de guardar `.env` (implementado localmente el 2026-12-29):** si el guardado concluye correctamente, la misma respuesta muestra únicamente el enlace **«Continuar a .crypto»** (se ocultan el formulario y los enlaces de revisión). Al recargar la pantalla sin POST vuelve a mostrarse el formulario con los valores guardados.
 
 ## Protección y continuidad
 

@@ -1,0 +1,6 @@
+{
+  "format": "CRM_DATABASE_MANIFEST_V1",
+  "database_version": "2026 12 09",
+  "generated_at": "2026-12-25T14:21:57-03:00",
+  "blank_sql_sha256": "67e89845a5f6deeb16ab94a1c50d79a9216e877748e048bac0a90e29e5339dd7"
+}

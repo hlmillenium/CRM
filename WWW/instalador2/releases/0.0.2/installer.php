@@ -44,11 +44,23 @@ button{padding:.7rem 1.1rem;border:1px solid #fff;border-radius:4px;background:#
 button:hover{background:#111}
 .phase-tabs{display:flex;gap:.5rem;margin:0 0 1rem}
 .phase-tab{display:inline-block;padding:.5rem 1rem;border:1px solid #666;border-radius:4px;color:#ccc;text-decoration:none;font-weight:600}
-.phase-tab-active{border-color:#fff;background:#fff;color:#000;font-weight:700}
+.phase-tab-active{border-color:#7dd3fc;background:#7dd3fc;color:#082f49;font-weight:700}
 code{color:#e5e5e5;background:#161616;padding:.1rem .3rem;border-radius:3px;word-break:break-word}
 .error{color:#ff8080;font-weight:600}
 .warning{color:#f3c36b;font-weight:600}
 .hint{color:#a3a3a3;font-size:.85rem}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:1rem}
+.actions form{margin:0}
+.action-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.25rem}
+.action-card{border:1px solid #444;border-radius:6px;padding:1.1rem;display:flex;flex-direction:column;gap:.75rem;justify-content:space-between}
+.action-card h3{font-size:1.3rem;font-weight:700;margin:0;line-height:1.2}
+.action-card p{margin:0;color:#bdbdbd;font-size:.92rem}
+.action-card form{margin:0}
+.action-card button{width:100%}
+.info-box{border:1px solid #444;border-radius:6px;padding:1rem;margin-top:1rem}
+.info-box h3{font-size:1.2rem;font-weight:700;margin:0 0 .5rem}
+.info-box p{margin:.3rem 0}
+.message{white-space:pre-line}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
 CSS;
 }
@@ -72,7 +84,8 @@ function crm_install2_render_page(
     $safeHeading = crm_install2_escape($heading);
     $safeMessage = crm_install2_escape($message);
     $safeError = $error === null ? '' : '<p class="error">' . crm_install2_escape($error) . '</p>';
-    $sectionHtml = '<section><p>' . $safeMessage . '</p>' . $safeError . $warningHtml . $contentHtml . '</section>';
+    $sectionHtml = '<section><p class="message">' . $safeMessage . '</p>' . $safeError
+        . $warningHtml . $contentHtml . '</section>';
     $asideHtml = '<aside><h2>Estado de la instalación</h2>' . $statusTable . '</aside>';
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -84,10 +97,10 @@ function crm_install2_render_page(
 
 function crm_install2_status_class(string $value): string
 {
-    if ($value === 'OK' || $value === 'Leído ok') {
+    if (in_array($value, ['OK', 'Leído ok', 'EXISTE', 'AL DÍA'], true)) {
         return 'result-ok';
     }
-    if ($value === 'PENDIENTE') {
+    if (in_array($value, ['PENDIENTE', 'ACTUALIZACIÓN DISPONIBLE', 'BASE MÁS NUEVA'], true)) {
         return 'result-pending';
     }
     return 'result-error';
@@ -217,6 +230,65 @@ function crm_install2_home_dir_path(): string
         $publicRoot = dirname(__DIR__, 3);
     }
     return $publicRoot . DIRECTORY_SEPARATOR . '.config' . DIRECTORY_SEPARATOR . 'home_dir.php';
+}
+
+function crm_install2_install_path_check(): array
+{
+    $rawDir = rtrim((string) __DIR__, "/\\");
+    $resolved = @realpath(__DIR__);
+    $dir = is_string($resolved) && is_dir($resolved) ? rtrim($resolved, "/\\") : $rawDir;
+    $base = basename($dir);
+    $parent = dirname($dir);
+    $grand = dirname($parent);
+    $pattern = '/^\d+\.\d+\.\d+$/D';
+    $result = [
+        'ok' => false,
+        'status' => 'FUERA DE LUGAR',
+        'current' => $dir,
+        'expected' => '<raíz pública>/releases/<versión>/instalador2',
+        'detail' => '',
+    ];
+    if ($base === 'instalador2' && preg_match($pattern, basename($parent)) === 1) {
+        if (basename($grand) === 'releases' && is_dir(dirname($grand))) {
+            $result['ok'] = true;
+            $result['status'] = 'OK';
+            $result['expected'] = $dir;
+            return $result;
+        }
+        $result['detail'] = 'La ubicación actual debe quedar dentro de '
+            . '<raíz pública>/releases/<versión>/instalador2; revisá los directorios superiores.';
+        return $result;
+    }
+    if (preg_match($pattern, $base) === 1 && basename($parent) === 'releases') {
+        $expected = $dir . DIRECTORY_SEPARATOR . 'instalador2';
+        $currentLookup = dirname($dir, 3) . DIRECTORY_SEPARATOR . '.config'
+            . DIRECTORY_SEPARATOR . 'home_dir.php';
+        $expectedLookup = dirname($expected, 3) . DIRECTORY_SEPARATOR . '.config'
+            . DIRECTORY_SEPARATOR . 'home_dir.php';
+        $result['expected'] = $expected;
+        $result['detail'] = 'El archivo está en el directorio de la versión y falta el subdirectorio '
+            . '«instalador2». Mové installer.php, preflight.php y security.php a ' . $expected . '. '
+            . 'En la ubicación actual home_dir.php se busca en ' . $currentLookup
+            . '; en la ubicación esperada se buscará en ' . $expectedLookup . '.';
+        return $result;
+    }
+    $result['detail'] = 'La ubicación actual no respeta <raíz pública>/releases/<versión>/instalador2. '
+        . 'Mové la carpeta instalador2 (installer.php, preflight.php y security.php juntos) '
+        . 'a esa ruta y volvé a cargar el instalador.';
+    return $result;
+}
+
+function crm_install2_install_path_html(array $check): string
+{
+    $html = '<p class="hint">Ruta actual de instalador2: <code>'
+        . crm_install2_escape((string) ($check['current'] ?? '')) . '</code></p>'
+        . '<p class="hint">Ruta esperada: <code>'
+        . crm_install2_escape((string) ($check['expected'] ?? '')) . '</code></p>';
+    $detail = $check['detail'] ?? '';
+    if (is_string($detail) && $detail !== '') {
+        $html .= '<p class="hint">' . crm_install2_escape($detail) . '</p>';
+    }
+    return $html;
 }
 
 function crm_install2_config_path(string $configDir, string $file): string
@@ -549,6 +621,833 @@ function crm_install2_check_env(string $configDir): string
         return 'NO VÁLIDO';
     }
     return 'OK';
+}
+
+function crm_install2_env_unique_value(array $parsed, string $key): ?string
+{
+    $occurrences = $parsed['occurrences'][$key] ?? null;
+    if (!is_array($occurrences) || $occurrences === []) {
+        return null;
+    }
+    foreach ($occurrences as $value) {
+        if (!is_string($value)) {
+            return null;
+        }
+    }
+    $unique = array_values(array_unique($occurrences));
+    if (count($unique) !== 1) {
+        return null;
+    }
+    return (string) $unique[0];
+}
+
+function crm_install2_db_config(string $configDir): array
+{
+    $result = ['ok' => false, 'error' => null, 'config' => null];
+    if (!crm_install2_config_directory_safe($configDir)) {
+        $result['error'] = 'El directorio de configuración privada no es válido.';
+        return $result;
+    }
+    $path = crm_install2_config_path($configDir, '.env');
+    if (is_link($path) || !is_file($path) || !is_readable($path)) {
+        $result['error'] = 'No se pudo leer la configuración privada .env.';
+        return $result;
+    }
+    $contents = @file_get_contents($path, false, null, 0, 1048577);
+    if (!is_string($contents) || strlen($contents) > 1048576) {
+        $result['error'] = 'La configuración privada .env no es válida.';
+        return $result;
+    }
+    $parsed = crm_install2_parse_env($contents);
+    $keys = ['DB_CONNECTION', 'DB_HOST', 'DB_PORT', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD'];
+    $values = [];
+    foreach ($keys as $key) {
+        $value = crm_install2_env_unique_value($parsed, $key);
+        if ($value === null) {
+            $result['error'] = 'La configuración de base de datos en .env está incompleta o es ambigua.';
+            return $result;
+        }
+        $values[$key] = $value;
+    }
+    if (!in_array($values['DB_CONNECTION'], ['mysql', 'mariadb'], true)) {
+        $result['error'] = 'DB_CONNECTION debe ser mysql o mariadb.';
+        return $result;
+    }
+    if ($values['DB_HOST'] === '' || strlen($values['DB_HOST']) > 255
+        || preg_match('/^[A-Za-z0-9._:\[\]-]+$/D', $values['DB_HOST']) !== 1) {
+        $result['error'] = 'DB_HOST no tiene un formato válido.';
+        return $result;
+    }
+    if (preg_match('/^[0-9]{1,5}$/D', $values['DB_PORT']) !== 1) {
+        $result['error'] = 'DB_PORT debe ser numérico entre 1 y 65535.';
+        return $result;
+    }
+    $port = (int) $values['DB_PORT'];
+    if ($port < 1 || $port > 65535) {
+        $result['error'] = 'DB_PORT debe ser numérico entre 1 y 65535.';
+        return $result;
+    }
+    if ($values['DB_DATABASE'] === '' || strlen($values['DB_DATABASE']) > 64
+        || preg_match('/[\x00-\x1F\x7F]/', $values['DB_DATABASE']) === 1) {
+        $result['error'] = 'DB_DATABASE no tiene un formato válido.';
+        return $result;
+    }
+    if ($values['DB_USERNAME'] === '' || strlen($values['DB_USERNAME']) > 255
+        || preg_match('/[\x00-\x1F\x7F]/', $values['DB_USERNAME']) === 1) {
+        $result['error'] = 'DB_USERNAME no tiene un formato válido.';
+        return $result;
+    }
+    if (strlen($values['DB_PASSWORD']) > 4096) {
+        $result['error'] = 'DB_PASSWORD no tiene un formato válido.';
+        return $result;
+    }
+    $result['ok'] = true;
+    $result['config'] = [
+        'connection' => $values['DB_CONNECTION'],
+        'host' => $values['DB_HOST'],
+        'port' => $port,
+        'database' => $values['DB_DATABASE'],
+        'username' => $values['DB_USERNAME'],
+        'password' => $values['DB_PASSWORD'],
+    ];
+    return $result;
+}
+
+function crm_install2_db_verify(array $config): array
+{
+    $result = [
+        'connected' => false,
+        'checked' => false,
+        'exists' => false,
+        'connection_error' => null,
+        'schema_error' => null,
+    ];
+    if (!extension_loaded('pdo_mysql') || !class_exists('PDO')) {
+        $result['connection_error'] = 'La extensión PDO MySQL no está disponible.';
+        return $result;
+    }
+    try {
+        $dsn = 'mysql:host=' . (string) $config['host']
+            . ';port=' . (string) $config['port'] . ';charset=utf8mb4';
+        $pdo = new PDO($dsn, (string) $config['username'], (string) $config['password'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_TIMEOUT => 5,
+        ]);
+        $probe = $pdo->prepare('SELECT 1');
+        $probe->execute();
+        $probe->fetchColumn();
+        $result['connected'] = true;
+    } catch (Throwable $exception) {
+        $result['connection_error'] = 'No se pudo conectar con MariaDB/MySQL. '
+            . 'Revisá DB_HOST, DB_PORT, DB_USERNAME y DB_PASSWORD en la configuración privada.';
+        return $result;
+    }
+    try {
+        $statement = $pdo->prepare(
+            'SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?'
+        );
+        $statement->execute([(string) $config['database']]);
+        $schema = $statement->fetchColumn();
+        $result['checked'] = true;
+        $result['exists'] = is_string($schema) && $schema === (string) $config['database'];
+    } catch (Throwable $exception) {
+        $result['schema_error'] = 'La conexión funcionó, pero no se pudo verificar la existencia '
+            . 'de la base configurada. Revisá los permisos del usuario de base de datos.';
+    }
+    return $result;
+}
+
+function crm_install2_db_manifest_path(): string
+{
+    return __DIR__ . '/data/database_manifest.json';
+}
+
+function crm_install2_db_version_normalize(string $value): ?string
+{
+    $trimmed = trim($value);
+    if ($trimmed === '') {
+        return null;
+    }
+    // El formato vigente es YYYYMMDDNNN (fecha + secuencia de 3 dígitos).
+    // Se conserva compatibilidad con el formato histórico solo-fecha YYYYMMDD,
+    // normalizado con secuencia 000 para poder compararlos como cadenas.
+    $digits = preg_replace('/\D+/', '', $trimmed);
+    if (!is_string($digits) || $digits === '') {
+        return null;
+    }
+    if (strlen($digits) === 8) {
+        $digits .= '000';
+    } elseif (strlen($digits) !== 11) {
+        return null;
+    }
+    if (preg_match('/^[0-9]{11}$/D', $digits) !== 1) {
+        return null;
+    }
+    $year = (int) substr($digits, 0, 4);
+    $month = (int) substr($digits, 4, 2);
+    $day = (int) substr($digits, 6, 2);
+    if ($year < 1900 || $year > 2999 || !checkdate($month, $day, $year)) {
+        return null;
+    }
+    return $digits;
+}
+
+function crm_install2_db_export_zip(): array
+{
+    $result = [
+        'ok' => false,
+        'status' => 'FALTA',
+        'error' => null,
+        'path' => '',
+        'name' => '',
+    ];
+    $entries = @scandir(__DIR__);
+    if (!is_array($entries)) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'No se pudo leer la carpeta de instalador2 para ubicar el ZIP de datos.';
+        return $result;
+    }
+    $matches = [];
+    foreach ($entries as $entry) {
+        if (!is_string($entry)
+            || preg_match('/^blank_data_export_([0-9]{8})_([0-9]{6})\.zip$/D', $entry, $match) !== 1) {
+            continue;
+        }
+        $year = (int) substr($match[1], 0, 4);
+        $month = (int) substr($match[1], 4, 2);
+        $day = (int) substr($match[1], 6, 2);
+        $hour = (int) substr($match[2], 0, 2);
+        $minute = (int) substr($match[2], 2, 2);
+        $second = (int) substr($match[2], 4, 2);
+        if (!checkdate($month, $day, $year) || $hour > 23 || $minute > 59 || $second > 59) {
+            continue;
+        }
+        $path = __DIR__ . DIRECTORY_SEPARATOR . $entry;
+        if (is_link($path) || !is_file($path) || !is_readable($path)) {
+            continue;
+        }
+        $size = @filesize($path);
+        if (!is_int($size) || $size <= 0) {
+            continue;
+        }
+        $matches[] = $entry;
+    }
+    if ($matches === []) {
+        $result['error'] = 'No se encontró un ZIP de datos válido '
+            . '(blank_data_export_YYYYMMDD_HHMMSS.zip) en la carpeta de instalador2.';
+        return $result;
+    }
+    rsort($matches, SORT_STRING);
+    $name = $matches[0];
+    $result['ok'] = true;
+    $result['status'] = 'OK';
+    $result['path'] = __DIR__ . DIRECTORY_SEPARATOR . $name;
+    $result['name'] = $name;
+    return $result;
+}
+
+function crm_install2_db_export_entry_name(string $name): ?string
+{
+    if ($name === '' || strpos($name, "\0") !== false || strpos($name, '\\') !== false) {
+        return null;
+    }
+    $trimmed = rtrim($name, '/');
+    if ($trimmed === '' || $trimmed[0] === '/') {
+        return null;
+    }
+    if (preg_match('/^[A-Za-z0-9._\/-]+$/D', $trimmed) !== 1) {
+        return null;
+    }
+    foreach (explode('/', $trimmed) as $segment) {
+        if ($segment === '' || $segment === '.' || $segment === '..') {
+            return null;
+        }
+    }
+    return $trimmed;
+}
+
+function crm_install2_db_export_remove_tree(string $path): void
+{
+    if (is_link($path) || is_file($path)) {
+        @unlink($path);
+        return;
+    }
+    if (!is_dir($path)) {
+        return;
+    }
+    $entries = @scandir($path);
+    if (is_array($entries)) {
+        foreach ($entries as $entry) {
+            if (!is_string($entry) || $entry === '.' || $entry === '..') {
+                continue;
+            }
+            crm_install2_db_export_remove_tree($path . DIRECTORY_SEPARATOR . $entry);
+        }
+    }
+    @rmdir($path);
+}
+
+function crm_install2_db_export_marker(string $dataDir): ?array
+{
+    $path = $dataDir . DIRECTORY_SEPARATOR . '.export_source.json';
+    if (is_link($path) || !is_file($path) || !is_readable($path)) {
+        return null;
+    }
+    $raw = @file_get_contents($path, false, null, 0, 4097);
+    if (!is_string($raw) || strlen($raw) > 4096) {
+        return null;
+    }
+    $data = json_decode($raw, true);
+    if (!is_array($data) || ($data['format'] ?? null) !== 'CRM_INSTALL2_EXPORT_SOURCE_V1') {
+        return null;
+    }
+    $sha = $data['zip_sha256'] ?? null;
+    if (!is_string($sha) || preg_match('/^[a-f0-9]{64}$/D', $sha) !== 1) {
+        return null;
+    }
+    return $data;
+}
+
+function crm_install2_db_export_extract(string $zipPath, string $staging): array
+{
+    $result = ['ok' => false, 'error' => null, 'entries' => 0, 'bytes' => 0];
+    if (!class_exists('ZipArchive')) {
+        $result['error'] = 'La extensión ZipArchive no está disponible para extraer el ZIP de datos.';
+        return $result;
+    }
+    $zip = new ZipArchive();
+    if ($zip->open($zipPath, ZipArchive::RDONLY) !== true) {
+        $result['error'] = 'No se pudo abrir el ZIP de datos del paquete.';
+        return $result;
+    }
+    $maxEntries = 2048;
+    $maxFileBytes = 134217728;
+    $maxTotalBytes = 268435456;
+    $entries = 0;
+    $bytes = 0;
+    $error = null;
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $stat = $zip->statIndex($i);
+        if (!is_array($stat) || !is_string($stat['name'] ?? null)) {
+            $error = 'El ZIP de datos contiene una entrada ilegible.';
+            break;
+        }
+        $rawName = (string) $stat['name'];
+        if (str_ends_with($rawName, '/')) {
+            continue;
+        }
+        $safe = crm_install2_db_export_entry_name($rawName);
+        if ($safe === null) {
+            $error = 'El ZIP de datos contiene una ruta no permitida.';
+            break;
+        }
+        $entries++;
+        if ($entries > $maxEntries) {
+            $error = 'El ZIP de datos supera la cantidad máxima de archivos permitida.';
+            break;
+        }
+        $size = $stat['size'] ?? null;
+        if (!is_int($size) || $size < 0 || $size > $maxFileBytes) {
+            $error = 'El ZIP de datos contiene un archivo de tamaño no permitido.';
+            break;
+        }
+        if ($bytes + $size > $maxTotalBytes) {
+            $error = 'El ZIP de datos supera el tamaño total máximo permitido.';
+            break;
+        }
+        $dest = $staging . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $safe);
+        $parentRel = dirname($safe);
+        if ($parentRel !== '.' && $parentRel !== '') {
+            $current = $staging;
+            foreach (explode('/', $parentRel) as $segment) {
+                $current .= DIRECTORY_SEPARATOR . $segment;
+                if (is_link($current) || (file_exists($current) && !is_dir($current))) {
+                    $error = 'No se pudo preparar el directorio de extracción del ZIP de datos.';
+                    break 2;
+                }
+                if (!is_dir($current)) {
+                    if (!@mkdir($current, 0777)) {
+                        $error = 'No se pudo crear un directorio para extraer el ZIP de datos.';
+                        break 2;
+                    }
+                    @chmod($current, 0777);
+                }
+            }
+        }
+        if (is_link($dest) || file_exists($dest)) {
+            $error = 'El ZIP de datos contiene entradas duplicadas o en conflicto.';
+            break;
+        }
+        $in = $zip->getStream($rawName);
+        if (!is_resource($in)) {
+            $error = 'No se pudo leer una entrada del ZIP de datos.';
+            break;
+        }
+        $out = @fopen($dest, 'xb');
+        if ($out === false) {
+            fclose($in);
+            $error = 'No se pudo crear un archivo al extraer el ZIP de datos.';
+            break;
+        }
+        $written = 0;
+        $writeError = false;
+        while (!feof($in)) {
+            $chunk = fread($in, 65536);
+            if ($chunk === false) {
+                $writeError = true;
+                break;
+            }
+            if ($chunk === '') {
+                if (feof($in)) {
+                    break;
+                }
+                continue;
+            }
+            $length = strlen($chunk);
+            $written += $length;
+            if ($written > $maxFileBytes || $bytes + $written > $maxTotalBytes) {
+                $writeError = true;
+                break;
+            }
+            if (fwrite($out, $chunk) !== $length) {
+                $writeError = true;
+                break;
+            }
+        }
+        fclose($in);
+        fclose($out);
+        if ($writeError) {
+            $error = 'No se pudo extraer correctamente el contenido del ZIP de datos.';
+            break;
+        }
+        if ($written !== $size) {
+            $error = 'El tamaño de una entrada del ZIP de datos no coincide con el declarado.';
+            break;
+        }
+        $bytes += $written;
+        if (!@chmod($dest, 0644)) {
+            $error = 'No se pudo aplicar permisos al contenido extraído del ZIP de datos.';
+            break;
+        }
+    }
+    $zip->close();
+    if ($error !== null) {
+        $result['error'] = $error;
+        return $result;
+    }
+    $result['ok'] = true;
+    $result['entries'] = $entries;
+    $result['bytes'] = $bytes;
+    return $result;
+}
+
+function crm_install2_db_export_prepare(): array
+{
+    $dataDir = __DIR__ . '/data';
+    $result = [
+        'ok' => false,
+        'status' => 'FALTA',
+        'error' => null,
+        'zip_name' => '',
+        'zip_sha256' => '',
+        'data_dir' => $dataDir,
+        'extracted' => false,
+        'cached' => false,
+        'entries' => 0,
+        'bytes' => 0,
+        'extracted_at' => '',
+    ];
+    $zip = crm_install2_db_export_zip();
+    if (($zip['ok'] ?? false) !== true) {
+        $result['status'] = (string) ($zip['status'] ?? 'FALTA');
+        $result['error'] = is_string($zip['error'] ?? null)
+            ? (string) $zip['error']
+            : 'No se encontró el ZIP de datos del paquete.';
+        return $result;
+    }
+    $zipPath = (string) $zip['path'];
+    $result['zip_name'] = (string) $zip['name'];
+    if (!class_exists('ZipArchive')) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'La extensión ZipArchive no está disponible para extraer el ZIP de datos.';
+        return $result;
+    }
+    $sha = @hash_file('sha256', $zipPath);
+    if (!is_string($sha)) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'No se pudo leer el ZIP de datos del paquete.';
+        return $result;
+    }
+    $result['zip_sha256'] = $sha;
+    if (file_exists($dataDir) || is_link($dataDir)) {
+        if (is_link($dataDir) || !is_dir($dataDir)) {
+            $result['status'] = 'NO VÁLIDO';
+            $result['error'] = 'La carpeta data de instalador2 no es un directorio válido.';
+            return $result;
+        }
+        $marker = crm_install2_db_export_marker($dataDir);
+        if (is_array($marker) && hash_equals($sha, (string) $marker['zip_sha256'])) {
+            $result['ok'] = true;
+            $result['status'] = 'OK';
+            $result['cached'] = true;
+            $result['entries'] = is_int($marker['entries'] ?? null) ? $marker['entries'] : 0;
+            $result['bytes'] = is_int($marker['bytes'] ?? null) ? $marker['bytes'] : 0;
+            $result['extracted_at'] = is_string($marker['extracted_at'] ?? null)
+                ? (string) $marker['extracted_at']
+                : '';
+            return $result;
+        }
+    }
+    if (!is_writable(__DIR__)) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'La carpeta de instalador2 no permite escritura para extraer el ZIP de datos.';
+        return $result;
+    }
+    try {
+        $suffix = bin2hex(random_bytes(6));
+    } catch (Throwable $exception) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'No se pudo preparar la extracción del ZIP de datos.';
+        return $result;
+    }
+    $staging = __DIR__ . '/data.tmp.' . $suffix;
+    if (!@mkdir($staging, 0777)) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'No se pudo crear la carpeta temporal de extracción del ZIP de datos.';
+        return $result;
+    }
+    @chmod($staging, 0777);
+    $extract = crm_install2_db_export_extract($zipPath, $staging);
+    if (($extract['ok'] ?? false) !== true) {
+        crm_install2_db_export_remove_tree($staging);
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = is_string($extract['error'] ?? null)
+            ? (string) $extract['error']
+            : 'No se pudo extraer el ZIP de datos del paquete.';
+        return $result;
+    }
+    $extractedAt = gmdate('c');
+    $marker = [
+        'format' => 'CRM_INSTALL2_EXPORT_SOURCE_V1',
+        'zip_name' => (string) $zip['name'],
+        'zip_sha256' => $sha,
+        'extracted_at' => $extractedAt,
+        'entries' => (int) $extract['entries'],
+        'bytes' => (int) $extract['bytes'],
+    ];
+    $markerJson = json_encode($marker, JSON_UNESCAPED_SLASHES);
+    if (!is_string($markerJson)) {
+        crm_install2_db_export_remove_tree($staging);
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'No se pudo registrar el origen del contenido extraído.';
+        return $result;
+    }
+    $markerPath = $staging . DIRECTORY_SEPARATOR . '.export_source.json';
+    $markerContents = $markerJson . "\n";
+    $markerWritten = @file_put_contents($markerPath, $markerContents);
+    if ($markerWritten !== strlen($markerContents) || !@chmod($markerPath, 0644)) {
+        crm_install2_db_export_remove_tree($staging);
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'No se pudo guardar el control de extracción del ZIP de datos.';
+        return $result;
+    }
+    $oldDir = null;
+    if (file_exists($dataDir) || is_link($dataDir)) {
+        try {
+            $oldDir = __DIR__ . '/data.old.' . bin2hex(random_bytes(6));
+        } catch (Throwable $exception) {
+            crm_install2_db_export_remove_tree($staging);
+            $result['status'] = 'NO VÁLIDO';
+            $result['error'] = 'No se pudo preparar el reemplazo de la carpeta de datos extraídos.';
+            return $result;
+        }
+        if (!@rename($dataDir, $oldDir)) {
+            crm_install2_db_export_remove_tree($staging);
+            $result['status'] = 'NO VÁLIDO';
+            $result['error'] = 'No se pudo reemplazar la carpeta de datos extraídos.';
+            return $result;
+        }
+    }
+    if (!@rename($staging, $dataDir)) {
+        if ($oldDir !== null) {
+            @rename($oldDir, $dataDir);
+        }
+        crm_install2_db_export_remove_tree($staging);
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'No se pudo activar la carpeta de datos extraídos.';
+        return $result;
+    }
+    if ($oldDir !== null) {
+        crm_install2_db_export_remove_tree($oldDir);
+    }
+    $result['ok'] = true;
+    $result['status'] = 'OK';
+    $result['extracted'] = true;
+    $result['entries'] = (int) $extract['entries'];
+    $result['bytes'] = (int) $extract['bytes'];
+    $result['extracted_at'] = $extractedAt;
+    return $result;
+}
+
+function crm_install2_db_manifest(?array $export = null): array
+{
+    $result = [
+        'ok' => false,
+        'status' => 'FALTA',
+        'error' => null,
+        'format' => '',
+        'version' => '',
+        'canonical' => null,
+        'generated_at' => '',
+        'blank_sql_sha256' => '',
+    ];
+    if ($export !== null && ($export['ok'] ?? false) !== true) {
+        $result['status'] = (string) ($export['status'] ?? 'NO VÁLIDO');
+        $result['error'] = is_string($export['error'] ?? null) && $export['error'] !== ''
+            ? (string) $export['error']
+            : 'No se pudo preparar el contenido del ZIP de datos del paquete.';
+        return $result;
+    }
+    $path = crm_install2_db_manifest_path();
+    if (is_link($path) || !is_file($path) || !is_readable($path)) {
+        $result['error'] = 'No se encontró database_manifest.json extraído del ZIP de datos del paquete.';
+        return $result;
+    }
+    $contents = @file_get_contents($path, false, null, 0, 65537);
+    if (!is_string($contents) || strlen($contents) > 65536) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'El manifiesto de versión de base de datos no es válido.';
+        return $result;
+    }
+    $data = json_decode($contents, true);
+    if (!is_array($data) || ($data['format'] ?? null) !== 'CRM_DATABASE_MANIFEST_V1') {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'El manifiesto de versión de base de datos no tiene el formato esperado.';
+        return $result;
+    }
+    $version = is_string($data['database_version'] ?? null) ? trim((string) $data['database_version']) : '';
+    $canonical = crm_install2_db_version_normalize($version);
+    if ($version === '' || $canonical === null) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'El manifiesto de versión de base de datos no contiene una versión válida.';
+        return $result;
+    }
+    $sha = is_string($data['blank_sql_sha256'] ?? null) ? (string) $data['blank_sql_sha256'] : '';
+    if ($sha !== '' && preg_match('/^[a-f0-9]{64}$/D', $sha) !== 1) {
+        $result['status'] = 'NO VÁLIDO';
+        $result['error'] = 'La huella del manifiesto de base de datos no es válida.';
+        return $result;
+    }
+    $result['ok'] = true;
+    $result['status'] = 'OK';
+    $result['format'] = (string) $data['format'];
+    $result['version'] = $version;
+    $result['canonical'] = $canonical;
+    $result['generated_at'] = is_string($data['generated_at'] ?? null)
+        ? (string) $data['generated_at']
+        : '';
+    $result['blank_sql_sha256'] = $sha;
+    return $result;
+}
+
+function crm_install2_db_version_info(array $config, array $manifest): array
+{
+    $result = [
+        'state' => 'no_verificable',
+        'installed' => '',
+        'installed_canonical' => null,
+        'installed_date' => '',
+        'expected' => is_string($manifest['version'] ?? null) ? (string) $manifest['version'] : '',
+        'expected_canonical' => is_string($manifest['canonical'] ?? null)
+            ? (string) $manifest['canonical']
+            : null,
+        'error' => null,
+    ];
+    if (($manifest['ok'] ?? false) !== true || $result['expected_canonical'] === null) {
+        $result['error'] = 'No se puede comparar la versión porque el manifiesto del paquete no es válido.';
+        return $result;
+    }
+    $database = (string) ($config['database'] ?? '');
+    if (preg_match('/^[A-Za-z0-9_$-]{1,64}$/D', $database) !== 1) {
+        $result['error'] = 'El nombre de la base configurada no permite verificar la versión.';
+        return $result;
+    }
+    if (!extension_loaded('pdo_mysql') || !class_exists('PDO')) {
+        $result['error'] = 'La extensión PDO MySQL no está disponible.';
+        return $result;
+    }
+    try {
+        $pdo = new PDO(
+            'mysql:host=' . (string) ($config['host'] ?? '')
+                . ';port=' . (string) ($config['port'] ?? '')
+                . ';dbname=' . $database . ';charset=utf8mb4',
+            (string) ($config['username'] ?? ''),
+            (string) ($config['password'] ?? ''),
+            [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_TIMEOUT => 5,
+            ]
+        );
+        $table = $pdo->prepare(
+            'SELECT TABLE_NAME FROM information_schema.TABLES '
+            . 'WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?'
+        );
+        $table->execute([$database, 'SYS_DATABASE_VERSIONS']);
+        if (!is_string($table->fetchColumn())) {
+            $result['state'] = 'sin_tabla';
+            return $result;
+        }
+        $statement = $pdo->prepare(
+            'SELECT VERSION, DATE_TIME FROM SYS_DATABASE_VERSIONS ORDER BY RECORD_ID DESC LIMIT 1'
+        );
+        $statement->execute();
+        $row = $statement->fetch();
+    } catch (Throwable $exception) {
+        $result['state'] = 'error';
+        $result['error'] = 'No se pudo leer la versión de la base de datos. '
+            . 'Revisá los permisos de solo lectura del usuario de base de datos.';
+        return $result;
+    }
+    if (!is_array($row)) {
+        $result['state'] = 'sin_datos';
+        return $result;
+    }
+    $installed = is_string($row['VERSION'] ?? null) ? trim((string) $row['VERSION']) : '';
+    $canonical = crm_install2_db_version_normalize($installed);
+    if ($installed === '' || $canonical === null) {
+        $result['state'] = 'ilegible';
+        $result['error'] = 'La versión registrada en SYS_DATABASE_VERSIONS no tiene un formato reconocible.';
+        return $result;
+    }
+    $result['installed'] = $installed;
+    $result['installed_canonical'] = $canonical;
+    $result['installed_date'] = is_string($row['DATE_TIME'] ?? null) ? (string) $row['DATE_TIME'] : '';
+    if ($canonical === $result['expected_canonical']) {
+        $result['state'] = 'al_dia';
+    } elseif (strcmp($canonical, (string) $result['expected_canonical']) < 0) {
+        $result['state'] = 'actualizable';
+    } else {
+        $result['state'] = 'mas_nueva';
+    }
+    return $result;
+}
+
+function crm_install2_db_version_status(array $version): string
+{
+    $state = (string) ($version['state'] ?? '');
+    if ($state === 'al_dia') {
+        return 'AL DÍA';
+    }
+    if ($state === 'actualizable') {
+        return 'ACTUALIZACIÓN DISPONIBLE';
+    }
+    if ($state === 'mas_nueva') {
+        return 'BASE MÁS NUEVA';
+    }
+    return 'NO VERIFICABLE';
+}
+
+function crm_install2_db_version_table_status(array $version): string
+{
+    $state = (string) ($version['state'] ?? '');
+    if ($state === 'sin_tabla') {
+        return 'NO EXISTE';
+    }
+    if ($state === 'al_dia' || $state === 'actualizable' || $state === 'mas_nueva') {
+        return 'EXISTE';
+    }
+    if ($state === 'sin_datos' || $state === 'ilegible') {
+        return 'SIN DATOS';
+    }
+    return 'NO VERIFICABLE';
+}
+
+function crm_install2_db_version_html(
+    array $manifest,
+    ?array $version,
+    ?array $export = null
+): string {
+    $expected = is_string($manifest['version'] ?? null) && $manifest['version'] !== ''
+        ? (string) $manifest['version']
+        : 'No disponible';
+    $html = '<div class="info-box"><h3>Versión de la base de datos</h3>';
+    if ($export !== null) {
+        $zipName = is_string($export['zip_name'] ?? null) && $export['zip_name'] !== ''
+            ? (string) $export['zip_name']
+            : 'No disponible';
+        $html .= '<p>ZIP de datos del paquete: <code>' . crm_install2_escape($zipName) . '</code></p>';
+        if (($export['ok'] ?? false) === true) {
+            $exportState = ($export['cached'] ?? false) === true
+                ? 'extraído previamente'
+                : 'extraído antes de esta pantalla';
+            $html .= '<p>Contenido de <code>data/</code>: '
+                . (int) ($export['entries'] ?? 0) . ' archivos, '
+                . (int) ($export['bytes'] ?? 0) . ' bytes (' . $exportState . ').</p>';
+        } elseif (is_string($export['error'] ?? null) && $export['error'] !== '') {
+            $html .= '<p class="warning">' . crm_install2_escape((string) $export['error']) . '</p>';
+        }
+    }
+    $html .= '<p>Versión esperada por el paquete: <strong>'
+        . crm_install2_escape($expected) . '</strong></p>';
+    if (($manifest['ok'] ?? false) === true) {
+        $readParts = [];
+        if (is_string($manifest['format'] ?? null) && $manifest['format'] !== '') {
+            $readParts[] = 'formato <code>' . crm_install2_escape((string) $manifest['format']) . '</code>';
+        }
+        if (is_string($manifest['generated_at'] ?? null) && $manifest['generated_at'] !== '') {
+            $readParts[] = 'generado <code>'
+                . crm_install2_escape((string) $manifest['generated_at']) . '</code>';
+        }
+        if (is_string($manifest['blank_sql_sha256'] ?? null)
+            && $manifest['blank_sql_sha256'] !== '') {
+            $readParts[] = 'SHA-256 de blank_database.sql <code>'
+                . crm_install2_escape((string) $manifest['blank_sql_sha256']) . '</code>';
+        }
+        if ($readParts !== []) {
+            $html .= '<p>Datos leídos de <code>database_manifest.json</code>: '
+                . implode('; ', $readParts) . '.</p>';
+        }
+    }
+    if (($manifest['ok'] ?? false) !== true
+        && is_string($manifest['error'] ?? null) && $manifest['error'] !== '') {
+        $html .= '<p class="warning">' . crm_install2_escape((string) $manifest['error']) . '</p>';
+    }
+    if ($version === null) {
+        $html .= '<p>Versión instalada: <strong>Pendiente de verificar</strong></p>';
+    } else {
+        $installed = is_string($version['installed'] ?? null) && $version['installed'] !== ''
+            ? (string) $version['installed']
+            : 'No disponible';
+        $date = is_string($version['installed_date'] ?? null) && $version['installed_date'] !== ''
+            ? ' (' . (string) $version['installed_date'] . ')'
+            : '';
+        $html .= '<p>Versión instalada: <strong>' . crm_install2_escape($installed . $date) . '</strong></p>'
+            . '<p>Estado: <strong>' . crm_install2_escape(crm_install2_db_version_status($version))
+            . '</strong></p>';
+        if (is_string($version['error'] ?? null) && $version['error'] !== '') {
+            $html .= '<p class="warning">' . crm_install2_escape((string) $version['error']) . '</p>';
+        }
+    }
+    return $html . '</div>';
+}
+
+function crm_install2_action_card(
+    string $title,
+    string $text,
+    string $action,
+    string $buttonLabel,
+    string $csrf
+): string {
+    return '<div class="action-card"><div><h3>' . crm_install2_escape($title) . '</h3>'
+        . '<p>' . crm_install2_escape($text) . '</p></div>'
+        . '<form method="post" action="?paso=base-datos">'
+        . '<input type="hidden" name="csrf" value="' . crm_install2_escape($csrf) . '">'
+        . '<input type="hidden" name="installer2_action" value="' . crm_install2_escape($action) . '">'
+        . '<button type="submit">' . crm_install2_escape($buttonLabel) . '</button></form></div>';
 }
 
 function crm_install2_crypto_key_valid(string $key): bool
@@ -951,6 +1850,190 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
                 $warnings[] = crm_install2_key_warning($name);
             }
         }
+        $authPathCheck = crm_install2_install_path_check();
+        if (($authPathCheck['ok'] ?? false) !== true) {
+            crm_install2_render_page(
+                503,
+                'Instalador CRM · fase 2',
+                'Instalador2 no continúa hasta que su ruta de instalación sea válida. '
+                    . 'Corregí la ubicación y volvé a cargar esta página.',
+                null,
+                $warnings,
+                [
+                    'Ruta de instalación de instalador2 (' . $authPathCheck['current'] . ')'
+                        => $authPathCheck['status'],
+                    'Ruta esperada' => $authPathCheck['expected'],
+                ],
+                crm_install2_install_path_html($authPathCheck),
+                true
+            );
+            exit;
+        }
+        $postedAction = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+            && is_string($_POST['installer2_action'] ?? null)
+            ? (string) $_POST['installer2_action']
+            : '';
+        $dbActions = ['verify_db', 'db_keep_yes', 'db_keep_no'];
+        $dbStep = ($_GET['paso'] ?? '') === 'base-datos'
+            || in_array($postedAction, $dbActions, true);
+        if ($dbStep) {
+            $dbConfigDir = is_array($authMap) && is_string($authMap['config_dir'] ?? null)
+                ? (string) $authMap['config_dir']
+                : null;
+            $dbEnvPathLabel = $dbConfigDir !== null
+                ? crm_install2_config_path($dbConfigDir, '.env')
+                : '<HOME>/.config/.env';
+            $dbExport = crm_install2_db_export_prepare();
+            $dbManifest = crm_install2_db_manifest($dbExport);
+            $dbStatuses = [
+                'home_dir' => ($authMapCheck['status'] ?? null) === 'OK'
+                    ? 'Leído ok'
+                    : (string) ($authMapCheck['status'] ?? 'NO VÁLIDO'),
+                'Archivo .env (' . $dbEnvPathLabel . ')' => $dbConfigDir !== null
+                    ? crm_install2_check_env($dbConfigDir)
+                    : 'NO VÁLIDO',
+                'Extensión PDO MySQL' => extension_loaded('pdo_mysql') ? 'OK' : 'FALTA',
+                'ZIP de datos del paquete (blank_data_export_*.zip)'
+                    => (string) $dbExport['status'],
+                'Manifiesto de versión de base de datos' => (string) $dbManifest['status'],
+                'Conexión MariaDB/MySQL (sin seleccionar base)' => 'PENDIENTE',
+                'Base de datos configurada (DB_DATABASE)' => 'PENDIENTE',
+                'Tabla SYS_DATABASE_VERSIONS' => 'PENDIENTE',
+                'Versión de la base de datos' => 'PENDIENTE',
+            ];
+            $dbMessage = 'Verificá la conexión con la configuración privada .env. '
+                . 'Esta comprobación es de solo lectura y no crea ni modifica la base.';
+            $dbError = null;
+            $dbResultState = 'idle';
+            $dbVersionInfo = null;
+            if ($postedAction !== '' && in_array($postedAction, $dbActions, true)) {
+                $postedCsrf = $_POST['csrf'] ?? null;
+                if (!is_string($postedCsrf)
+                    || !hash_equals((string) $_SESSION['installer2_csrf'], $postedCsrf)) {
+                    $dbError = 'La solicitud expiró. Volvé a cargar la página.';
+                    $dbResultState = 'error';
+                } elseif (($authMapCheck['status'] ?? null) !== 'OK' || $dbConfigDir === null) {
+                    $dbError = 'El mapa de instalación no es válido para leer la configuración privada.';
+                    $dbResultState = 'error';
+                } else {
+                    $dbConfigCheck = crm_install2_db_config($dbConfigDir);
+                    if (($dbConfigCheck['ok'] ?? false) !== true
+                        || !is_array($dbConfigCheck['config'] ?? null)) {
+                        $dbError = (string) ($dbConfigCheck['error']
+                            ?? 'La configuración de base de datos en .env no es válida.');
+                        $dbStatuses['Archivo .env (' . $dbEnvPathLabel . ')'] = 'NO VÁLIDO';
+                        $dbResultState = 'error';
+                    } else {
+                        $dbVerify = crm_install2_db_verify($dbConfigCheck['config']);
+                        if (($dbVerify['connected'] ?? false) !== true) {
+                            $dbStatuses['Conexión MariaDB/MySQL (sin seleccionar base)'] = 'ERROR';
+                            $dbError = (string) ($dbVerify['connection_error']
+                                ?? 'No se pudo conectar con MariaDB/MySQL.');
+                            $dbResultState = 'error';
+                        } else {
+                            $dbStatuses['Conexión MariaDB/MySQL (sin seleccionar base)'] = 'OK';
+                            if (($dbVerify['checked'] ?? false) !== true) {
+                                $dbStatuses['Base de datos configurada (DB_DATABASE)'] = 'ERROR';
+                                $dbError = (string) ($dbVerify['schema_error']
+                                    ?? 'No se pudo verificar la base de datos.');
+                                $dbResultState = 'error';
+                            } elseif (($dbVerify['exists'] ?? false) !== true) {
+                                $dbStatuses['Base de datos configurada (DB_DATABASE)'] = 'NO EXISTE';
+                                $dbMessage = 'La conexión funcionó, pero la base indicada en DB_DATABASE '
+                                    . 'no existe. Creala manualmente desde el panel del hosting, '
+                                    . 'phpMyAdmin o con el administrador de MariaDB y volvé a verificar.';
+                                $dbResultState = 'missing';
+                            } else {
+                                $dbStatuses['Base de datos configurada (DB_DATABASE)'] = 'EXISTE';
+                                $dbVersionInfo = crm_install2_db_version_info(
+                                    $dbConfigCheck['config'],
+                                    $dbManifest
+                                );
+                                $dbStatuses['Tabla SYS_DATABASE_VERSIONS']
+                                    = crm_install2_db_version_table_status($dbVersionInfo);
+                                $dbStatuses['Versión de la base de datos']
+                                    = crm_install2_db_version_status($dbVersionInfo);
+                                $dbVersionSummary = 'Versión del Instalador: '
+                                    . (is_string($dbManifest['canonical'] ?? null)
+                                        ? $dbManifest['canonical']
+                                        : 'no disponible')
+                                    . "\n" . 'Versión Instalada: '
+                                    . (is_string($dbVersionInfo['installed_canonical'] ?? null)
+                                        ? $dbVersionInfo['installed_canonical']
+                                        : 'no disponible')
+                                    . "\n" . 'Estado: '
+                                    . $dbStatuses['Versión de la base de datos'] . '.';
+                                if ($postedAction === 'db_keep_no') {
+                                    $dbMessage = "La base existente no se modificó ni eliminó.\n"
+                                        . $dbVersionSummary
+                                        . "\nSi no debe usarse, respaldala y resolvela manualmente fuera "
+                                        . 'del instalador; luego actualizá la configuración o volvé a verificar.';
+                                    $dbResultState = 'declined';
+                                } elseif ($postedAction === 'db_keep_yes') {
+                                    $dbMessage = "Base existente conservada.\n" . $dbVersionSummary
+                                        . "\nLa validación de estructura corresponde a un paso posterior, "
+                                        . 'fuera de alcance de esta entrega.';
+                                    $dbResultState = 'kept';
+                                } else {
+                                    $dbMessage = "La base configurada ya existe.\n" . $dbVersionSummary
+                                        . "\nIndicá si desea conservarla. "
+                                        . 'El instalador no elimina ni modifica datos en esta etapa.';
+                                    $dbResultState = 'exists';
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            $dbCsrf = (string) $_SESSION['installer2_csrf'];
+            $dbActionsHtml = '';
+            if ($dbResultState === 'exists') {
+                $dbActionsHtml = '<div class="action-cards">'
+                    . crm_install2_action_card(
+                        'Conservar base existente',
+                        'Se mantiene la base y sus datos sin cambios.',
+                        'db_keep_yes',
+                        'Proceder',
+                        $dbCsrf
+                    )
+                    . crm_install2_action_card(
+                        'No conservar',
+                        'No se borra ni modifica nada; se muestran instrucciones manuales.',
+                        'db_keep_no',
+                        'Proceder',
+                        $dbCsrf
+                    )
+                    . '</div>';
+            } else {
+                $dbActionsHtml = '<div class="action-cards">'
+                    . crm_install2_action_card(
+                        $dbResultState === 'idle' ? 'Probar ingreso a MariaDB' : 'Probar nuevamente',
+                        'Comprobación de solo lectura: conexión, existencia y versión de la base.',
+                        'verify_db',
+                        'Proceder',
+                        $dbCsrf
+                    )
+                    . '</div>';
+            }
+            $dbContentHtml = crm_install2_db_version_html($dbManifest, $dbVersionInfo, $dbExport)
+                . '<p class="hint">El resultado no muestra credenciales ni trazas. '
+                . 'La sesión autorizada caduca tras 15 minutos de inactividad.</p>'
+                . $dbActionsHtml
+                . '<p style="margin-top:1rem"><a class="phase-tab" href="?">'
+                . 'Volver al paso 2 · Verificación</a></p>';
+            crm_install2_render_page(
+                $dbError === null ? 200 : 503,
+                'Instalador CRM · fase 2',
+                $dbMessage,
+                $dbError,
+                $warnings,
+                $dbStatuses,
+                $dbContentHtml,
+                true
+            );
+            exit;
+        }
+
         $selectedFase = (string) ($_GET['fase'] ?? '2');
         if ($selectedFase !== '1' && $selectedFase !== '2') {
             $selectedFase = '2';
@@ -962,6 +2045,11 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
             . 'La autorización caduca tras 15 minutos de inactividad.</p>'
             . crm_install2_phase_tabs($selectedFase)
             . crm_install2_status_table($faseStatuses, 'Verificación');
+        if (is_array($authMap)) {
+            $contentHtml .= '<p style="margin-top:1rem">'
+                . '<a class="phase-tab" href="?paso=base-datos">'
+                . 'Probar ingreso a MariaDB</a></p>';
+        }
         crm_install2_render_page(
             $ready ? 200 : 503,
             'Instalador CRM · fase 2',
@@ -985,6 +2073,7 @@ if (is_array($auth) && is_int($auth['last_activity'] ?? null)) {
     $sessionExpired = true;
 }
 
+$installPathCheck = crm_install2_install_path_check();
 $homeDirPath = crm_install2_home_dir_path();
 $homeCheck = crm_install2_read_home();
 $map = is_array($homeCheck['map'] ?? null) ? $homeCheck['map'] : null;
@@ -997,6 +2086,8 @@ $cryptoLabel = 'Archivo .crypto (' . $cryptoPathLabel . ')';
 $envStatus = 'PENDIENTE';
 $cryptoStatus = 'PENDIENTE';
 $statuses = [
+    'Ruta de instalación de instalador2 (' . $installPathCheck['current'] . ')'
+        => $installPathCheck['status'],
     'home_dir.php de instalador1 (' . $homeDirPath . ')' => $homeCheck['status'],
     $envLabel => $envStatus,
     $cryptoLabel => $cryptoStatus,
@@ -1007,13 +2098,17 @@ if (is_string($configDir)) {
     $cryptoStatus = crm_install2_check_crypto($configDir);
     $statuses[$envLabel] = $envStatus;
     $statuses[$cryptoLabel] = $cryptoStatus;
-    $allArtifactsOk = $homeCheck['status'] === 'OK'
+    $allArtifactsOk = $installPathCheck['ok'] === true
+        && $homeCheck['status'] === 'OK'
         && $envStatus === 'OK'
         && $cryptoStatus === 'OK';
 }
 
 if (!$allArtifactsOk || !is_string($home)) {
-    $artifactHint = '<p class="hint">Completá o corregí los artefactos en instalador1 y volvé a cargar esta página.</p>';
+    $artifactHint = '<p class="hint">Completá o corregí las condiciones en instalador1 y volvé a cargar esta página.</p>';
+    if ($installPathCheck['ok'] !== true) {
+        $artifactHint .= crm_install2_install_path_html($installPathCheck);
+    }
     $artifactChecks = [
         ['home_dir.php', $homeCheck['status'], $homeDirPath],
         ['.env', $envStatus, $envPathLabel],
@@ -1025,10 +2120,14 @@ if (!$allArtifactsOk || !is_string($home)) {
                 . ': <code>' . crm_install2_escape($artifactPath) . '</code></p>';
         }
     }
+    $authMessage = $installPathCheck['ok'] === true
+        ? 'Instalador2 no emite la clave de acceso hasta que todas las condiciones de la fase 1 sean válidas.'
+        : 'Instalador2 no emite la clave de acceso hasta que su ruta de instalación y todas las '
+            . 'condiciones de la fase 1 sean válidas.';
     crm_install2_render_auth_page(
         403,
         $statuses,
-        'Instalador2 no emite la clave de acceso hasta que todos los artefactos de la fase 1 sean válidos.',
+        $authMessage,
         null,
         [],
         $artifactHint

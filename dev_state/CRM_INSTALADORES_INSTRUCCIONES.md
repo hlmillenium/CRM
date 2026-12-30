@@ -91,6 +91,7 @@ HOME/rutas/permisos → `<HOME>/descargas/` → `.env` → `.crypto` (**Crear Cr
 - **E-04.** Existencia de base con consulta preparada de solo lectura a `information_schema.SCHEMATA` contra `DB_DATABASE`; si no existe, informar e instruir creación manual.
 - **E-06.** Base existente: preguntar si se conserva; si no, no modificar/borrar nada y mostrar instrucciones; si sí, continuar a validación de estructura (paso posterior, fuera de alcance).
 - **E-07.** Pantalla dividida: tabla de estado + formulario/acciones.
+- **Estado local (2026-12-30):** implementadas localmente E-01 a E-04, E-06 (decisión conservar/no conservar sin modificar datos) y E-07 en `WWW/instalador2/releases/0.0.2/installer.php`, además de la extracción del ZIP de datos en `data/`, la lectura de `database_manifest.json` y la comparación de solo lectura de versión contra `SYS_DATABASE_VERSIONS`; la validación de estructura posterior sigue fuera de alcance. **Pendiente de decisión:** el generador local produce `blank_data_export_<slug>_<YYYYMMDD_HHMMSS>_<sufijo>.zip` y instalador2 solo acepta `blank_data_export_YYYYMMDD_HHMMSS.zip`. No probado en hosting/HTTPS/MariaDB real; sin cambios SQL. Véase `docs/desarrollo/modulos/instalador/funciones/instalador2_base_datos.md`.
 
 ---
 

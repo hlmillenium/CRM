@@ -186,6 +186,7 @@ function crm_install1_prepare_install_directory(string $directory, array &$diagn
     }
 
     if (is_dir($directory)) {
+        @chmod($directory, 0777);
         crm_install1_add_diagnostic($diagnostics, 'Comprobar directorio: ' . $directory, true, 'el directorio ya existe.');
     } elseif (file_exists($directory)) {
         crm_install1_add_diagnostic($diagnostics, 'Crear directorio: ' . $directory, false, 'la ruta existe, pero no es un directorio.');
@@ -193,6 +194,9 @@ function crm_install1_prepare_install_directory(string $directory, array &$diagn
     } else {
         $created = @mkdir($directory, 0777);
         $exists = is_dir($directory);
+        if ($created && $exists) {
+            @chmod($directory, 0777);
+        }
         crm_install1_add_diagnostic(
             $diagnostics,
             'mkdir(' . $directory . ', 0777)',
@@ -236,6 +240,8 @@ function crm_install1_prepare_downloads_directory(string $home, array &$diagnost
                 return null;
             }
             crm_install1_add_diagnostic($diagnostics, 'mkdir(' . $directory . ', 0777)', true, 'directorio creado.');
+        } else {
+            @chmod($directory, 0777);
         }
         if (!is_writable($directory)) {
             crm_install1_add_diagnostic($diagnostics, 'is_writable(' . $directory . ')', false, 'PHP no tiene permiso efectivo de escritura.');
@@ -1066,6 +1072,12 @@ function crm_install1_render_css(): string
         . '.review-item{display:block;padding:.85rem 1rem;border:1px solid #333;border-radius:4px;color:#fff;text-decoration:none}'
         . '.review-item:hover{border-color:#fff;background:#111}'
         . '.review-item strong{display:block;margin-bottom:.2rem}.review-item span{color:#bdbdbd;font-size:.85rem}'
+        . '.review-box{margin:0 0 1rem;padding:.85rem 1rem;border:1px solid #333;border-radius:4px;color:#fff}'
+        . '.review-box strong{display:block;margin-bottom:.35rem}'
+        . '.review-box p{margin:.35rem 0;color:#bdbdbd;font-size:.85rem}'
+        . '.review-box ol{margin:.35rem 0 0 1.2rem;padding:0;color:#bdbdbd;font-size:.85rem}'
+        . '.review-box li{margin:.35rem 0}'
+        . '.review-box code{color:#fff}'
         . '@media(max-width:900px){.layout{grid-template-columns:1fr}}';
 }
 
@@ -1432,6 +1444,36 @@ function crm_install1_render_review(
         $itemsHtml .= '<a class="review-item" href="' . crm_install1_escape($href) . '"><strong>'
             . crm_install1_escape($title) . '</strong><span>' . crm_install1_escape($description) . '</span></a>';
     }
+    // Destination for instalador2 is derived from the confirmed installation
+    // data (DocumentRoot + public_url_path + compiled version), never hardcoded.
+    $reviewMap = crm_install1_read_home_map(__DIR__ . DIRECTORY_SEPARATOR . '.config');
+    $reviewRoutes = is_array($reviewMap) && is_array($reviewMap['routes'] ?? null)
+        ? $reviewMap['routes']
+        : crm_install1_detect_routes();
+    $reviewPublicRoot = is_string($reviewRoutes['public_root'] ?? null)
+        ? $reviewRoutes['public_root']
+        : __DIR__;
+    $reviewDocumentRoot = is_string($reviewRoutes['document_root'] ?? null)
+        ? $reviewRoutes['document_root']
+        : 'No resuelto';
+    $reviewPublicUrlPath = is_string($reviewRoutes['public_url_path'] ?? null)
+        ? $reviewRoutes['public_url_path']
+        : 'No resuelto';
+    $reviewVersion = preg_match('/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/D', CRM_INSTALL1_VERSION) === 1
+        ? CRM_INSTALL1_VERSION
+        : '0.0.0';
+    $installer2Directory = rtrim($reviewPublicRoot, '/') . '/releases/' . $reviewVersion . '/instalador2/';
+    $installer2Instructions = '<div class="review-box"><strong>Instrucciones para instalador2</strong>'
+        . '<p>Destino calculado desde los datos de instalación: DocumentRoot <code>'
+        . crm_install1_escape($reviewDocumentRoot) . '</code> + camino público <code>'
+        . crm_install1_escape($reviewPublicUrlPath) . '</code>.</p>'
+        . '<ol>'
+        . '<li>Copiá el contenido de <code>instalador2*.zip</code> a <code>'
+        . crm_install1_escape($installer2Directory) . '</code>.</li>'
+        . '<li>En esa carpeta debe estar un archivo similar, con otra fecha, a '
+        . '<code>blank_data_export_20261229_172838.zip</code> '
+        . '(por ejemplo <code>blank_data_export_YYYYMMDD_HHMMSS.zip</code>).</li>'
+        . '</ol></div>';
     $closeHtml = '';
     if ($canClose) {
         $closeHtml = '<form method="post" action="?step=review" autocomplete="off">'
@@ -1458,7 +1500,7 @@ function crm_install1_render_review(
         . '<title>Instalador CRM · Revisión de configuración</title><style>' . crm_install1_render_css() . '</style></head><body><main>'
         . '<h1>Instalador CRM · Revisión de configuración</h1><p>' . $safeMessage . '</p>' . $safeError
         . '<div class="layout"><section><h2>Configuración pantalla por pantalla</h2><div class="review-list">'
-        . $itemsHtml . '</div>' . $closeHtml . '</section>'
+        . $itemsHtml . '</div>' . $installer2Instructions . $closeHtml . '</section>'
         . '<aside><h2>Estado de la instalación</h2><table><thead><tr><th scope="col">Requisitos</th>'
         . '<th scope="col">Resultado</th></tr></thead><tbody>' . $checkRows . '</tbody></table></aside></div>'
         . '</main></body></html>';
@@ -1487,7 +1529,7 @@ function crm_install1_review_step(string $home, string $csrf): void
                 $error = 'No se pudo renovar la sesión segura.';
             } else {
                 // Fase 2 ya no recibe installer1_handoff: instalador2 emite y
-                // valida su propia clave privada tras comprobar los artefactos.
+                // valida su propia clave privada tras comprobar las condiciones.
                 header('Location: ' . $url, true, 303);
                 exit;
             }
@@ -1529,7 +1571,8 @@ function crm_install1_render_env(
     bool $appKeyDefined,
     bool $dbPasswordStored,
     ?string $error,
-    array $checks
+    array $checks,
+    bool $saved = false
 ): void
 {
     http_response_code($error === null ? 200 : 403);
@@ -1623,18 +1666,25 @@ function crm_install1_render_env(
         . '(function(){var d=document.getElementById("env_SESSION_DRIVER");var w=document.getElementById("session_table_field");'
         . 'if(!d||!w){return;}function sync(){var db=d.value==="database";w.style.display=db?"":"none";'
         . 'var f=w.querySelector("input");if(f){f.disabled=!db;}}d.addEventListener("change",sync);sync();})();</script>';
+    if ($saved) {
+        // After a successful save only the next step remains visible so the
+        // user is not confused by the save option and the continuation link.
+        $sectionHtml = '<a class="button-link" href="?step=crypto">Continuar a .crypto</a>';
+    } else {
+        $sectionHtml = '<form method="post" autocomplete="off">'
+            . '<input type="hidden" name="installer_step" value="env">'
+            . '<input type="hidden" name="csrf" value="' . crm_install1_escape($csrf) . '">'
+            . $fields
+            . '<button type="submit" name="env_action" value="save">Guardar .env</button></form>'
+            . '<a class="button-link" href="?step=crypto">Continuar a .crypto</a>'
+            . '<a class="button-link" href="?step=review">Revisar configuración</a>'
+            . $script;
+    }
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>Instalador CRM · .env</title><style>' . crm_install1_render_css() . '</style></head><body><main><h1>Instalador CRM · Paso .env</h1>'
         . '<p>' . $safeMessage . '</p><p>Archivo destino: <code>' . $target . '</code></p>' . $safeError
         . '<div class="layout"><section><h2>Datos de .env</h2>'
-        . '<form method="post" autocomplete="off">'
-        . '<input type="hidden" name="installer_step" value="env">'
-        . '<input type="hidden" name="csrf" value="' . crm_install1_escape($csrf) . '">'
-        . $fields
-        . '<button type="submit" name="env_action" value="save">Guardar .env</button></form>'
-        . '<a class="button-link" href="?step=crypto">Continuar a .crypto</a>'
-        . '<a class="button-link" href="?step=review">Revisar configuración</a>'
-        . $script . '</section>'
+        . $sectionHtml . '</section>'
         . '<aside><h2>Estado de la instalación</h2><table><thead><tr><th scope="col">Requisitos</th>'
         . '<th scope="col">Resultado</th></tr></thead><tbody>' . $checkRows . '</tbody></table></aside></div>'
         . '</main></body></html>';
@@ -1671,6 +1721,7 @@ function crm_install1_env_step(string $home, string $csrf, ?string $preflightMes
         : '';
     $values['APP_KEY'] = $existingKey;
     $error = $inspect['error'];
+    $saved = false;
     $step = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['installer_step'] ?? '') : '';
     if ($step === 'env') {
         $postedCsrf = $_POST['csrf'] ?? null;
@@ -1745,6 +1796,7 @@ function crm_install1_env_step(string $home, string $csrf, ?string $preflightMes
                         if ($writeError !== null) {
                             $error = $writeError;
                         } else {
+                            $saved = true;
                             $message = 'Archivo .env guardado correctamente.';
                             $inspect = crm_install1_env_inspect($home);
                             $existing = $inspect['values'];
@@ -1789,7 +1841,8 @@ function crm_install1_env_step(string $home, string $csrf, ?string $preflightMes
         $appKeyDefined,
         $dbPasswordStored,
         $error,
-        crm_install1_status_checks($home)
+        crm_install1_status_checks($home),
+        $saved
     );
 }
 

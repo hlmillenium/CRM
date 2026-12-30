@@ -34,6 +34,7 @@ Implementado localmente:
 - `DB_CONNECTION` como desplegable con valores fijos.
 - `DB_PASSWORD` oculta con repetición y validación de coincidencia.
 - `SESSION_DRIVER` desplegable `database`/`file` con ajuste de campos; `SESSION_TABLE` fijo en `SYS_SESSIONS` y no editable en modo `database`.
+- Tras guardar `.env` correctamente (2026-12-29), la respuesta muestra solo **«Continuar a .crypto»**; al recargar sin POST reaparece el formulario con los valores guardados.
 
 Pendiente: crear/ajustar la entrada general `WWW/crm/index.php` como redirección al ingreso versionado y validar el flujo en hosting.
 
@@ -84,7 +85,8 @@ Los archivos de claves de acceso no forman parte de la condición de configuraci
 - Paso previo a `.env`: retirado el 2026-12-24; instalador1 no realiza operaciones de base de datos ni crea o valida `db_reviewed.json`. La ayuda manual y el flujo de base de datos se trasladan a instalador2.
 - Paso `.env` con pantalla dividida y enlace a `.crypto`.
 - Paso `.crypto` con botón **Crear Crypto y Guardar**; al guardar redirige al menú de revisión.
-- Menú de **Revisión de configuración** pantalla por pantalla: rutas/HOME/descargas, `.env` y `.crypto`.
+- Menú de **Revisión de configuración** pantalla por pantalla: rutas/HOME/descargas, `.env` y `.crypto`. Incluye el recuadro **«Instrucciones para instalador2»** con el destino calculado `<raíz pública>/releases/<versión>/instalador2/`, la indicación de copiar allí `instalador2*.zip` y el ejemplo de ZIP de datos `blank_data_export_YYYYMMDD_HHMMSS.zip` (implementado localmente el 2026-12-29).
+- Los auxiliares de preparación aplican `chmod 0777` temporal sobre directorios existentes y creados, incluidos `<HOME>` y `<HOME>/descargas` en `crm_install1_prepare_downloads_directory()`; el `chmod` sobre el HOME ingresado contradice la directiva de localización privada y queda pendiente de decisión.
 - Botón **Cerrar fase 1 y pasar a fase 2**: exige `home_dir.php`, `.env` y `.crypto` válidos, regenera la sesión y redirige a la URL versionada `https://<sitio><routes.public_url_path>releases/<versión>/instalador2/installer.php`; ya no emite `installer1_handoff`. La versión proviene de `CRM_INSTALL1_VERSION`, inyectada en el empaquetado por `scripts/compilar_instalador1.php` desde `version.json`. El mapa `CRM_INSTALL_HOME_V2` con `routes.public_root` y `routes.public_url_path` confirmados está implementado localmente.
 
 ## Pendientes relacionados
