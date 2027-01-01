@@ -5,7 +5,7 @@
     "require": {
         "php": ">=8.4.1",
         "laravel/framework": "13.49.0",
-        "livewire/livewire": "4.4.13",
+        "livewire/livewire": "4.4.14",
         "phpmailer/phpmailer": "^7.4"
     },
     "require-dev": {
